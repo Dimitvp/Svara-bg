@@ -1,0 +1,109 @@
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (notice()) {
+  <p class="notice">{{ notice() }}</p>
+}
+
+@if (loading()) {
+  <p>Зареждане...</p>
+} @else if (player(); as p) {
+  <h1>{{ p.userName }}</h1>
+  <p class="subtitle">{{ p.email }}</p>
+
+  <section class="summary">
+    <div><span>Стотинки</span><strong>{{ p.chips }}</strong></div>
+    <div>
+      <span>Статус</span>
+      <strong>{{ p.isBanned ? 'Блокиран' : 'Активен' }}</strong>
+    </div>
+    @if (p.lockoutEnd) {
+      <div><span>Блокиран до</span><strong>{{ p.lockoutEnd | date: 'medium' }}</strong></div>
+    }
+  </section>
+
+  <section class="panel">
+    <h2>Бан / Анбан</h2>
+    @if (!p.isBanned) {
+      <form (ngSubmit)="submitBan()">
+        <label>
+          Продължителност (дни, празно = постоянен)
+          <input
+            type="number"
+            min="1"
+            [ngModel]="banDurationDays()"
+            (ngModelChange)="banDurationDays.set($event)"
+            name="banDurationDays"
+          />
+        </label>
+        <label>
+          Причина
+          <input [ngModel]="banReason()" (ngModelChange)="banReason.set($event)" name="banReason" required />
+        </label>
+        <button type="submit" class="danger" [disabled]="busy()">Заяви бан</button>
+      </form>
+    } @else {
+      <form (ngSubmit)="submitUnban()">
+        <label>
+          Причина
+          <input [ngModel]="unbanReason()" (ngModelChange)="unbanReason.set($event)" name="unbanReason" required />
+        </label>
+        <button type="submit" [disabled]="busy()">Заяви анбан</button>
+      </form>
+    }
+  </section>
+
+  <section class="panel">
+    <h2>Промяна на стотинки</h2>
+    <form (ngSubmit)="submitChipAdjustment()">
+      <label>
+        Сума (+ или -)
+        <input
+          type="number"
+          [ngModel]="chipDelta()"
+          (ngModelChange)="chipDelta.set($event)"
+          name="chipDelta"
+          required
+        />
+      </label>
+      <label>
+        Причина
+        <input [ngModel]="chipReason()" (ngModelChange)="chipReason.set($event)" name="chipReason" required />
+      </label>
+      <button type="submit" [disabled]="busy()">Приложи</button>
+    </form>
+    <p class="hint">Над 50 000 стотинки изисква одобрение от втори admin.</p>
+  </section>
+
+  <section class="panel">
+    <h2>История на попълванията</h2>
+    @if (p.recentReplenishments.length === 0) {
+      <p>Няма записи.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Причина</th>
+            <th>Бележка</th>
+            <th>Сума</th>
+            <th>Преди</th>
+            <th>След</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of p.recentReplenishments; track entry.id) {
+            <tr>
+              <td>{{ entry.triggeredAt | date: 'short' }}</td>
+              <td>{{ entry.reason }}</td>
+              <td>{{ entry.note }}</td>
+              <td>{{ entry.amountAdded }}</td>
+              <td>{{ entry.balanceBefore }}</td>
+              <td>{{ entry.balanceAfter }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

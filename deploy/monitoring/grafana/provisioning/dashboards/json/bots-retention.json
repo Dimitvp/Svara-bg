@@ -1,0 +1,269 @@
+{
+  "uid": "svara-bots-retention",
+  "title": "Svara.bg — Ботове и задържане",
+  "tags": [
+    "svara",
+    "bots"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Как да се чете",
+      "type": "text",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Всеки ред е **една сесия на човек на маса** (от сядане до ставане; ботовете не се броят). Групирано по това **кой е седял на масата, когато човекът е седнал**: `bots` — само ботове, `people` — само хора, `mixed` — и двете, `alone` — никой. Сравни `bots` с `alone`: там ботовете са разликата между празна и жива маса. Данните идват от Game (`Seat session ended` в Loki, пазят се 30 дни)."
+      }
+    },
+    {
+      "id": 2,
+      "title": "Сесии на хора по компания при сядане",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "sum by (company) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json company=\"Properties.Company\", seconds=\"Properties.Seconds\", hands=\"Properties.HandsPlayed\" [$__range]))",
+          "legendFormat": "{{company}}",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 3,
+      "title": "Средно минути на масата",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "sum by (company) (sum_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json company=\"Properties.Company\", seconds=\"Properties.Seconds\", hands=\"Properties.HandsPlayed\" | unwrap seconds [$__range])) / sum by (company) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json company=\"Properties.Company\", seconds=\"Properties.Seconds\", hands=\"Properties.HandsPlayed\" [$__range])) / 60",
+          "legendFormat": "{{company}}",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Средно изиграни ръце",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "targets": [
+        {
+          "expr": "sum by (company) (sum_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json company=\"Properties.Company\", seconds=\"Properties.Seconds\", hands=\"Properties.HandsPlayed\" | unwrap hands [$__range])) / sum by (company) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json company=\"Properties.Company\", seconds=\"Properties.Seconds\", hands=\"Properties.HandsPlayed\" [$__range]))",
+          "legendFormat": "{{company}}",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Хора, седнали на маса",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 11
+      },
+      "targets": [
+        {
+          "expr": "count(count by (player) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\" [$__range])))",
+          "legendFormat": "хора",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "От тях — с повече от една сесия (върнали се)",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 11
+      },
+      "targets": [
+        {
+          "expr": "count(count by (player) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\" [$__range])) > 1)",
+          "legendFormat": "хора",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Сесии на час по компания",
+      "type": "timeseries",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "expr": "sum by (company) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json company=\"Properties.Company\", seconds=\"Properties.Seconds\", hands=\"Properties.HandsPlayed\" [1h]))",
+          "legendFormat": "{{company}}",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "queryType": "range"
+        }
+      ],
+      "interval": "1h",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Последни сесии",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "targets": [
+        {
+          "expr": "{container=\"svara-game\"} |= \"Seat session ended\" | json | line_format \"{{.Properties_TableName}} — {{.Properties_Seconds}} s, {{.Properties_HandsPlayed}} ръце, седна при {{.Properties_Company}} ({{.Properties_BotsAtJoin}} бота, {{.Properties_PeopleAtJoin}} души), {{.Properties_EndedBy}}\"",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Ботовете правят място и се връщат",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 23
+      },
+      "targets": [
+        {
+          "expr": "{container=\"svara-bots\"} |= \"bot(s) wanted\" | json | line_format \"{{.RenderedMessage}}\"",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    }
+  ]
+}

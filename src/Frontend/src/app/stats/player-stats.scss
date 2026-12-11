@@ -1,0 +1,223 @@
+// ── Page shell ────────────────────────────────────────────────────────────────
+
+.ps-page {
+  min-height: 100dvh;
+  background: var(--svara-masa);
+  color: var(--svara-mastilo);
+  font-family: var(--font-body);
+}
+
+.ps-body {
+  padding: 1.5rem 1rem 4rem;
+
+  @media (max-width: 540px) {
+    padding: 1rem 0.75rem 3rem;
+  }
+}
+
+// ── Back nav ──────────────────────────────────────────────────────────────────
+
+.ps-nav {
+  max-width: 900px;
+  margin: 0 auto 1.5rem;
+}
+
+.ps-back {
+  font-family: var(--font-tight);
+  font-size: 0.85rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover { color: var(--svara-mastilo); }
+}
+
+// ── State / loading ───────────────────────────────────────────────────────────
+
+.ps-state {
+  max-width: 900px;
+  margin: 4rem auto;
+  text-align: center;
+  font-size: 1rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+
+  &--error   { color: #ff7a7a; }
+  &--loading { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+}
+
+.ps-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid color-mix(in oklch, var(--svara-lampa) 25%, transparent);
+  border-top-color: var(--svara-lampa);
+  border-radius: 50%;
+  animation: ps-spin 0.8s linear infinite;
+}
+
+@keyframes ps-spin { to { transform: rotate(360deg); } }
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.ps-header {
+  max-width: 900px;
+  margin: 0 auto 2rem;
+}
+
+.ps-name {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--svara-lampa);
+  margin: 0 0 0.3rem;
+}
+
+.ps-last {
+  font-size: 0.85rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 50%, transparent);
+  margin: 0;
+}
+
+// ── Stat cards grid ───────────────────────────────────────────────────────────
+
+.ps-cards {
+  max-width: 900px;
+  margin: 0 auto 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.ps-card {
+  background: color-mix(in oklch, var(--svara-sukno) 55%, var(--svara-masa));
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 10%, transparent);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  &__label {
+    font-size: 0.72rem;
+    font-family: var(--font-tight);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in oklch, var(--svara-mastilo) 50%, transparent);
+  }
+
+  &__value {
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--svara-mastilo);
+    line-height: 1;
+
+    &--sm { font-size: 1rem; }
+  }
+}
+
+// ── Chip colour helpers ───────────────────────────────────────────────────────
+
+.ps-val--pos { color: #8acd4a !important; }
+.ps-val--neg { color: #ff7a7a !important; }
+
+// ── Section titles ────────────────────────────────────────────────────────────
+
+.ps-section-title {
+  max-width: 900px;
+  margin: 0 auto 1rem;
+  font-family: var(--font-tight);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+}
+
+// ── Variant section ───────────────────────────────────────────────────────────
+
+.ps-variant {
+  max-width: 900px;
+  margin: 0 auto 2.5rem;
+}
+
+.ps-col--rules { min-width: 200px; }
+
+// ── History section ───────────────────────────────────────────────────────────
+
+.ps-history { max-width: 900px; margin: 0 auto; }
+
+.ps-hist-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 10%, transparent);
+}
+
+.ps-hist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  thead {
+    background: color-mix(in oklch, var(--svara-sukno) 80%, transparent);
+  }
+
+  th {
+    font-family: var(--font-tight);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+  }
+}
+
+.ps-hist-row {
+  border-top: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+
+  td { padding: 0.6rem 0.9rem; }
+
+  &:hover { background: color-mix(in oklch, var(--svara-mastilo) 5%, transparent); }
+}
+
+.ps-col--num    { text-align: right !important; }
+.ps-col--date   { white-space: nowrap; font-size: 0.82rem; color: color-mix(in oklch, var(--svara-mastilo) 60%, transparent); }
+.ps-col--outcome { white-space: nowrap; }
+
+// ── Outcome badge ─────────────────────────────────────────────────────────────
+
+.ps-badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 99px;
+  font-family: var(--font-tight);
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &--win    { background: color-mix(in oklch, #8acd4a 18%, transparent); color: #8acd4a; border: 1px solid #8acd4a55; }
+  &--loss   { background: color-mix(in oklch, #ff7a7a 15%, transparent); color: #ff7a7a; border: 1px solid #ff7a7a55; }
+  &--fold   { background: color-mix(in oklch, var(--svara-mastilo) 10%, transparent); color: color-mix(in oklch, var(--svara-mastilo) 60%, transparent); border: 1px solid color-mix(in oklch, var(--svara-mastilo) 15%, transparent); }
+  &--svarka { background: color-mix(in oklch, #ffd700 15%, transparent); color: #ffd700; border: 1px solid #ffd70044; }
+}
+
+// ── Load more ─────────────────────────────────────────────────────────────────
+
+.ps-load-more {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+.ps-btn-more {
+  font-family: var(--font-tight);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.5rem;
+  background: transparent;
+  color: var(--svara-lampa);
+  border: 1px solid var(--svara-lampa);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) { background: color-mix(in oklch, var(--svara-lampa) 15%, transparent); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}

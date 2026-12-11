@@ -1,0 +1,45 @@
+@if (!hidden()) {
+<div class="fixed-actions">
+
+  <!-- Chat panel (opens above the FAB stack) — guests can open it too, read-only
+       (see GlobalChatPanelComponent's own guest notice in place of the input) -->
+  @if (chatPanel.open()) {
+    <app-global-chat-panel
+      class="chat-panel-popup"
+      (closeRequested)="chatPanel.close()" />
+  }
+
+  <!-- Chat FAB -->
+  @if (!fabHidden()) {
+    <button
+      class="fab-btn fab-btn--chat"
+      [class.active]="chatPanel.open()"
+      (click)="chatPanel.toggle()"
+      title="Глобален чат"
+      aria-label="Отвори чат">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <!-- Numeric badge — always in DOM, CSS controls visibility -->
+      <span
+        class="unread-count"
+        [class.visible]="totalUnread() > 0"
+        [attr.aria-label]="totalUnread() + ' непрочетени'">
+        {{ totalUnread() > 99 ? '99+' : totalUnread() }}
+      </span>
+    </button>
+  }
+
+  <!-- Scroll to top FAB — always in DOM, CSS controls visibility for smooth transition -->
+  <button
+    class="fab-btn fab-btn--scroll-top"
+    [class.visible]="showScrollTop()"
+    [attr.tabindex]="showScrollTop() ? '0' : '-1'"
+    (click)="scrollToTop()"
+    title="Обратно нагоре"
+    aria-label="Скролни нагоре">
+    ↑
+  </button>
+
+</div>
+}

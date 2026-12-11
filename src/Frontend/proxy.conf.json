@@ -1,0 +1,28 @@
+{
+  "/api/game": {
+    "target": "http://localhost:5002",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": { "^/api/game": "" },
+    "logLevel": "warn"
+  },
+  "/api/stats": {
+    "target": "http://localhost:5003",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": { "^/api/stats": "" },
+    "logLevel": "warn"
+  },
+  "/gamehub": {
+    "target": "http://localhost:5002",
+    "secure": false,
+    "ws": true,
+    "logLevel": "warn"
+  },
+  "/avatars": {
+    "target": "http://localhost:5001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

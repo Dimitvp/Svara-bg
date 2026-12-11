@@ -1,0 +1,1552 @@
+@use 'breakpoints' as bp;
+
+// ── Layout ────────────────────────────────────────────────────────────────────
+
+.table-wrap {
+  position: relative;
+  width:  100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--svara-fon);
+}
+
+// In kibik split-screen slots the wrap must fill the slot, not the full viewport
+.table-wrap--kibik {
+  height: 100%;
+}
+
+.table-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.table-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.table-canvas {
+  position: absolute;
+  top:  0;
+  left: 0;
+  // PixiJS sets width/height via inline styles
+}
+
+// ── Side panels overlay ───────────────────────────────────────────────────────
+
+.hud__panels {
+  position: absolute;
+  inset: 0;
+  // One layer for the seat panels and the side panels (whose own z-index is 40/50): above the
+  // HUD (10), below every dialog over the table (20-35). Without it, a seat's (i) button showed
+  // on top of the start-round vote.
+  z-index: 15;
+  pointer-events: none;
+}
+
+// ── Loading / error overlays ──────────────────────────────────────────────────
+
+.table-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  z-index: 20;
+  pointer-events: all;
+  background: rgba(2, 4, 10, 0.78);
+  backdrop-filter: blur(6px);
+
+  &--error { background: rgba(2, 4, 10, 0.88); }
+}
+
+.table-overlay__msg {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-2);
+  max-width: 32rem;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.table-overlay__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+// ── Rotate-to-landscape prompt ──────────────────────────────────────────────────
+
+.rotate-overlay {
+  // Fixed and above the app-level chat button (z-index 900): the seat info panels, the side
+  // panels and the chat button all used to show through an absolute overlay.
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  text-align: center;
+  background: #05070d;
+  pointer-events: all;
+
+  &__icon {
+    font-size: 3.5rem;
+    animation: rotate-hint 1.6s ease-in-out infinite;
+  }
+
+  &__msg {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--svara-lampa);
+    max-width: 320px;
+  }
+}
+
+@keyframes rotate-hint {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(90deg); }
+}
+
+// ── Error toast ───────────────────────────────────────────────────────────────
+
+.table-toast {
+  position: absolute;
+  bottom: 7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: color-mix(in oklch, var(--svara-opasnost) 15%, var(--svara-karta));
+  color: #ffd7d7;
+  border: 1px solid color-mix(in oklch, var(--svara-opasnost) 50%, transparent);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1.25rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  z-index: 30;
+  pointer-events: none;
+  animation: toast-in 0.2s ease;
+  white-space: nowrap;
+
+  &--warn {
+    background: color-mix(in oklch, var(--svara-lampa) 12%, var(--svara-karta));
+    color: var(--svara-lampa);
+    border-color: var(--border-amber);
+  }
+
+  &--gold {
+    background: color-mix(in oklch, var(--svara-lampa) 18%, var(--svara-karta));
+    color: var(--svara-lampa);
+    border-color: var(--border-amber);
+  }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+// ── HUD (DOM overlay over PixiJS canvas) ─────────────────────────────────────
+
+.hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  z-index: 10;
+}
+
+// ── Top bar ───────────────────────────────────────────────────────────────────
+
+.hud__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 12px 22px;
+  background: linear-gradient(to bottom, rgba(7, 8, 15, 0.92), transparent);
+  pointer-events: all;
+
+  // Critical action — must never be pushed off-screen by however many status chips
+  // happen to be showing. flex-wrap already keeps every item reachable, but pinning
+  // this one to the row's end (wrapping to its own line first if needed) means the
+  // player can always find "Напусни" in the same place instead of hunting for it
+  // among phase/pot/chip labels on a narrow screen.
+  .hud-btn--leave {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .hud__top {
+    padding: 8px 12px;
+    gap: 0.35rem 0.6rem;
+    font-size: 0.85em;
+  }
+}
+
+.hud__house-badge {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--svara-lampa);
+  border: 1px solid var(--border-amber);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+}
+
+.hud__conn-warn {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--svara-opasnost);
+  border: 1px solid var(--svara-opasnost);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  animation: pulse-warn 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-warn {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+
+.hud__phase {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--svara-chechak);
+  padding: 3px 10px;
+  border: 1px solid var(--border-blue);
+  border-radius: var(--radius-sm);
+}
+
+.hud__pot {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--text-3);
+  flex: 1;
+
+  strong {
+    font-family: var(--font-mono);
+    color: var(--svara-lampa);
+    margin-left: 6px;
+    letter-spacing: 0;
+  }
+}
+
+// ── Rules bar ─────────────────────────────────────────────────────────────────
+
+.hud__rules {
+  padding: 8px 22px;
+  background: rgba(7, 8, 15, 0.55);
+  pointer-events: none;
+}
+
+// ── Centre spacer ─────────────────────────────────────────────────────────────
+
+.hud__center { flex: 1; }
+
+.hud-hint-spectator {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+  text-align: center;
+}
+
+// ── Bottom: hand + actions ────────────────────────────────────────────────────
+
+.hud__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(7, 8, 15, 0.95), transparent);
+  pointer-events: all;
+}
+
+.hud__actions {
+  min-height: 2.5rem;
+}
+
+// ── Landscape phone ───────────────────────────────────────────────────────────
+// A phone on its side leaves ~250-390 px of height (less with the browser's own bars). One-row
+// top bar, rules bar hidden, and the hand beside the betting buttons instead of above them, so
+// the buttons are on screen without scrolling.
+
+@include bp.phone-landscape {
+  .hud__top {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+    padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+    white-space: nowrap;
+  }
+
+  // The pot and my chips are on the table itself ("Поста", the seat's "Баланс"); in one row
+  // they would sit on top of my own seat, which is at the top centre.
+  .hud__house-badge,
+  .hud__hands,
+  .hud__pot,
+  .hud__my-chips,
+  .hud__rules { display: none; }
+
+  .hud__table-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud__bottom {
+    position: relative;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 16px;
+    // The left padding keeps the table chat's toggle (placed in it, below) clear of the hand.
+    padding: 4px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) calc(max(12px, env(safe-area-inset-left)) + 88px);
+
+    app-table-chat-panel {
+      position: absolute;
+      left: max(12px, env(safe-area-inset-left));
+      bottom: max(6px, env(safe-area-inset-bottom));
+    }
+  }
+
+  .hand { zoom: 0.62; }
+  .hand__score { white-space: nowrap; }
+}
+
+// ── Portrait phone ────────────────────────────────────────────────────────────
+// A one-row bar on top, the action area at the bottom, both of fixed height, and the table
+// between them. Fixed so the table never resizes (and redraws, moving every seat) when the
+// betting buttons come and go. The seats are laid out by PortraitSeatLayout.
+
+@include bp.phone-portrait {
+  .table-wrap--portrait {
+    --bar-h: calc(52px + env(safe-area-inset-top));
+    --bottom-h: calc(224px + env(safe-area-inset-bottom));
+
+    .table-stage { top: var(--bar-h); bottom: var(--bottom-h); }
+
+    .hud__top {
+      height: var(--bar-h);
+      box-sizing: border-box;
+      flex-wrap: nowrap;
+      gap: 10px;
+      padding: env(safe-area-inset-top) 10px 0;
+      white-space: nowrap;
+      background: var(--svara-fon);
+      border-bottom: 1px solid var(--border);
+    }
+
+    // What the bar has no room for is in the table menu.
+    .hud__top :is(.hud__house-badge, .hud__phase, .hud__pot, .hud__hands),
+    .hud__rules { display: none; }
+
+    .hud-btn--leave { order: -1; margin-left: 0; }
+
+    .hud__table-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud__bottom {
+      position: relative;
+      height: var(--bottom-h);
+      box-sizing: border-box;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+      background: var(--svara-fon);
+      border-top: 1px solid var(--border);
+
+      // Over the table's bottom-left corner, clear of the action area. Its panel opens upward.
+      app-table-chat-panel {
+        position: absolute;
+        left: 10px;
+        bottom: calc(100% + 8px);
+      }
+    }
+
+    .hand { zoom: 0.8; }
+    // The shown hands list needs its rows in the same fixed-height area.
+    &:has(app-shown-hands) .hand { zoom: 0.62; }
+
+    .table-toast { bottom: calc(var(--bottom-h) + 12px); }
+  }
+}
+
+.hud-btn--menu {
+  min-width: 44px;
+  min-height: 36px;
+  font-size: 1.1rem;
+  letter-spacing: 0;
+}
+
+.table-menu__status,
+.table-menu__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// ── My chips counter ──────────────────────────────────────────────────────────
+
+.hud__my-chips {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--svara-lampa);
+  letter-spacing: 0.02em;
+}
+
+.hud__hands {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+// ── Playing cards (my hand) ───────────────────────────────────────────────────
+
+$card-font: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+
+.hand {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+}
+
+.hand__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 106px;
+  // Aged parchment — matches Claude Design
+  background: radial-gradient(ellipse at center, #f7ebd2 0%, #ead9b3 78%, #d6c08c 100%);
+  border: 1px solid rgba(160, 120, 40, 0.55);
+  border-radius: 8px;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.58),
+    0 2px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(0, 0, 0, 0.32),
+    inset 0 0 16px rgba(60, 30, 8, 0.18);
+  cursor: default;
+  color: #2a1e10;
+  transform-origin: bottom center;
+  transition: transform 0.18s ease-out, box-shadow 0.18s ease;
+  overflow: hidden;
+  isolation: isolate; // confines mix-blend-mode to card interior
+
+  // Paper grain — fine stipple, same technique as Claude Design
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image:
+      radial-gradient(rgba(80, 50, 20, 0.08) 1px, transparent 1.2px),
+      radial-gradient(rgba(80, 50, 20, 0.05) 1px, transparent 1.2px),
+      radial-gradient(rgba(120, 70, 20, 0.04) 1px, transparent 1.2px);
+    background-size: 3px 3px, 6px 6px, 11px 11px;
+    background-position: 0 0, 1px 2px, 4px 1px;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    border-radius: 8px;
+  }
+
+  // Worn corners + edge vignette
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 8px;
+    background-image:
+      radial-gradient(ellipse 22px 18px at 0   0,   rgba(50, 20, 5, 0.42), transparent 70%),
+      radial-gradient(ellipse 22px 18px at 100% 0,   rgba(50, 20, 5, 0.42), transparent 70%),
+      radial-gradient(ellipse 22px 18px at 0   100%, rgba(50, 20, 5, 0.48), transparent 70%),
+      radial-gradient(ellipse 22px 18px at 100% 100%, rgba(50, 20, 5, 0.42), transparent 70%);
+    box-shadow: inset 0 0 14px rgba(60, 30, 8, 0.20);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  &:nth-child(1) { transform: rotate(-5deg) translateY(-4px); }
+  &:nth-child(3) { transform: rotate(5deg)  translateY(-4px); }
+
+  &:hover {
+    transform: translateY(-12px) scale(1.12);
+    z-index: 10;
+    box-shadow:
+      0 22px 42px rgba(0, 0, 0, 0.65),
+      0 0 0 2px rgba(180, 140, 50, 0.65),
+      inset 0 0 16px rgba(60, 30, 8, 0.18);
+  }
+
+  // Red suits (Hearts, Diamonds)
+  &--red { color: #a8201f; }
+
+  // Чечак (7♣) — dark navy + cyan glow, faithful to Claude Design
+  &--chechak {
+    background: radial-gradient(ellipse 60% 70% at 50% 50%, #181c2c 0%, #0c0f1a 60%, #050710 100%);
+    border: 1px solid rgba(125, 211, 252, 0.55);
+    color: #7dd3fc;
+
+    &::before { display: none; }
+    &::after  { display: none; }
+
+    box-shadow:
+      0 0 28px rgba(125, 211, 252, 0.45),
+      0 0 60px rgba(125, 211, 252, 0.18),
+      inset 0 0 22px rgba(125, 211, 252, 0.10),
+      0 14px 30px rgba(0, 0, 0, 0.75);
+
+    &:hover {
+      transform: translateY(-12px) scale(1.12);
+      box-shadow:
+        0 0 42px rgba(125, 211, 252, 0.65),
+        0 0 80px rgba(125, 211, 252, 0.25),
+        inset 0 0 22px rgba(125, 211, 252, 0.15),
+        0 22px 42px rgba(0, 0, 0, 0.82);
+    }
+
+    .hand__card-corner       { filter: drop-shadow(0 0 5px rgba(125, 211, 252, 0.65)); }
+    .hand__card-center-rank  { filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.80)); }
+  }
+}
+
+.hand__card-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  color: inherit;
+  z-index: 5;
+  font-family: $card-font;
+  line-height: 1;
+
+  &--tl { top: 5px; left: 6px; }
+  &--br { bottom: 5px; right: 6px; transform: rotate(180deg); }
+}
+
+.hand__card-rank {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: inherit;
+  font-family: inherit;
+}
+
+.hand__card-suit {
+  font-size: 9px;
+  line-height: 1;
+  color: inherit;
+  margin-top: 1px;
+  font-family: inherit;
+}
+
+.hand__card-center {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+  user-select: none;
+  color: inherit;
+  font-family: $card-font;
+}
+
+.hand__card-center-rank {
+  font-size: 50px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: inherit;
+  font-family: inherit;
+}
+
+.hand__card-center-suit {
+  font-size: 18px;
+  line-height: 1;
+  color: inherit;
+  margin-top: 4px;
+  font-family: inherit;
+}
+
+// Court cards (K, Q, J) — larger corner letter, slightly smaller center rank
+.hand__card--court {
+  .hand__card-rank        { font-size: 17px; line-height: 0.88; }
+  .hand__card-suit        { font-size: 10px; margin-top: 4px; }
+  .hand__card-center-rank { font-size: 42px; }
+}
+
+.hand__score {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--svara-lampa);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+@media (max-width: 400px) {
+  .hand__card              { width: 62px; height: 88px; }
+  .hand__card-rank         { font-size: 12px; }
+  .hand__card-suit         { font-size: 8px; }
+  .hand__card-center-rank  { font-size: 40px; }
+  .hand__card-center-suit  { font-size: 14px; }
+  .hand__card--court .hand__card-center-rank { font-size: 34px; }
+}
+
+// ── HUD buttons ───────────────────────────────────────────────────────────────
+
+.hud-btn {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s, box-shadow 0.15s, filter 0.15s;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:active:not(:disabled) { transform: translateY(1px); }
+
+  &--leave {
+    margin-left: auto;
+    background: transparent;
+    color: var(--text-3);
+    border-color: var(--border-strong);
+    &:hover:not(:disabled) { background: var(--concrete-2); color: var(--svara-mastilo); }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--text-2);
+    border-color: var(--border-strong);
+    &:hover:not(:disabled) { background: var(--concrete-2); }
+  }
+
+  &--primary {
+    background: var(--svara-lampa);
+    color: #1a0f00;
+    border-color: var(--svara-lampa);
+    box-shadow: var(--glow-amber-sm);
+    &:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--glow-amber); }
+  }
+
+  &--join {
+    width: 100%;
+    background: var(--svara-lampa);
+    color: #1a0f00;
+    font-size: 0.9rem;
+    padding: 0.7rem 1.5rem;
+    box-shadow: var(--glow-amber-sm);
+    &:hover:not(:disabled) { filter: brightness(1.08); }
+  }
+
+  &--admin {
+    background: color-mix(in oklch, var(--svara-lampa) 10%, transparent);
+    color: var(--svara-lampa);
+    border-color: var(--border-amber);
+    &:hover:not(:disabled) { background: color-mix(in oklch, var(--svara-lampa) 18%, transparent); }
+  }
+
+  &--danger {
+    background: color-mix(in oklch, var(--svara-opasnost) 12%, transparent);
+    color: var(--svara-opasnost);
+    border-color: color-mix(in oklch, var(--svara-opasnost) 40%, transparent);
+    &:hover:not(:disabled) { background: color-mix(in oklch, var(--svara-opasnost) 22%, transparent); }
+  }
+}
+
+// ── Winner overlay ────────────────────────────────────────────────────────────
+
+.winner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+  pointer-events: all;
+  cursor: pointer;
+  animation: winner-fade-in 0.35s ease;
+}
+
+.winner-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(2, 4, 10, 0.92);
+  border: 2px solid color-mix(in oklch, var(--svara-lampa) 55%, transparent);
+  border-radius: var(--radius-lg);
+  padding: 2rem 2.5rem;
+  box-shadow: var(--glow-amber), 0 8px 40px rgba(0, 0, 0, 0.85);
+  animation: winner-card-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-align: center;
+  min-width: 260px;
+
+  &__you {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--svara-lampa);
+  }
+
+  &__names {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--svara-mastilo);
+  }
+
+  &__pot {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--svara-lampa);
+    opacity: 0.9;
+  }
+}
+
+@keyframes winner-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes winner-card-in {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+// ── Join panel ────────────────────────────────────────────────────────────────
+
+.join-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+  background: rgba(2, 4, 10, 0.60);
+  backdrop-filter: blur(6px);
+  pointer-events: all;
+}
+
+.join-panel__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--svara-karta);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: min(380px, 92vw);
+  box-shadow: var(--shadow-modal);
+}
+
+.join-panel__title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--svara-mastilo);
+  margin: 0;
+  text-align: center;
+}
+
+.join-panel__hint {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-2);
+  text-align: center;
+  margin: 0;
+}
+
+.join-panel__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-3);
+}
+
+.join-panel__input {
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--svara-mastilo);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  padding: 0.6rem 0.85rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: var(--svara-chechak);
+    box-shadow: var(--glow-blue-sm);
+  }
+}
+
+.join-panel__leave {
+  font-size: 0.8rem;
+  text-align: center;
+  align-self: center;
+}
+
+// ── Admin settings modal ──────────────────────────────────────────────────────
+
+.admin-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  background: rgba(2, 4, 10, 0.65);
+  backdrop-filter: blur(6px);
+  pointer-events: all;
+}
+
+.admin-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--svara-karta);
+  border: 1px solid var(--border-amber);
+  border-radius: var(--radius-lg);
+  width: min(440px, 94vw);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: color-mix(in oklch, var(--svara-lampa) 6%, transparent);
+    border-bottom: 1px solid var(--border-amber);
+  }
+
+  &__title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--svara-lampa);
+    margin: 0;
+  }
+
+  &__close {
+    background: transparent;
+    border: none;
+    color: var(--text-3);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-md);
+
+    &:hover { color: var(--svara-mastilo); }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  &__footer {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+}
+
+// ── Seat context menu ─────────────────────────────────────────────────────────
+
+.seat-menu {
+  position: fixed;
+  z-index: 41;
+  background: var(--svara-karta);
+  border: 1px solid var(--border-amber);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  min-width: 170px;
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__name {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--svara-lampa);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__chips {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-3);
+    margin-bottom: 0.25rem;
+  }
+
+  &__btn { width: 100%; justify-content: center; }
+}
+
+// ── Admin form fields ─────────────────────────────────────────────────────────
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  &--check {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+  }
+
+  &__label {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-3);
+  }
+
+  &__input {
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--svara-mastilo);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    padding: 0.45rem 0.7rem;
+
+    &:focus {
+      outline: none;
+      border-color: var(--svara-chechak);
+      box-shadow: var(--glow-blue-sm);
+    }
+  }
+
+  &__hint {
+    font-size: 0.75rem;
+    color: var(--text-3);
+  }
+}
+
+// ── Vote popup ────────────────────────────────────────────────────────────────
+
+.vote-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+  background: rgba(2, 4, 10, 0.60);
+  backdrop-filter: blur(6px);
+  pointer-events: all;
+}
+
+.vote-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  background: var(--svara-karta);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 2rem 2.5rem;
+  width: min(360px, 90vw);
+  box-shadow: var(--shadow-modal);
+  animation: vote-slide-in 0.2s ease;
+
+  &__msg {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--svara-mastilo);
+    text-align: center;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  &__timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__countdown {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--svara-lampa);
+    transition: color 0.3s;
+
+    &--urgent {
+      color: var(--svara-opasnost);
+      animation: timer-urgent 0.5s ease-in-out infinite;
+    }
+  }
+
+  &__actions { display: flex; gap: 1rem; }
+
+  &__voters {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  &__voter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--radius-sm, 6px);
+    background: rgba(255, 255, 255, 0.04);
+
+    &--me { background: rgba(255, 255, 255, 0.09); }
+  }
+
+  &__voter-name {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--svara-mastilo);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__voter-status {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+
+    &--yes     { color: #22c55e; }
+    &--no      { color: var(--svara-opasnost); }
+    &--pending { color: var(--text-3); }
+  }
+
+  &__waiting {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--text-3);
+    text-align: center;
+    margin: 0;
+  }
+}
+
+@keyframes vote-slide-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes timer-urgent {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.12); }
+}
+
+// ── New card design (playing-cards-v2 ported) ─────────────────────────────────
+
+.c {
+  width: 76px;
+  height: 106px;
+  position: relative;
+  border-radius: 8px;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.6),
+    0 2px 0 rgba(0,0,0,0.3),
+    0 0 0 1px rgba(0,0,0,0.4);
+  overflow: hidden;
+  user-select: none;
+  isolation: isolate;
+}
+
+.c--paper {
+  background: radial-gradient(ellipse at center, #f7ebd2 0%, #ead9b3 78%, #d6c08c 100%);
+  color: #2a1e10;
+}
+
+.c--paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    radial-gradient(rgba(80, 50, 20, 0.07) 1px, transparent 1.2px),
+    radial-gradient(rgba(80, 50, 20, 0.05) 1px, transparent 1.2px),
+    radial-gradient(rgba(120, 70, 20, 0.04) 1px, transparent 1.2px);
+  background-size: 7px 7px, 13px 13px, 23px 23px;
+  background-position: 0 0, 3px 5px, 8px 1px;
+  opacity: 0.85;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.c--paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px;
+  background-image:
+    radial-gradient(ellipse 38px 30px at 80% 16%, rgba(120, 70, 20, 0.18) 0%, rgba(120, 70, 20, 0.14) 55%, rgba(120, 70, 20, 0.04) 70%, transparent 78%),
+    radial-gradient(circle 20px at 80% 16%, transparent 60%, rgba(80, 40, 10, 0.10) 64%, transparent 72%),
+    radial-gradient(ellipse 28px 22px at 22% 78%, rgba(140, 80, 20, 0.16) 0%, rgba(140, 80, 20, 0.08) 60%, transparent 75%),
+    radial-gradient(ellipse 14px 10px at 14% 70%, rgba(140, 80, 20, 0.12), transparent 70%),
+    radial-gradient(ellipse 60px 80px at 8% 50%, rgba(120, 70, 20, 0.06), transparent 70%),
+    radial-gradient(ellipse 30px 28px at 0   0,   rgba(60, 30, 10, 0.35), transparent 70%),
+    radial-gradient(ellipse 30px 28px at 100% 0,   rgba(60, 30, 10, 0.35), transparent 70%),
+    radial-gradient(ellipse 30px 28px at 0   100%, rgba(60, 30, 10, 0.40), transparent 70%),
+    radial-gradient(ellipse 30px 28px at 100% 100%, rgba(60, 30, 10, 0.35), transparent 70%);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.c--paper > .wear {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 22px rgba(80, 40, 10, 0.28),
+    inset 0 0 4px rgba(0,0,0,0.4);
+  border-radius: 8px;
+}
+
+.c--paper > .wear::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(105deg, transparent 28%, rgba(80,40,10,0.10) 28.3%, transparent 28.6%),
+    linear-gradient(98deg,  transparent 64%, rgba(80,40,10,0.08) 64.2%, transparent 64.5%),
+    linear-gradient(85deg,  transparent 81%, rgba(80,40,10,0.07) 81.2%, transparent 81.5%);
+  mix-blend-mode: multiply;
+}
+
+.c--paper > .wear::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 100% 0, transparent 55%, rgba(7,8,15,1) 56%);
+  transform: rotate(8deg);
+}
+
+.c--chechak {
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, #181c2c 0%, #0c0f1a 60%, #050710 100%);
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  box-shadow:
+    0 0 28px rgba(125, 211, 252, 0.55),
+    0 0 84px rgba(125, 211, 252, 0.22),
+    inset 0 0 22px rgba(125, 211, 252, 0.12),
+    0 14px 36px rgba(0,0,0,0.78);
+
+  .corner { color: #7dd3fc; filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.6)); }
+  .center { inset: 26px 8px 16px; }
+  .chechak-rank {
+    font-family: $card-font;
+    font-weight: 700;
+    font-size: 42px;
+    line-height: 0.92;
+    color: #7dd3fc;
+    filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.75));
+  }
+  .chechak-suit {
+    font-family: $card-font;
+    font-weight: 700;
+    font-size: 14px;
+    color: #7dd3fc;
+    line-height: 1;
+    margin-top: 2px;
+    filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.6));
+  }
+}
+
+// ── Corner glyphs ─────────────────────────────────────────────────────────────
+
+.corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-family: $card-font;
+  z-index: 5;
+}
+
+.corner--tl { top: 4px; left: 5px; }
+.corner--br { bottom: 4px; right: 5px; transform: rotate(180deg); }
+
+.rank {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.rank--court {
+  font-size: 21px;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+}
+
+.rank--court + .suit { font-size: 10px; margin-top: 3px; }
+
+.suit {
+  font-size: 8px;
+  margin-top: 1px;
+  line-height: 1;
+}
+
+.black { color: #1a1410; }
+.red   { color: #a8201f; }
+
+// ── Filigree corners ──────────────────────────────────────────────────────────
+
+.fil {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 2;
+  color: #9a6a14;
+  opacity: 0.72;
+}
+
+.fil--tl { top: 3px;    left: 3px; }
+.fil--tr { top: 3px;    right: 3px;    transform: scaleX(-1); }
+.fil--bl { bottom: 3px; left: 3px;     transform: scaleY(-1); }
+.fil--br { bottom: 3px; right: 3px;    transform: scale(-1); }
+.fil svg { width: 100%; height: 100%; display: block; }
+
+.c .fil--tl,
+.c .fil--br {
+  display: none;
+}
+
+// ── Center area (pips / ace) ──────────────────────────────────────────────────
+
+.center {
+  position: absolute;
+  inset: 17px 10px;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.center-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 0.85;
+  font-family: $card-font;
+  text-align: center;
+}
+
+.center-rank__r {
+  font-weight: 700;
+  font-size: 58px;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+}
+
+.center-rank__s {
+  font-size: 21px;
+  margin-top: 4px;
+  line-height: 1;
+}
+
+// ── Court figure ──────────────────────────────────────────────────────────────
+
+.figure {
+  position: absolute;
+  inset: 13px 4px;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+  gap: 0;
+}
+
+.figure__half {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.figure__half--bot { transform: rotate(180deg); }
+
+.figure__drawn {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+.figure__divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(154, 106, 20, 0.6) 15%, rgba(154, 106, 20, 0.6) 85%, transparent);
+  margin: 0;
+  position: relative;
+  z-index: 2;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 3px;
+    height: 3px;
+    transform: rotate(45deg);
+    background: #9a6a14;
+  }
+
+  &::before { left: 4px; }
+  &::after  { right: 4px; }
+}
+
+// ── Chechak stamp ─────────────────────────────────────────────────────────────
+
+.chechak-stamp {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+}
+
+.chechak-stamp__halo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.55) 0%, rgba(245, 158, 11, 0.18) 38%, transparent 62%);
+  filter: blur(4px);
+}
+
+.chechak-stamp__ring {
+  position: absolute;
+  inset: 6px;
+  border: 1.5px solid rgba(245, 158, 11, 0.85);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 158, 11, 0.25),
+    inset 0 0 8px rgba(245, 158, 11, 0.35),
+    0 0 12px rgba(245, 158, 11, 0.4);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 0.5px dashed rgba(245, 158, 11, 0.5);
+    border-radius: 50%;
+  }
+}
+
+.chechak-stamp__text {
+  position: absolute;
+  inset: 0;
+  font-family: sans-serif;
+  font-size: 3px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  fill: rgba(245, 158, 11, 0.7);
+  text-transform: uppercase;
+}
+
+.chechak-crown {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 27px;
+  height: 15px;
+  color: #f59e0b;
+  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+
+  svg { width: 100%; height: 100%; display: block; }
+}
+
+@media (max-width: 400px) {
+  .c { width: 62px; height: 88px; }
+  .center-rank__r { font-size: 47px; }
+  .center-rank__s { font-size: 17px; }
+  .rank { font-size: 11px; }
+  .rank--court { font-size: 17px; }
+  .suit { font-size: 7px; }
+  .chechak-stamp { width: 34px; height: 34px; top: 9px; }
+  .chechak-crown { width: 22px; height: 12px; }
+  .c--chechak .chechak-rank { font-size: 34px; }
+  .c--chechak .chechak-suit { font-size: 11px; }
+}
+
+// ── Svarka celebration overlay ─────────────────────────────────────────────────
+
+.svarka-celebration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  &__text {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #ffd700;
+    text-shadow:
+      0 0 20px rgba(255, 215, 0, 0.9),
+      0 0 60px rgba(255, 215, 0, 0.5),
+      0 0 120px rgba(255, 150, 0, 0.3),
+      2px 2px 0 #000;
+    animation: svarka-pulse 0.4s ease-in-out infinite alternate;
+    margin-bottom: -10px;
+  }
+
+  &__mascot {
+    width: clamp(80px, 14vw, 160px);
+    height: auto;
+    filter:
+      invert(1)
+      drop-shadow(0 0 14px rgba(125, 211, 252, 0.9))
+      drop-shadow(0 0 35px rgba(125, 211, 252, 0.5));
+  }
+}
+
+@keyframes svarka-pulse {
+  from {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  to {
+    transform: scale(1.07);
+    filter: brightness(1.3) drop-shadow(0 0 30px rgba(255, 215, 0, 0.8));
+  }
+}
+
+
+// ── Кибик bar ────────────────────────────────────────────────────────────────
+
+.kibik-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: rgba(20, 20, 40, 0.92);
+  border-top: 1px solid #e8c86a44;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.kibik-bar__label {
+  color: #e8c86a;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.kibik-bar__join {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.kibik-bar__chips {
+  width: 90px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.82rem;
+}
+
+.kibik-bar__btn {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+}

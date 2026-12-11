@@ -1,0 +1,47 @@
+.install {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: color-mix(in oklch, var(--svara-chechak) 10%, transparent);
+  border: 1px solid var(--border-blue);
+  color: var(--svara-mastilo);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-bottom: var(--space-md);
+
+  strong { color: var(--svara-chechak); }
+}
+
+.install__text { flex: 1; }
+
+.install__btn {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--svara-fon);
+  background: var(--svara-chechak);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.install__close {
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 32px;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  opacity: 0.6;
+
+  &:hover { opacity: 1; }
+}

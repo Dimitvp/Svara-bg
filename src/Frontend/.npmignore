@@ -1,0 +1,13 @@
+# Source maps must never be published to any registry.
+# This file is defence-in-depth: angular.json already sets sourceMap:false
+# for production, but if that ever changes, map files are still excluded here.
+**/*.js.map
+**/*.css.map
+**/*.ts.map
+
+# Other build/dev artefacts that should never leave the repo
+.angular/
+dist/
+node_modules/
+*.spec.ts
+*.spec.js

@@ -1,0 +1,12 @@
+// The layout modes of ViewportService (shared/services/viewport.service.ts), whose TS
+// constants hold the same queries. Change them together.
+//   @use 'breakpoints' as bp;
+//   @include bp.phone-portrait { … }
+
+@mixin phone-portrait {
+  @media (orientation: portrait) and (max-width: 899px) { @content; }
+}
+
+@mixin phone-landscape {
+  @media (orientation: landscape) and (max-height: 500px) { @content; }
+}

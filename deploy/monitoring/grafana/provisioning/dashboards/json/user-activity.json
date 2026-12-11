@@ -1,0 +1,118 @@
+{
+  "uid": "svara-user-activity",
+  "title": "Svara.bg — Активност на потребителите",
+  "tags": ["svara", "activity"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "annotations": { "list": [] },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Услуга",
+        "type": "custom",
+        "query": "identity,game,stats,chat",
+        "multi": true,
+        "includeAll": true,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Уникални потребители (последните 24ч)",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "count(count by (Properties_UserId) (count_over_time({container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=~\"(Serilog.AspNetCore.RequestLoggingMiddleware|.*HubActivityLoggingFilter)\" | Properties_UserId!=\"\" | Properties_UserId!=\"anonymous\" [24h])))",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Топ 10 ендпойнта (REST, по маршрут — не по суров path, за да не се къса по всяко ID)",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "targets": [
+        {
+          "expr": "topk(10, sum by (Properties_Route) (count_over_time({container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=\"Serilog.AspNetCore.RequestLoggingMiddleware\" | Properties_Route!=\"\" [24h])))",
+          "legendFormat": "{{Properties_Route}}",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Топ 10 активни потребители (по брой действия, 24ч)",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "targets": [
+        {
+          "expr": "topk(10, sum by (Properties_UserId) (count_over_time({container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=~\"(Serilog.AspNetCore.RequestLoggingMiddleware|.*HubActivityLoggingFilter)\" | Properties_UserId!=\"\" | Properties_UserId!=\"anonymous\" [24h])))",
+          "legendFormat": "{{Properties_UserId}}",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Ендпойнт хитове — кой, кога, какво (REST)",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 12 },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=\"Serilog.AspNetCore.RequestLoggingMiddleware\" | line_format \"{{.Properties_RequestMethod}} {{.Properties_RequestPath}} -> {{.Properties_StatusCode}} | user={{.Properties_UserId}} ip={{.Properties_Ip}} ({{.Properties_Elapsed}} ms)\"",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Действия в реално време (SignalR — маси/чат)",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 22 },
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=~\"svara-(game|chat)\"} | json | Properties_SourceContext=~\".*HubActivityLoggingFilter\"",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

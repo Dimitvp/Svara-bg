@@ -1,0 +1,45 @@
+@if (invite(); as inv) {
+  <div class="tim" role="dialog" aria-live="assertive" aria-label="Покана за маса">
+
+    <div class="tim__header">
+      <span class="tim__title">🎴 ПОКАНА ЗА МАСА</span>
+      <button class="tim__close" aria-label="Затвори" (click)="dismiss()">✕</button>
+    </div>
+
+    <p class="tim__body">
+      <strong>{{ inv.fromUserName }}</strong> те кани да се присъединиш към:
+    </p>
+
+    <div class="tim__table-card">
+      <div class="tim__tc-name">{{ inv.tableName }}</div>
+      <div class="tim__tc-row">
+        <span class="tim__tc-label">ВХОД</span>
+        <span class="tim__tc-value">{{ inv.anteAmount | number:'1.0-0' }} ст.</span>
+        @for (rule of inv.rules; track rule) {
+          <span class="tim__rule-chip">{{ rule }}</span>
+        }
+      </div>
+      @if (inv.totalSeats > 0) {
+        <div class="tim__tc-players">
+          👥 {{ inv.playerCount }} / {{ inv.totalSeats }} играча
+        </div>
+      }
+    </div>
+
+    <div class="tim__actions">
+      <button class="tim__btn tim__btn--accept" (click)="accept()">ДА, ВЛИЗАМ</button>
+      <button class="tim__btn tim__btn--decline" (click)="dismiss()">НЕ, БЛАГОДАРЯ</button>
+    </div>
+
+    <p class="tim__countdown">Изтича след {{ secondsLeft() }} сек.</p>
+
+    <div class="tim__progress-track">
+      <div
+        class="tim__progress-bar"
+        [class.tim__progress-bar--urgent]="secondsLeft() < 10"
+        [style.width.%]="secondsLeft() / 30 * 100"
+      ></div>
+    </div>
+
+  </div>
+}

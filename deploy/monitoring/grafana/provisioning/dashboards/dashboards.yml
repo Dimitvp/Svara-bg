@@ -1,0 +1,27 @@
+apiVersion: 1
+
+providers:
+  - name: Svara.bg
+    orgId: 1
+    folder: Svara.bg
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+
+  # MyDigitalLibrary (docker-compose project "biblioteka") is a separate app sharing this same
+  # host/monitoring stack — kept in its own folder so it doesn't get mixed in with Svara.bg's
+  # dashboards. It has no application-level instrumentation (no /metrics, no structured logging),
+  # so everything here comes from what cAdvisor/Promtail already collect for every container on
+  # the host regardless of app — no code changes to biblioteka were needed or made.
+  - name: MyDigitalLibrary
+    orgId: 1
+    folder: MyDigitalLibrary
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json-biblioteka

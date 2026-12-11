@@ -1,0 +1,104 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.payload {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  white-space: nowrap;
+
+  button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+    background: var(--color-accent);
+    color: white;
+    cursor: pointer;
+    margin-right: 6px;
+
+    &.secondary {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+    }
+  }
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.reauth {
+  display: flex;
+  gap: 6px;
+
+  input {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.reset-2fa {
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  > button.secondary {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    select,
+    input {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+  }
+}

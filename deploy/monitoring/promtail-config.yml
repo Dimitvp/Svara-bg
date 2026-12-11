@@ -1,0 +1,35 @@
+server:
+  http_listen_address: 127.0.0.1
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /var/lib/promtail/positions.yaml
+
+clients:
+  - url: http://127.0.0.1:3100/loki/api/v1/push
+
+scrape_configs:
+  # Auto-discovers every running container via the Docker API and tails its
+  # json-file log (mounted read-only below) — no per-service config needed.
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 15s
+    relabel_configs:
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: "container"
+      - source_labels: ["__meta_docker_container_log_stream"]
+        target_label: "stream"
+    pipeline_stages:
+      # Unwraps Docker's own {"log":"...","stream":"..."} line wrapper first.
+      - docker: {}
+      # Backend services log JSON (Serilog JsonFormatter) in production — promote
+      # the level to a queryable label. Non-JSON lines (Postgres/Redis/RabbitMQ)
+      # simply skip this stage and are still ingested as plain text.
+      - json:
+          expressions:
+            level: Level
+      - labels:
+          level:

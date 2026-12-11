@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dotnet-test:
+    name: .NET Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Audit NuGet dependencies (fail on known vulnerabilities)
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then
+            echo "::error::Vulnerable NuGet packages detected"; exit 1
+          fi
+
+      - name: Build
+        run: dotnet build --no-restore -c Release -warnaserror
+
+      - name: Test
+        run: >
+          dotnet test --no-build -c Release
+          --logger "trx;LogFileName=results.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+
+  angular-build:
+    name: Angular Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+          cache-dependency-path: src/Frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit npm production dependencies (fail on high+)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build (production)
+        run: npm run build -- --configuration production
+
+  # The admin panel's Angular app (src/Frontend.Admin) is built and tested only when it changed:
+  # most PRs never touch it. Its backend (Svara.Admin) is in the solution, so the .NET job
+  # above already builds and tests that on every run.
+  admin-ui-changes:
+    name: Admin UI changed?
+    runs-on: ubuntu-latest
+    # On pull requests paths-filter lists the PR's files through the GitHub API.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.filter.outputs.admin-ui }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            admin-ui:
+              - 'src/Frontend.Admin/**'
+
+  admin-ui-build:
+    name: Admin UI Build & Test
+    needs: admin-ui-changes
+    if: needs.admin-ui-changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Frontend.Admin
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+          cache-dependency-path: src/Frontend.Admin/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit npm production dependencies (fail on high+)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Test (Vitest)
+        run: npx ng test --watch=false
+
+      - name: Build (production)
+        run: npm run build -- --configuration production

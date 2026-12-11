@@ -1,0 +1,94 @@
+.ssp {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  pointer-events: all;
+  transform: translate(34px, -50%);
+
+  &--left {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% - 34px), -50%);
+  }
+
+  // On the avatar's corner (a portrait phone, where the cards sit right beside the avatar):
+  // the button overlaps the avatar's ring like the "БОТ" badge.
+  &--lower         { align-items: flex-start; transform: translate(14px, 14px); }
+  &--lower.ssp--left { transform: translate(calc(-100% - 14px), 14px); }
+  &--upper         { align-items: flex-end;   transform: translate(14px, calc(-100% - 14px)); }
+  &--upper.ssp--left { transform: translate(calc(-100% - 14px), calc(-100% - 14px)); }
+
+  &__toggle {
+    width: 22px;
+    height: 22px;
+    background: rgba(2, 4, 10, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--svara-mastilo);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background 0.15s, border-color 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
+    }
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 108px;
+    background: var(--svara-karta);
+    border: 1px solid var(--border-amber);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(8px);
+    padding: 5px 8px;
+    box-shadow: var(--shadow-modal);
+  }
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  &__label {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+  }
+
+  &__value {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--svara-lampa);
+
+    &--chips {
+      color: #f59e0b;
+    }
+
+    &--blind {
+      color: #ef4444;
+    }
+  }
+
+  &--collapsed {
+    .ssp__panel {
+      display: none;
+    }
+  }
+}

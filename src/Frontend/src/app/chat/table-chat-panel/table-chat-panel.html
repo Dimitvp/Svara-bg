@@ -1,0 +1,112 @@
+<div class="tchat" [class.tchat--open]="isOpen()">
+
+  <button class="tchat__toggle" (click)="toggle()" aria-label="Чат на масата">
+    <svg class="tchat__toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span class="tchat__label">Чат</span>
+    <span
+      class="tchat__badge"
+      [class.visible]="chatHub.tableUnread() > 0 && !isOpen()"
+      [attr.aria-label]="chatHub.tableUnread() + ' непрочетени'">
+      {{ chatHub.tableUnread() > 99 ? '99+' : chatHub.tableUnread() }}
+    </span>
+  </button>
+
+  @if (isOpen() && accessDenied()) {
+    <div class="tchat__body">
+      <p class="tchat__empty" role="note">Чатът на масата е само за играчите и кибиците на масата.</p>
+    </div>
+  } @else if (isOpen()) {
+    <div class="tchat__body">
+      <div class="tchat__messages" #msgList>
+        @for (msg of messages(); track msg.messageId) {
+          <div class="tchat-msg" [class.tchat-msg--own]="msg.senderId === auth.playerId()">
+            <div class="tchat-msg__time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</div>
+            <div class="tchat-msg__row">
+              <span class="tchat-msg__name">{{ msg.senderName }}</span>
+              <span class="tchat-msg__text">{{ msg.content }}</span>
+              @if (msg.senderId !== auth.playerId()) {
+                <button class="tchat-msg__report" (click)="openReport(msg)" title="Докладвай">⚑</button>
+              }
+            </div>
+          </div>
+        }
+        @if (messages().length === 0) {
+          <p class="tchat__empty">Няма съобщения</p>
+        }
+      </div>
+
+      @if (auth.isGuest()) {
+        <div class="tchat__guest-notice">
+          Гостите могат само да четат чата. <a routerLink="/register">Регистрирай се</a>, за да пишеш.
+        </div>
+      } @else {
+        <div class="tchat__input-area">
+          <form class="tchat__input-row" (submit)="$event.preventDefault(); send()">
+            <div class="emoji-toggle-wrapper" #emojiWrapper>
+              <button
+                type="button"
+                class="emoji-toggle-btn"
+                [class.active]="showEmojiPicker()"
+                (click)="toggleEmojiPicker($event)"
+                title="Емотиконки">
+                😊
+              </button>
+              @if (showEmojiPicker()) {
+                <app-emoji-picker
+                  class="emoji-picker-popup"
+                  (emojiSelected)="onEmojiSelected($event)" />
+              }
+            </div>
+            <textarea
+              #draftInput
+              class="tchat__input"
+              [value]="draft()"
+              (input)="setDraft($any($event.target).value)"
+              (keydown)="onKeydown($event)"
+              placeholder="Съобщение…"
+              autocomplete="off"
+              maxlength="500"
+              rows="1"
+              [disabled]="isSending()"
+            ></textarea>
+            <button type="submit" class="tchat__send" [disabled]="isSending() || !draft().trim()">➤</button>
+          </form>
+          <div class="char-counter"
+            [class.warning]="draft().length > 450"
+            [class.danger]="draft().length > 480">
+            {{ draft().length }}/500
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</div>
+
+<!-- Report dialog -->
+@if (reportTarget()) {
+  <div class="tchat-report-overlay" (click)="cancelReport()">
+    <div class="tchat-report-dialog" (click)="$event.stopPropagation()">
+      <p class="tchat-report-dialog__title">Докладвай съобщение</p>
+      <p class="tchat-report-dialog__msg">"{{ reportTarget()!.content }}"</p>
+      <textarea
+        class="tchat-report-dialog__reason"
+        [value]="reportReason()"
+        (input)="setReportReason($any($event.target).value)"
+        placeholder="Опиши причината…"
+        maxlength="500"
+        rows="3"
+      ></textarea>
+      <div class="tchat-report-dialog__actions">
+        <button class="tchat-report-btn tchat-report-btn--cancel" (click)="cancelReport()">Отказ</button>
+        <button
+          class="tchat-report-btn tchat-report-btn--submit"
+          [disabled]="!reportReason().trim() || isReporting()"
+          (click)="submitReport()"
+        >{{ isReporting() ? 'Изпращане…' : 'Докладвай' }}</button>
+      </div>
+    </div>
+  </div>
+}

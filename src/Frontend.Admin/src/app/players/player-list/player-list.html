@@ -1,0 +1,52 @@
+<h1>Потребители</h1>
+
+<form class="search" (ngSubmit)="onSearchSubmit()">
+  <input
+    placeholder="Търси по потребителско име или имейл"
+    [ngModel]="search()"
+    (ngModelChange)="search.set($event)"
+    name="search"
+  />
+  <button type="submit">Търси</button>
+</form>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p>Зареждане...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Потребител</th>
+        <th>Имейл</th>
+        <th>Стотинки</th>
+        <th>Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (player of players(); track player.id) {
+        <tr [routerLink]="['/players', player.id]">
+          <td>{{ player.userName }}</td>
+          <td>{{ player.email }}</td>
+          <td>{{ player.chips }}</td>
+          <td>
+            @if (player.isBanned) {
+              <span class="badge badge--banned">Блокиран</span>
+            } @else {
+              <span class="badge">Активен</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="pager">
+    <button type="button" (click)="prevPage()" [disabled]="page() <= 1">Назад</button>
+    <span>Страница {{ page() }} · общо {{ total() }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="page() * pageSize >= total()">Напред</button>
+  </div>
+}

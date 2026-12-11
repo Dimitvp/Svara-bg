@@ -1,0 +1,32 @@
+@page "/account/confirm-email"
+@model Svara.Identity.Pages.Account.ConfirmEmailModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Потвърждение на имейл | Свара.bg</title>
+  <partial name="_BrandStyles" />
+</head>
+<body>
+  <div class="card">
+    <div class="mark" aria-hidden="true"><span class="rank">7</span><span class="suit">♣</span></div>
+    <h1>Свара.bg</h1>
+    <p class="sub">Потвърждение на имейл</p>
+
+    @if (Model.Succeeded)
+    {
+      <p class="info">Имейлът е потвърден успешно. Вече можеш да влезеш в акаунта си.</p>
+      <a class="btn-ghost" href="/account/sign-in">Влез в акаунта си</a>
+    }
+    else
+    {
+      <p class="error">@Model.ErrorMessage</p>
+      <a class="btn-ghost" href="/account/sign-in">Обратно към входа</a>
+    }
+  </div>
+</body>
+</html>

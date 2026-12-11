@@ -1,0 +1,399 @@
+<div class="lobby">
+  <!-- Animated квартал behind the lobby, fixed to the viewport. -->
+  <app-scene-background class="lobby__scene" scene="lobby" />
+
+  <!-- Header -->
+  <app-navbar [showBack]="false">
+    <button class="btn btn--create" (click)="openCreate()">+ Нова маса</button>
+  </app-navbar>
+
+  <!-- Main content -->
+  <main class="lobby__main">
+    <app-install-app-banner />
+    @if (!auth.isGuest()) {
+      <div class="lobby__streak">
+        <app-streak-bar />
+      </div>
+    }
+    @if (hasHouseTables() && !bannerDismissed()) {
+      <div class="lobby__banner" role="status">
+        <span>Официалните маси оживяват в <strong>събота от 21:00</strong> — тогава има най-сигурно жива игра. Дотогава можеш да играеш веднага на всяка маса или да поканиш приятел.</span>
+        <button type="button" class="lobby__banner-close" (click)="bannerDismissed.set(true)" aria-label="Затвори">×</button>
+      </div>
+    }
+    @if (pollStale()) {
+      <div class="lobby__warn" role="status">
+        Данните може да не са актуални — проблем с мрежата.
+      </div>
+    }
+    @if (loading()) {
+      <div class="lobby__empty" aria-busy="true" role="status">
+        <p>Зареждане…</p>
+      </div>
+    } @else if (tables().length === 0) {
+      <div class="lobby__empty">
+        <p>Няма отворени маси.</p>
+        <button class="btn btn--create" (click)="openCreate()">Създай първата</button>
+      </div>
+    } @else {
+
+      @for (group of tableGroups(); track group.type) {
+        <section class="lobby__section">
+
+          <!-- Section header -->
+          <div class="lobby__section-header" [class.lobby__section-header--friends]="group.type === 'friends'">
+            <span [class]="'lobby__section-title lobby__section-title--' + group.type">
+              {{ group.label }}
+            </span>
+            <div class="lobby__section-line"></div>
+          </div>
+
+          <!-- Cards -->
+          <div [class]="group.type === 'mine' ? 'table-hero' : 'table-grid'">
+            @for (table of group.tables; track table.tableId) {
+              <div
+                class="table-card"
+                [attr.data-table-id]="table.tableId"
+                [class.table-card--mine]="group.type === 'mine'"
+                [class.table-card--house]="group.type === 'house'"
+                [class.table-card--friend]="group.type === 'friends'"
+                [class.table-card--private]="group.type === 'private'"
+                [class.table-card--full]="table.seatsOccupied >= table.seatsTotal"
+                [class.table-card--occupied]="tableActivity(table) === 'occupied'"
+                [class.table-card--playing]="tableActivity(table) === 'playing'"
+              >
+                <!-- Top row: phase + badges + seats -->
+                <div class="table-card__top">
+                  <span class="table-card__phase">{{ phaseLabel(table.phase) }}</span>
+                  <div class="table-card__badges">
+                    @if (group.type === 'mine') {
+                      <span class="badge badge--mine">Твоята</span>
+                    }
+                    @if (group.type === 'friends') {
+                      <span class="tc__badge tc__badge--friend">♥ Приятел</span>
+                    }
+                    @if (table.isHouseTable) {
+                      <span class="badge badge--house">Официална</span>
+                    }
+                    @if (table.hasPassword) {
+                      <span class="badge badge--lock" title="Защитена с парола">🔒</span>
+                    }
+                  </div>
+                  <span class="table-card__seats">
+                    {{ table.seatsOccupied }}/{{ table.seatsTotal }}
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <circle cx="8" cy="5" r="3"/>
+                      <path d="M2 13c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                    </svg>
+                  </span>
+                </div>
+
+                <!-- Table name -->
+                <div class="tc__name">{{ table.name }}</div>
+
+                <!-- Stakes row -->
+                <div class="table-card__stakes">
+                  <span class="table-card__ante">Вход <strong>{{ table.anteAmount }}</strong></span>
+                  <span class="table-card__variant">
+                    <span class="c7-group" title="Три седмици">
+                      <span class="c7">7</span><span class="c7">7</span><span class="c7 c7--gold">7♣</span>
+                    </span>
+                    {{ variantLabel(table.threeSevensVariant) }}
+                    @if (table.twoSevensEnabled) {
+                      <span class="c7-group" title="Две седмици">
+                        <span class="c7">7</span><span class="c7 c7--gold">7♣</span>
+                      </span>
+                      <span class="badge badge--77">23 т.</span>
+                    }
+                  </span>
+                  @if (table.maxBuyIn !== null) {
+                    <span class="table-card__maxbuyin">Макс. вход: {{ table.maxBuyIn }} ст.</span>
+                  }
+                </div>
+
+                <!-- Creator / admin info -->
+                <div class="table-card__meta">
+                  <span class="table-card__meta-item" title="Създател">
+                    <svg class="table-card__meta-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5 6a5 5 0 0 1 10 0H3z"/></svg>
+                    {{ table.creatorName }}
+                  </span>
+                  @if (table.adminId !== table.creatorId) {
+                    <span class="table-card__meta-sep">·</span>
+                    <span class="table-card__meta-item table-card__meta-item--admin" title="Администратор">
+                      <svg class="table-card__meta-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a2 2 0 0 1 2 2v1h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2V3a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v1h2V3a1 1 0 0 0-1-1zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+                      {{ table.adminName }}
+                    </span>
+                  }
+                </div>
+
+                <!-- Join row -->
+                <div class="table-card__join">
+                  @if (table.hasPassword) {
+                    <div class="table-card__pw-wrap">
+                      <input
+                        class="table-card__chips"
+                        [type]="showJoinPassword[table.tableId] ? 'text' : 'password'"
+                        placeholder="Парола"
+                        autocomplete="current-password"
+                        [(ngModel)]="joinPasswords[table.tableId]"
+                        [attr.aria-label]="'Парола за маса ' + table.tableId"
+                      />
+                      <button
+                        type="button"
+                        class="table-card__pw-eye"
+                        (click)="showJoinPassword[table.tableId] = !showJoinPassword[table.tableId]"
+                        [attr.aria-label]="showJoinPassword[table.tableId] ? 'Скрий паролата' : 'Покажи паролата'"
+                      >
+                        @if (showJoinPassword[table.tableId]) {
+                          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M3.28 2.22a.75.75 0 00-1.06 1.06l14.5 14.5a.75.75 0 101.06-1.06l-1.745-1.745a10.029 10.029 0 003.3-4.38 1.651 1.651 0 000-1.086A10.014 10.014 0 009.999 3a9.956 9.956 0 00-4.744 1.194L3.28 2.22zM7.752 6.69l1.092 1.092a2.5 2.5 0 013.374 3.373l1.091 1.092a4 4 0 00-5.557-5.557z" clip-rule="evenodd"/>
+                            <path d="M10.748 13.93l2.523 2.523a9.987 9.987 0 01-3.27.547c-4.258 0-7.894-2.66-9.337-6.41a1.651 1.651 0 010-1.186A10.007 10.007 0 012.839 6.02L6.07 9.252a4 4 0 004.678 4.678z"/>
+                          </svg>
+                        } @else {
+                          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                          </svg>
+                        }
+                      </button>
+                    </div>
+                  }
+                  <input
+                    class="table-card__chips"
+                    type="number"
+                    placeholder="Стотинки"
+                    min="1"
+                    [max]="table.maxBuyIn !== null ? (table.maxBuyIn < auth.chips() ? table.maxBuyIn : auth.chips()) : auth.chips()"
+                    [(ngModel)]="joinChips[table.tableId]"
+                    [attr.aria-label]="'Стотинки за маса ' + table.tableId"
+                  />
+                  <button
+                    class="btn btn--join"
+                    [disabled]="!!joiningId()"
+                    (click)="openEntryModal(table)"
+                    [attr.aria-label]="'Влез в маса с вход ' + table.anteAmount"
+                  >
+                    @if (joiningId() === table.tableId) {
+                      Влизане…
+                    } @else if (table.seatsOccupied >= table.seatsTotal && !table.allowKibik) {
+                      Пълна
+                    } @else if (table.seatsOccupied >= table.seatsTotal) {
+                      Гледай
+                    } @else {
+                      Влез
+                    }
+                  </button>
+                </div>
+
+              </div>
+            }
+          </div>
+
+        </section>
+      }
+
+    }
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<!-- Create table dialog -->
+@if (showCreateDialog()) {
+  <div class="dialog-backdrop" (click)="closeCreate()">
+    <div class="dialog" (click)="$event.stopPropagation()">
+      <h2 class="dialog__title">Нова маса</h2>
+
+      @if (createError()) {
+        <p class="dialog__error">{{ createError() }}</p>
+      }
+
+      <form [formGroup]="createForm" (ngSubmit)="onCreateSubmit()" novalidate class="dialog__form">
+        <div class="field">
+          <label for="tableName">Име на масата</label>
+          <input id="tableName" type="text" formControlName="name"
+                 maxlength="40" placeholder="Остави празно — системата ще измисли" />
+        </div>
+
+        <div class="field">
+          <label for="anteAmount">Вход</label>
+          <input id="anteAmount" type="number" formControlName="anteAmount" min="1" />
+          @if (createForm.get('anteAmount')?.invalid && createForm.get('anteAmount')?.touched) {
+            <span class="field__error">Вход трябва да е между 1 и 100 000.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="maxPlayers">Макс. играчи (2–9)</label>
+          <input id="maxPlayers" type="number" formControlName="maxPlayers" min="2" max="9" />
+          @if (createForm.get('maxPlayers')?.invalid && createForm.get('maxPlayers')?.touched) {
+            <span class="field__error">Максималният брой играчи трябва да е между 2 и 9.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Макс. слепи кръга</label>
+          <select formControlName="maxBlindCircles">
+            <option [value]="1">1</option>
+            <option [value]="2">2</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>
+            Три седмици
+            <span class="c7-group" style="margin-left:0.35rem">
+              <span class="c7">7</span><span class="c7">7</span><span class="c7 c7--gold">7♣</span>
+            </span>
+          </label>
+          <select formControlName="threeSevensVariant">
+            <option value="SevensBeat">Вариант A — 34 т. (най-силна)</option>
+            <option value="AcesBeat">Вариант B — 32.5 т.</option>
+            <option value="Standard">Вариант C — 21 т. (стандарт)</option>
+          </select>
+        </div>
+
+        <div class="field field--toggle">
+          <label [class.field__label--disabled]="createForm.get('twoSevensEnabled')?.disabled">
+            <input type="checkbox" formControlName="twoSevensEnabled" />
+            Две седмици
+            <span class="c7-group" style="margin:0 0.3rem">
+              <span class="c7">7</span><span class="c7 c7--gold">7♣</span>
+            </span>
+            = 23 т.
+          </label>
+          @if (createForm.get('twoSevensEnabled')?.disabled) {
+            <span class="field__hint field__hint--warn">
+              Недостъпно при Вариант C — 2 седмици (23 т.) не може да бие 3 седмици (21 т.)
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="maxBuyIn">Макс. купуване (стотинки, по избор)</label>
+          <input id="maxBuyIn" type="number" formControlName="maxBuyIn" min="1" placeholder="Без ограничение" />
+          <span class="field__hint">Оставете празно за без лимит.</span>
+        </div>
+
+        <div class="field">
+          <label>Показване на карти при шоудаун</label>
+          <div class="field--toggle">
+            <label>
+              <input type="radio" formControlName="cardRevealPolicy" value="AutoReveal"
+                     style="accent-color:var(--svara-chechak);width:1rem;height:1rem" />
+              Авто-показване
+              <span class="badge badge--mine">(По подразбиране)</span>
+            </label>
+          </div>
+          <div class="field--toggle">
+            <label>
+              <input type="radio" formControlName="cardRevealPolicy" value="TimedChoiceReveal"
+                     style="accent-color:var(--svara-chechak);width:1rem;height:1rem" />
+              Избор с таймер (10 сек.)
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tablePassword">Парола за маса (по избор)</label>
+          <div class="field__input-row">
+            <input
+              id="tablePassword"
+              [type]="showCreatePassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+              placeholder="Без парола"
+            />
+            <button
+              type="button"
+              class="field__eye"
+              (click)="showCreatePassword.set(!showCreatePassword())"
+              [attr.aria-label]="showCreatePassword() ? 'Скрий паролата' : 'Покажи паролата'"
+            >
+              @if (showCreatePassword()) {
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M3.28 2.22a.75.75 0 00-1.06 1.06l14.5 14.5a.75.75 0 101.06-1.06l-1.745-1.745a10.029 10.029 0 003.3-4.38 1.651 1.651 0 000-1.086A10.014 10.014 0 009.999 3a9.956 9.956 0 00-4.744 1.194L3.28 2.22zM7.752 6.69l1.092 1.092a2.5 2.5 0 013.374 3.373l1.091 1.092a4 4 0 00-5.557-5.557z" clip-rule="evenodd"/>
+                  <path d="M10.748 13.93l2.523 2.523a9.987 9.987 0 01-3.27.547c-4.258 0-7.894-2.66-9.337-6.41a1.651 1.651 0 010-1.186A10.007 10.007 0 012.839 6.02L6.07 9.252a4 4 0 004.678 4.678z"/>
+                </svg>
+              } @else {
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                  <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                </svg>
+              }
+            </button>
+          </div>
+          <span class="field__hint">Оставете празно за публична маса.</span>
+        </div>
+
+        @if (createForm.get('password')?.value) {
+          <div class="field">
+            <label for="tablePasswordConfirm">Потвърди паролата</label>
+            <div class="field__input-row">
+              <input
+                id="tablePasswordConfirm"
+                [type]="showConfirmTablePassword() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                placeholder="Повтори паролата"
+              />
+              <button
+                type="button"
+                class="field__eye"
+                (click)="showConfirmTablePassword.set(!showConfirmTablePassword())"
+                [attr.aria-label]="showConfirmTablePassword() ? 'Скрий паролата' : 'Покажи паролата'"
+              >
+                @if (showConfirmTablePassword()) {
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M3.28 2.22a.75.75 0 00-1.06 1.06l14.5 14.5a.75.75 0 101.06-1.06l-1.745-1.745a10.029 10.029 0 003.3-4.38 1.651 1.651 0 000-1.086A10.014 10.014 0 009.999 3a9.956 9.956 0 00-4.744 1.194L3.28 2.22zM7.752 6.69l1.092 1.092a2.5 2.5 0 013.374 3.373l1.091 1.092a4 4 0 00-5.557-5.557z" clip-rule="evenodd"/>
+                    <path d="M10.748 13.93l2.523 2.523a9.987 9.987 0 01-3.27.547c-4.258 0-7.894-2.66-9.337-6.41a1.651 1.651 0 010-1.186A10.007 10.007 0 012.839 6.02L6.07 9.252a4 4 0 004.678 4.678z"/>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (createForm.hasError('passwordsMismatch') && createForm.get('confirmPassword')?.dirty) {
+              <span class="field__error">Паролите не съвпадат.</span>
+            }
+          </div>
+        }
+
+        <div class="field field--toggle">
+          <label>
+            <input type="checkbox" formControlName="allowKibik" />
+            Позволи Кибици (зрители)
+          </label>
+          <span class="field__hint">Зрителите могат да гледат без да играят.</span>
+        </div>
+
+        <div class="dialog__footer">
+          <button type="button" class="btn btn--ghost" (click)="closeCreate()">Отказ</button>
+          <button type="submit" class="btn btn--create" [disabled]="creating()">
+            {{ creating() ? 'Създаване…' : 'Създай' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (entryModeTable()) {
+  <app-entry-mode-modal
+    [tableName]="entryModeTable()!.name"
+    [allowKibik]="entryModeTable()!.allowKibik"
+    (modeSelected)="onEntryModeSelected($event, entryModeTable()!)"
+    (cancelled)="entryModeTable.set(null)"
+  />
+}
+
+@if (showUpgradeModal()) {
+  <app-complete-registration-modal
+    [reason]="upgradeModalReason()"
+    (closed)="showUpgradeModal.set(false)"
+    (upgraded)="showUpgradeModal.set(false)"
+  />
+}

@@ -1,0 +1,6 @@
+@Svara.Identity_HostAddress = http://localhost:5152
+
+GET {{Svara.Identity_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

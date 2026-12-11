@@ -1,0 +1,27 @@
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/.idea
+
+# Build outputs — must not leak Windows-generated assets into Linux containers
+**/bin
+**/obj
+
+# Frontend build output and local packages
+src/Frontend/dist
+src/Frontend/node_modules
+
+# Local config overrides and secrets
+**/*.local.json
+**/.env
+**/.env.*
+!**/.env.example
+
+# Test projects — not needed in runtime images
+tests/
+
+# Documentation and repo metadata
+*.md
+.github/
+.claude/

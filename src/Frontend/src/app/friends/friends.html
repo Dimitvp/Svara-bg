@@ -1,0 +1,189 @@
+<div class="fr-page">
+  <app-navbar></app-navbar>
+
+  <div class="fr-content">
+    <h1 class="fr-title">Приятели</h1>
+
+    <!-- Tab bar -->
+    <nav class="fr-tabs">
+      <button class="fr-tab" [class.fr-tab--active]="activeTab() === 'friends'"
+              (click)="activeTab.set('friends')">
+        Приятели
+        <span class="fr-tab__count">{{ svc.friends().length }}</span>
+      </button>
+      <button class="fr-tab" [class.fr-tab--active]="activeTab() === 'requests'"
+              (click)="activeTab.set('requests')">
+        Покани
+        @if (svc.pendingCount() > 0) {
+          <span class="fr-tab__badge">{{ svc.pendingCount() }}</span>
+        }
+      </button>
+      <button class="fr-tab" [class.fr-tab--active]="activeTab() === 'search'"
+              (click)="activeTab.set('search')">
+        + Добави
+      </button>
+    </nav>
+
+    <!-- ── FRIENDS TAB ────────────────────────────────────────────────────── -->
+    @if (activeTab() === 'friends') {
+      @if (svc.loading()) {
+        <div class="fr-spinner"></div>
+      } @else if (svc.friends().length === 0) {
+        <div class="fr-empty">
+          <span>Нямаш приятели още.</span>
+          <button class="fr-btn fr-btn--ghost" (click)="activeTab.set('search')">
+            Намери играчи
+          </button>
+        </div>
+      } @else {
+        @if (onlineFriends().length > 0) {
+          <p class="fr-section-label">Онлайн — {{ onlineFriends().length }}</p>
+          @for (friend of onlineFriends(); track friend.friendId) {
+            <div class="fr-row fr-row--online">
+              <div class="fr-row__avatar fr-row__avatar--clickable"
+                   (click)="openCard(friend.friendId, $event)">
+                <span class="fr-row__avatar-placeholder">{{ friend.friendName[0].toUpperCase() }}</span>
+                <span class="fr-row__presence fr-row__presence--online"></span>
+              </div>
+              <div class="fr-row__info">
+                <span class="fr-row__name">{{ friend.friendName }}</span>
+                <span class="fr-row__meta">Онлайн</span>
+              </div>
+              <div class="fr-row__actions">
+                @if (confirmRemoveId() === friend.friendId) {
+                  <span class="fr-row__confirm-text">Премахни?</span>
+                  <button class="fr-btn fr-btn--danger fr-btn--sm"
+                          (click)="onRemoveConfirmed(friend)">Да</button>
+                  <button class="fr-btn fr-btn--ghost fr-btn--sm"
+                          (click)="confirmRemoveId.set(null)">Не</button>
+                } @else {
+                  <button class="fr-btn fr-btn--ghost fr-btn--sm"
+                          (click)="confirmRemoveId.set(friend.friendId)">
+                    Премахни
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        }
+
+        @if (offlineFriends().length > 0) {
+          <p class="fr-section-label fr-section-label--muted">Офлайн — {{ offlineFriends().length }}</p>
+          @for (friend of offlineFriends(); track friend.friendId) {
+            <div class="fr-row">
+              <div class="fr-row__avatar fr-row__avatar--clickable"
+                   (click)="openCard(friend.friendId, $event)">
+                <span class="fr-row__avatar-placeholder">{{ friend.friendName[0].toUpperCase() }}</span>
+                <span class="fr-row__presence"></span>
+              </div>
+              <div class="fr-row__info">
+                <span class="fr-row__name">{{ friend.friendName }}</span>
+                <span class="fr-row__meta">Офлайн</span>
+              </div>
+              <div class="fr-row__actions">
+                @if (confirmRemoveId() === friend.friendId) {
+                  <span class="fr-row__confirm-text">Премахни?</span>
+                  <button class="fr-btn fr-btn--danger fr-btn--sm"
+                          (click)="onRemoveConfirmed(friend)">Да</button>
+                  <button class="fr-btn fr-btn--ghost fr-btn--sm"
+                          (click)="confirmRemoveId.set(null)">Не</button>
+                } @else {
+                  <button class="fr-btn fr-btn--ghost fr-btn--sm"
+                          (click)="confirmRemoveId.set(friend.friendId)">
+                    Премахни
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        }
+      }
+    }
+
+    <!-- ── REQUESTS TAB ──────────────────────────────────────────────────── -->
+    @if (activeTab() === 'requests') {
+      @if (svc.pendingRequests().length === 0) {
+        <div class="fr-empty">Няма чакащи покани.</div>
+      } @else {
+        @for (req of svc.pendingRequests(); track req.requestId) {
+          <div class="fr-row">
+            <div class="fr-row__avatar">
+              <span class="fr-row__avatar-placeholder">{{ req.requesterName[0].toUpperCase() }}</span>
+            </div>
+            <div class="fr-row__info">
+              <span class="fr-row__name">{{ req.requesterName }}</span>
+              <span class="fr-row__meta">иска да се приятелите</span>
+            </div>
+            <div class="fr-row__actions">
+              <button class="fr-btn fr-btn--success fr-btn--sm" (click)="onAccept(req)">
+                Приеми
+              </button>
+              <button class="fr-btn fr-btn--ghost fr-btn--sm" (click)="onDecline(req)">
+                Откажи
+              </button>
+            </div>
+          </div>
+        }
+      }
+    }
+
+    <!-- ── SEARCH TAB ────────────────────────────────────────────────────── -->
+    @if (activeTab() === 'search') {
+      <div class="fr-search">
+        <input
+          class="fr-search__input"
+          type="text"
+          placeholder="Търси по потребителско име…"
+          [value]="searchQuery()"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+        @if (searching()) {
+          <span class="fr-search__hint">Търси…</span>
+        }
+      </div>
+
+      @for (player of searchResults(); track player.userId) {
+        <div class="fr-row">
+          <div class="fr-row__avatar">
+            <span class="fr-row__avatar-placeholder">{{ player.username[0].toUpperCase() }}</span>
+          </div>
+          <div class="fr-row__info">
+            <span class="fr-row__name">{{ player.username }}</span>
+            @if (player.friendshipStatus !== 'none') {
+              <span class="fr-row__status">{{ statusLabel(player.friendshipStatus) }}</span>
+            }
+          </div>
+          <div class="fr-row__actions">
+            @switch (player.friendshipStatus) {
+              @case ('none') {
+                <button class="fr-btn fr-btn--primary fr-btn--sm"
+                        (click)="onSendRequest(player.userId)">
+                  + Приятел
+                </button>
+              }
+              @case ('pending_sent') {
+                <span class="fr-row__pending">Изпратена</span>
+              }
+              @case ('pending_received') {
+                <span class="fr-row__pending">Получена</span>
+              }
+              @case ('friends') {
+                <span class="fr-row__friends">✓ Приятели</span>
+              }
+            }
+          </div>
+        </div>
+      }
+
+      @if (searchResults().length === 0 && searchQuery().length >= 2 && !searching()) {
+        <div class="fr-empty">Няма намерени играчи за „{{ searchQuery() }}".</div>
+      }
+
+      @if (searchError()) {
+        <div class="fr-empty fr-empty--error">{{ searchError() }}</div>
+      }
+    }
+  </div>
+
+  <app-footer></app-footer>
+</div>

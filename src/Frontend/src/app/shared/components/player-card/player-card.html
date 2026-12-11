@@ -1,0 +1,89 @@
+@if (svc.state() && position()) {
+  <div
+    class="pcard"
+    [style.left]="position()!.left"
+    [style.top]="position()!.top"
+  >
+    @if (card(); as c) {
+      <!-- Header -->
+      <div class="pcard__header">
+        <div class="pcard__avatar">
+          <span class="pcard__initials">{{ initials() }}</span>
+          <span class="pcard__online-dot" [class.pcard__online-dot--on]="c.isOnline"></span>
+        </div>
+        <div class="pcard__identity">
+          <span class="pcard__name">{{ c.displayName }}</span>
+          <span class="pcard__status">{{ c.isOnline ? 'Онлайн' : 'Офлайн' }}</span>
+        </div>
+        <button class="pcard__close" (click)="svc.close()" aria-label="Затвори">✕</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="pcard__stats">
+        <div class="pcard__stat">
+          <span class="pcard__stat-value">{{ c.netChips | number:'1.0-0' }}</span>
+          <span class="pcard__stat-label">нет ст.</span>
+        </div>
+        <div class="pcard__stat">
+          <span class="pcard__stat-value">{{ winRate() }}</span>
+          <span class="pcard__stat-label">победи</span>
+        </div>
+        <div class="pcard__stat">
+          <span class="pcard__stat-value">{{ c.totalRounds }}</span>
+          <span class="pcard__stat-label">игри</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      @if (!isMe()) {
+        <div class="pcard__actions">
+
+          @if (c.friendshipStatus === 'none') {
+            <button class="pcard__btn pcard__btn--primary" (click)="onSendRequest()">
+              + Приятел
+            </button>
+          }
+
+          @if (c.friendshipStatus === 'pending_sent') {
+            <button class="pcard__btn pcard__btn--ghost" disabled>
+              Изпратена
+            </button>
+          }
+
+          @if (c.friendshipStatus === 'pending_received') {
+            <button class="pcard__btn pcard__btn--success" (click)="onAcceptRequest()">
+              Приеми
+            </button>
+            <button class="pcard__btn pcard__btn--ghost" (click)="onDeclineRequest()">
+              Откажи
+            </button>
+          }
+
+          @if (c.friendshipStatus === 'friends') {
+            @if (canInviteToTable()) {
+              <button class="pcard__btn pcard__btn--primary" (click)="onInviteToTable()">
+                Покани на маса
+              </button>
+            }
+            @if (!confirmRemove()) {
+              <button class="pcard__btn pcard__btn--ghost" (click)="confirmRemove.set(true)">
+                Премахни
+              </button>
+            } @else {
+              <button class="pcard__btn pcard__btn--danger" (click)="onRemove()">
+                Потвърди
+              </button>
+              <button class="pcard__btn pcard__btn--ghost pcard__btn--sm" (click)="confirmRemove.set(false)">
+                Отказ
+              </button>
+            }
+          }
+
+          <button class="pcard__btn pcard__btn--ghost pcard__btn--sm pcard__btn--block" (click)="onBlock()">
+            Блокирай
+          </button>
+        </div>
+      }
+    }
+  </div>
+}

@@ -1,0 +1,17 @@
+<ul class="sh" aria-label="Показани карти">
+  @for (hand of hands(); track hand.playerId) {
+    <li class="sh__row" [class.sh__row--best]="hand.best">
+      <span class="sh__name">{{ hand.name }}</span>
+      <span class="sh__cards">
+        @for (card of hand.cards; track $index) {
+          <span class="sh__card"
+                [class.sh__card--red]="isRed(card.suit)"
+                [class.sh__card--chechak]="isChechak(card)">{{ rankLabel(card.rank) }}{{ suitSymbol(card.suit) }}</span>
+        }
+      </span>
+      @if (hand.score !== null) {
+        <span class="sh__score">{{ hand.score }} т.</span>
+      }
+    </li>
+  }
+</ul>

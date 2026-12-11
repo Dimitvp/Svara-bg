@@ -1,0 +1,272 @@
+:host { display: block; }
+
+// ── Page shell ────────────────────────────────────────────────────────────────
+
+.stage {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  background: #07080f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+// Warm amber pool behind the center content
+.stage__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(245, 158, 11, 0.11) 0%,
+    rgba(245, 158, 11, 0.04) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+// ── Corner ornaments ──────────────────────────────────────────────────────────
+
+.stamp {
+  position: absolute;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #475569;
+
+  &--tl { top: 26px; left: 28px; }
+}
+
+// ── Mascot (top-right) ────────────────────────────────────────────────────────
+
+.mascot-wrap {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  z-index: 2;
+}
+
+.mascot {
+  width: 80px;
+  height: auto;
+  display: block;
+  // Invert: source is dark-on-transparent; white on dark bg with cold blue halo
+  filter:
+    invert(1)
+    drop-shadow(0 0  6px rgba(59, 130, 246, 0.70))
+    drop-shadow(0 0 18px rgba(59, 130, 246, 0.35));
+}
+
+// ── Center content ────────────────────────────────────────────────────────────
+
+.stage__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+// ── 7♣ card ───────────────────────────────────────────────────────────────────
+
+.card-hero {
+  width: 120px;
+  height: 168px;
+  background: #080c18;
+  border: 2px solid rgba(59, 130, 246, 0.55);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow:
+    0 0 18px rgba(59, 130, 246, 0.40),
+    0 0 48px rgba(59, 130, 246, 0.18),
+    inset 0 0 28px rgba(37, 99, 235, 0.07);
+  margin-bottom: 4px;
+
+  &__rank {
+    font-family: var(--font-display);
+    font-size: 54px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1;
+  }
+
+  &__suit {
+    font-size: 42px;
+    color: #60a5fa;
+    line-height: 1;
+    filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.85));
+  }
+}
+
+// ── Wordmark ──────────────────────────────────────────────────────────────────
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 90px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: #f8fafc;
+  margin: 0;
+  line-height: 1;
+  text-transform: uppercase;
+
+  &__sup {
+    font-size: 32px;
+    font-weight: 500;
+    color: #f59e0b;
+    vertical-align: super;
+    letter-spacing: 2px;
+  }
+}
+
+// ── Divider ───────────────────────────────────────────────────────────────────
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 500px;
+
+  &__line {
+    flex: 1;
+    height: 1px;
+    background: #2a3142;
+  }
+
+  &__label {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    color: #475569;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+// ── Tagline ───────────────────────────────────────────────────────────────────
+
+.tagline {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #f8fafc;
+  text-transform: uppercase;
+  margin: 0;
+  max-width: 480px;
+  line-height: 1.35;
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 14px 38px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, box-shadow 0.18s, border-color 0.18s;
+  white-space: nowrap;
+  font: inherit;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  &--primary {
+    background: #f59e0b;
+    color: #07080f;
+    border-color: #f59e0b;
+
+    &:hover {
+      background: #fbbf24;
+      border-color: #fbbf24;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+      text-decoration: none;
+    }
+  }
+
+  &--ghost {
+    background: #0d1117;
+    color: #f8fafc;
+    border-color: #2563eb;
+
+    &:hover {
+      background: rgba(37, 99, 235, 0.14);
+      text-decoration: none;
+    }
+  }
+}
+
+// ── Social ────────────────────────────────────────────────────────────────────
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #94a3b8;
+  text-decoration: none;
+  transition: color 0.18s;
+
+  &:hover {
+    color: #f8fafc;
+  }
+}
+
+.social-link__icon {
+  width: 18px;
+  height: 18px;
+}
+
+// ── Mobile ────────────────────────────────────────────────────────────────────
+
+@media (max-width: 540px) {
+  .wordmark      { font-size: clamp(3rem, 18vw, 5.5rem); }
+  .card-hero     { width: 90px; height: 126px; }
+  .card-hero__rank { font-size: 40px; }
+  .card-hero__suit { font-size: 32px; }
+  .tagline       { font-size: 16px; }
+  .mascot        { width: 62px; }
+  .actions       { flex-direction: column; align-items: stretch; gap: 10px; }
+  .btn           { padding: 12px 24px; }
+  .divider__label { font-size: 0.58rem; letter-spacing: 0.1em; }
+}

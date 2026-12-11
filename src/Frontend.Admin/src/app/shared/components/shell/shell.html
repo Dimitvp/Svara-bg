@@ -1,0 +1,21 @@
+<div class="shell">
+  <header class="shell__header">
+    <span class="shell__title">Svara Admin</span>
+    <nav class="shell__nav">
+      <a routerLink="/players" routerLinkActive="is-active">Потребители</a>
+      <a routerLink="/dual-control" routerLinkActive="is-active">Одобрения</a>
+      <a routerLink="/bots" routerLinkActive="is-active">Ботове</a>
+      <a routerLink="/audit-log" routerLinkActive="is-active">Audit log</a>
+    </nav>
+    <div class="shell__account">
+      @if (auth.displayName(); as name) {
+        <span>{{ name }}</span>
+      }
+      <button type="button" (click)="logout()">Изход</button>
+    </div>
+  </header>
+
+  <main class="shell__content">
+    <router-outlet />
+  </main>
+</div>

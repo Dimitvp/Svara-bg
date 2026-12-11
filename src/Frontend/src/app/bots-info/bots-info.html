@@ -1,0 +1,175 @@
+<div class="rules-page">
+
+  <!-- ── Top bar ────────────────────────────────────────────────────────── -->
+  <app-navbar></app-navbar>
+
+  <div class="rules-body">
+
+    <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+    <section class="rules-hero">
+      <h1 class="rules-hero__title">Ботовете в Свара.bg</h1>
+      <p class="rules-hero__sub">
+        На някои маси ще срещнеш ботове: компютърни играчи на платформата.
+        Искаме да знаеш кога играеш срещу тях и как се държат, затова тук сме събрали
+        всичко важно за тях.
+      </p>
+      <nav class="toc">
+        <a [routerLink]="['/bots']" fragment="what">Какво са</a>
+        <a [routerLink]="['/bots']" fragment="where">Къде играят</a>
+        <a [routerLink]="['/bots']" fragment="seats">Кога сядат и стават</a>
+        <a [routerLink]="['/bots']" fragment="styles">Трите вида</a>
+        <a [routerLink]="['/bots']" fragment="fair">Честна игра</a>
+      </nav>
+    </section>
+
+    <!-- ── 1. What they are ──────────────────────────────────────────────── -->
+    <section class="rules-section" id="what">
+      <h2 class="rules-section__title">
+        <span class="sec-num">1</span> Какво са ботовете
+      </h2>
+      <p>
+        Ботовете са играчи, управлявани от компютър. Те са част от Свара.bg и са тук,
+        за да има жива игра на масите по всяко време, дори когато в сайта няма много хора.
+      </p>
+      <ul class="plain-list">
+        <li>Всеки бот е отбелязан със знак <strong>БОТ</strong> до аватара си на масата и в списъка с играчи на масата. Никога не се представят за хора.</li>
+        <li>Не пишат в чата.</li>
+        <li>Мислят няколко секунди преди всеки ход, за да може да следиш играта спокойно.</li>
+      </ul>
+    </section>
+
+    <!-- ── 2. Where they play ────────────────────────────────────────────── -->
+    <section class="rules-section" id="where">
+      <h2 class="rules-section__title">
+        <span class="sec-num">2</span> Къде играят
+      </h2>
+      <p>
+        Ботове има <strong>само на официалните маси</strong>, отбелязани с „Официална“ в лобито.
+        На всяка от тях има до <strong>трима бота</strong>.
+      </p>
+      <div class="callout callout--info">
+        Масите, създадени от играчи, и частните маси <strong>никога нямат ботове</strong>.
+        Ако искаш да играеш само с хора, направи своя маса и покани приятели.
+      </div>
+    </section>
+
+    <!-- ── 3. When they sit down and leave ───────────────────────────────── -->
+    <section class="rules-section" id="seats">
+      <h2 class="rules-section__title">
+        <span class="sec-num">3</span> Кога сядат и кога стават
+      </h2>
+      <p>
+        Ботовете са на масата, за да я поддържат жива, а не за да заемат мястото на хората.
+        Затова броят им зависи от това колко играчи са седнали:
+      </p>
+      <div class="bonus-table">
+        <div class="bonus-row bonus-row--header">
+          <span>Играчи на масата</span>
+          <span>Ботове</span>
+        </div>
+        <div class="bonus-row"><span>Няма нито един играч</span><span class="pts">3</span></div>
+        <div class="bonus-row"><span>Един играч</span><span class="pts">2</span></div>
+        <div class="bonus-row bonus-row--active"><span>Двама или повече играчи</span><span class="pts">0</span></div>
+      </div>
+      <ul class="plain-list">
+        <li>Когато масата е празна, трите бота играят помежду си. Можеш да ги гледаш или да седнеш при тях.</li>
+        <li>Когато седнеш, един бот става и ти прави място. Играеш срещу другите двама.</li>
+        <li>Когато седне и втори играч, всички ботове стават и масата остава само за хората.</li>
+        <li>Когато играчите си тръгнат, ботовете отново сядат.</li>
+      </ul>
+      <div class="callout callout--gold">
+        <strong>Ботовете никога не стават по средата на ръка.</strong>
+        Ако ръката вече е започнала, ботът я доиграва и става веднага след нея.
+      </div>
+    </section>
+
+    <!-- ── 4. The three styles ───────────────────────────────────────────── -->
+    <section class="rules-section" id="styles">
+      <h2 class="rules-section__title">
+        <span class="sec-num">4</span> Трите вида ботове
+      </h2>
+      <p>
+        Ботовете не играят еднакво. На всяка официална маса има по един от всеки вид,
+        за да е играта по-разнообразна.
+      </p>
+
+      <div class="replenishment-card">
+        <div class="replenishment-card__icon">⚖️</div>
+        <div class="replenishment-card__body">
+          <h3 class="rules-subsection">Уравновесен</h3>
+          <p>
+            Играе със средно силни ръце и понякога вдига. Рядко блъфира и често влиза
+            в сварка, когато може да си я позволи.
+          </p>
+        </div>
+      </div>
+
+      <div class="replenishment-card">
+        <div class="replenishment-card__icon">🔥</div>
+        <div class="replenishment-card__body">
+          <h3 class="rules-subsection">Агресивен</h3>
+          <p>
+            Играе повече ръце, вдига често и с по-големи суми, по-често играе на тъмно
+            и не се страхува да блъфира. Не се впечатлявай, ако вдига със слаба ръка.
+          </p>
+        </div>
+      </div>
+
+      <div class="replenishment-card">
+        <div class="replenishment-card__icon">🛡️</div>
+        <div class="replenishment-card__body">
+          <h3 class="rules-subsection">Предпазлив</h3>
+          <p>
+            Играе само със силни ръце, рядко вдига и почти никога не блъфира.
+            Ако вдигне, обикновено има с какво.
+          </p>
+          <p>Когато седнеш на масата, предпазливият бот е този, който става пръв.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 5. Fair play ──────────────────────────────────────────────────── -->
+    <section class="rules-section rules-section--highlight" id="fair">
+      <h2 class="rules-section__title">
+        <span class="sec-num">5</span> Честна игра
+      </h2>
+      <ul class="conduct-list">
+        <li>
+          <span class="conduct-icon conduct-icon--ok">✓</span>
+          <div>
+            <strong>Същите правила</strong>: ботовете играят по правилата на масата, със същото
+            тесте, същото раздаване и същото време за ход като всички останали.
+          </div>
+        </li>
+        <li>
+          <span class="conduct-icon conduct-icon--ok">✓</span>
+          <div>
+            <strong>Без скрита информация</strong>: ботът вижда само своите карти, точно като теб.
+            Не знае картите на другите играчи, нито коя карта следва в тестето.
+          </div>
+        </li>
+        <li>
+          <span class="conduct-icon conduct-icon--ok">✓</span>
+          <div>
+            <strong>Извън класацията</strong>: ботовете не участват в класацията и статистиката.
+            Твоите ръце срещу тях се броят в твоята статистика както обикновено.
+          </div>
+        </li>
+      </ul>
+      <div class="callout">
+        Ботовете на платформата са единствените позволени ботове. Използването на собствени
+        ботове или скриптове от играчите е забранено, вижте
+        <a [routerLink]="['/platform-rules']" fragment="conduct">Правилата на платформата</a>.
+      </div>
+    </section>
+
+    <!-- ── CTA ────────────────────────────────────────────────────────────── -->
+    <div class="rules-cta">
+      <p>Готов да седнеш на масата?</p>
+      <a class="btn-play btn-play--lg" routerLink="/lobby">Играй безплатно</a>
+    </div>
+
+  </div><!-- /rules-body -->
+
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,23 @@
+<span class="rules__item">Вход: <strong>{{ table().anteAmount | number:'1.0-0' }}</strong></span>
+<span class="rules__sep">·</span>
+<span class="rules__item">Играчи: <strong>{{ table().maxPlayers }}</strong></span>
+<span class="rules__sep">·</span>
+<span class="rules__item">
+  <span class="c7-group" title="Три седмици">
+    <span class="c7">7</span><span class="c7">7</span><span class="c7 c7--gold">7♣</span>
+  </span>
+  <strong>{{ threeSevensScore() }}</strong>
+</span>
+@if (table().twoSevensEnabled) {
+  <span class="rules__sep">·</span>
+  <span class="rules__item">
+    <span class="c7-group" title="Две седмици">
+      <span class="c7">7</span><span class="c7 c7--gold">7♣</span>
+    </span>
+    = 23 т.
+  </span>
+}
+@if (table().maxBuyIn !== null) {
+  <span class="rules__sep">·</span>
+  <span class="rules__item">Макс. вход: <strong>{{ table().maxBuyIn | number:'1.0-0' }} ст.</strong></span>
+}

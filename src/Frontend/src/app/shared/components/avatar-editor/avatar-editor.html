@@ -1,0 +1,51 @@
+<div class="av-editor">
+  <p class="av-editor__hint">Перетеглете снимката, за да позиционирате аватара.</p>
+
+  <!-- ── Main 220px crop preview ─────────────────────────────────────────── -->
+  <div class="av-editor__preview"
+       (mousedown)="onMouseDown($event)"
+       (touchstart)="onTouchStart($event)"
+       (touchmove)="onTouchMove($event)"
+       (touchend)="onTouchEnd()">
+    <img class="av-editor__img"
+         [src]="imageUrl"
+         [ngStyle]="imageStyle()"
+         (load)="onImageLoad($event)"
+         alt=""
+         draggable="false" />
+  </div>
+
+  <!-- ── Zoom slider ─────────────────────────────────────────────────────── -->
+  <div class="av-editor__zoom-row">
+    <span class="av-editor__label">Мащаб</span>
+    <input class="av-editor__slider"
+           type="range" min="100" max="250" step="1"
+           [value]="zoom()"
+           (input)="onZoomChange(+$any($event.target).value)" />
+    <span class="av-editor__zoom-val">{{ zoom() }}%</span>
+  </div>
+
+  <!-- ── Size previews ───────────────────────────────────────────────────── -->
+  <div class="av-editor__sizes">
+    <span class="av-editor__label">Предварителен преглед</span>
+    <div class="av-editor__previews">
+      @for (size of previewSizes; track size) {
+        <div class="av-size-preview"
+             [style.width.px]="size"
+             [style.height.px]="size">
+          <img [src]="imageUrl"
+               [ngStyle]="previewStyle(size)"
+               alt=""
+               draggable="false" />
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ── Save ────────────────────────────────────────────────────────────── -->
+  <button class="av-editor__save"
+          [disabled]="saving()"
+          (click)="save()">
+    {{ saving() ? 'Запазване…' : 'Запази позицията' }}
+  </button>
+</div>

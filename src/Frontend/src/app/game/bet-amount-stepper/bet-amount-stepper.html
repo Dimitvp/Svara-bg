@@ -1,0 +1,5 @@
+<div class="stepper" role="group" [attr.aria-label]="label()">
+  <button class="stepper__btn" type="button" [disabled]="!canDecrease()" (click)="decrease()" aria-label="По-малко">−</button>
+  <output class="stepper__value" aria-live="polite">{{ value() }}</output>
+  <button class="stepper__btn" type="button" [disabled]="!canIncrease()" (click)="increase()" aria-label="Повече">+</button>
+</div>

@@ -1,0 +1,666 @@
+// ── Layout ────────────────────────────────────────────────────────────────────
+
+.lobby {
+  position: relative;
+  isolation: isolate; // keeps the z-index:-1 scene above .lobby's own background
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--svara-fon);
+  color: var(--svara-mastilo);
+  font-family: var(--font-body);
+}
+
+.lobby__scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+// ── Main content ──────────────────────────────────────────────────────────────
+
+.lobby__main {
+  flex: 1;
+  padding: 32px 36px;
+
+  @media (max-width: 540px) { padding: var(--space-md); }
+}
+
+.lobby__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  padding: var(--space-2xl);
+  color: var(--text-3);
+  font-size: 1rem;
+
+  &--error { color: var(--svara-opasnost); }
+}
+
+.lobby__streak {
+  margin-bottom: var(--space-md);
+  padding: 0.75rem 1rem;
+  background: var(--concrete-3);
+  border: 1px solid var(--concrete-4);
+  border-radius: var(--radius-md);
+}
+
+.lobby__banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  // Tint over a solid card colour: the animated scene must not show through the text.
+  background: linear-gradient(color-mix(in oklch, var(--svara-lampa) 8%, transparent), color-mix(in oklch, var(--svara-lampa) 8%, transparent)), var(--svara-karta);
+  border: 1px solid var(--border-amber);
+  color: var(--svara-mastilo);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-bottom: var(--space-md);
+  text-align: center;
+
+  strong { color: var(--svara-lampa); }
+}
+
+.lobby__banner-close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.6;
+  padding: 0.1rem 0.3rem;
+
+  &:hover { opacity: 1; }
+}
+
+.lobby__warn {
+  background: linear-gradient(color-mix(in oklch, var(--svara-lampa) 10%, transparent), color-mix(in oklch, var(--svara-lampa) 10%, transparent)), var(--svara-karta);
+  border: 1px solid var(--border-amber);
+  color: var(--svara-lampa);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: var(--space-md);
+  text-align: center;
+}
+
+// ── Table sections ────────────────────────────────────────────────────────────
+
+.lobby__section {
+  margin-bottom: var(--space-2xl);
+}
+
+.lobby__section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.lobby__section-title {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+
+  &--mine    { color: var(--svara-chechak); }
+  &--house   { color: var(--svara-lampa); }
+  &--private { color: var(--smoke); }
+  &--public  { color: var(--text-3); }
+  &--friends { color: #f472b6; }
+}
+
+.lobby__section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.lobby__section-header--friends .lobby__section-title::before {
+  content: '♥ ';
+}
+
+// ── Table card layouts ────────────────────────────────────────────────────────
+
+.table-hero {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+
+  > .table-card {
+    flex: 0 1 380px;
+    min-width: 280px;
+  }
+}
+
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+// ── Table card ────────────────────────────────────────────────────────────────
+
+.table-card {
+  background: var(--svara-karta);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--border-blue);
+    box-shadow: var(--glow-blue-sm);
+  }
+
+  &--mine {
+    border-color: color-mix(in oklch, var(--svara-chechak) 55%, transparent);
+    &:hover { box-shadow: var(--glow-blue); }
+  }
+
+  &--house {
+    border-color: color-mix(in oklch, var(--svara-lampa) 45%, transparent);
+    &:hover { box-shadow: var(--glow-amber-sm); border-color: var(--border-amber); }
+  }
+
+  &--private { border-color: var(--border-strong); }
+
+  &--friend {
+    border-color: rgba(244, 114, 182, 0.5);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(49, 10, 56, 0.6) 100%);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 14px rgba(244, 114, 182, 0.2);
+
+    &:hover {
+      border-color: rgba(244, 114, 182, 0.8);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 22px rgba(244, 114, 182, 0.4);
+    }
+  }
+
+  &--highlighted {
+    border-color: rgba(244, 114, 182, 0.9) !important;
+    animation: highlight-pulse 0.8s ease 4;
+  }
+
+  // Live tables pulse: green while players wait, amber while a hand is in play.
+  // The glow lives on ::after so it never fights the hover/variant box-shadows.
+  &--occupied,
+  &--playing {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 1px solid var(--pulse-color);
+      // Tight halo + wide bloom outside, faint inner wash so the card reads as lit.
+      box-shadow:
+        0 0 10px var(--pulse-color),
+        0 0 34px var(--pulse-bloom),
+        inset 0 0 18px var(--pulse-bloom);
+      animation: live-table-pulse var(--pulse-duration) ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after { animation: none; opacity: 0.85; }
+    }
+  }
+
+  &--occupied {
+    --pulse-color: color-mix(in oklch, #34d399 85%, transparent);
+    --pulse-bloom: color-mix(in oklch, #34d399 40%, transparent);
+    --pulse-duration: 2.6s;
+  }
+
+  &--playing {
+    --pulse-color: color-mix(in oklch, var(--svara-lampa) 90%, transparent);
+    --pulse-bloom: color-mix(in oklch, var(--svara-lampa) 45%, transparent);
+    --pulse-duration: 1.6s;
+  }
+
+  &--full {
+    opacity: 0.45;
+    &:hover { border-color: var(--border); box-shadow: none; }
+  }
+
+  // ── Top row ───────────────────────────────────────────────────────────────
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__phase {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--svara-chechak);
+    padding: 4px 8px;
+    border: 1px solid var(--border-blue);
+    border-radius: var(--radius-sm);
+  }
+
+  &__badges {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  &__seats {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    svg { width: 14px; height: 14px; }
+  }
+
+  // ── Stakes row ────────────────────────────────────────────────────────────
+
+  &__stakes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: baseline;
+  }
+
+  &__ante {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.7rem;
+    color: var(--text-3);
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+
+    strong {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--svara-mastilo);
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+  }
+
+  &__variant {
+    font-size: 0.78rem;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__maxbuyin {
+    width: 100%;
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--text-4);
+  }
+
+  // ── Meta row ──────────────────────────────────────────────────────────────
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  &__meta-sep {
+    color: var(--text-5);
+    font-size: 0.75rem;
+  }
+
+  &__meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.78rem;
+    color: var(--text-3);
+
+    &--admin { color: var(--svara-lampa); }
+  }
+
+  &__meta-icon {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  // ── Join row ──────────────────────────────────────────────────────────────
+
+  &__join {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+  }
+
+  &__chips {
+    flex: 1;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--svara-mastilo);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    box-sizing: border-box;
+
+    &::placeholder {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-4);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--svara-chechak);
+      box-shadow: var(--glow-blue-sm);
+    }
+  }
+
+  &__pw-wrap {
+    position: relative;
+    flex: 0 0 100%;
+
+    input {
+      width: 100%;
+      padding-right: 2.4rem;
+      box-sizing: border-box;
+      &::-ms-reveal { display: none; }
+    }
+  }
+
+  &__pw-eye {
+    position: absolute;
+    right: 0.4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-3);
+    cursor: pointer;
+    padding: 0.2rem;
+    line-height: 0;
+    border-radius: 3px;
+
+    svg { width: 14px; height: 14px; display: block; }
+    &:hover { color: var(--svara-mastilo); }
+  }
+}
+
+@keyframes highlight-pulse {
+  0%   { box-shadow: 0 0 0 0    rgba(244, 114, 182, 0.9); }
+  50%  { box-shadow: 0 0 0 16px rgba(244, 114, 182, 0); }
+  100% { box-shadow: 0 0 0 0    rgba(244, 114, 182, 0); }
+}
+
+@keyframes live-table-pulse {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+// ── Badges ────────────────────────────────────────────────────────────────────
+
+.badge {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+
+  &--mine  { color: var(--svara-chechak); border-color: var(--border-blue); }
+  &--house { color: var(--svara-lampa);   border-color: var(--border-amber); }
+  &--lock  { padding: 0; border: none; font-size: 0.8rem; }
+  &--77    { color: var(--svara-lampa);   border-color: var(--border-amber); }
+}
+
+.tc__badge {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+
+  &--friend {
+    background: rgba(244, 114, 182, 0.15);
+    color: #f472b6;
+    border: 1px solid rgba(244, 114, 182, 0.4);
+  }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  white-space: nowrap;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:active:not(:disabled) { transform: translateY(1px); }
+
+  // "Нова маса" — ghost electric
+  &--create {
+    background: transparent;
+    color: var(--svara-chechak);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--svara-chechak) 45%, transparent);
+
+    &:hover:not(:disabled) {
+      box-shadow: inset 0 0 0 1px var(--svara-chechak), var(--glow-blue-sm);
+      background: color-mix(in oklch, var(--svara-chechak) 8%, transparent);
+    }
+  }
+
+  // "Влез" — sodium amber primary
+  &--join {
+    background: var(--svara-lampa);
+    color: #1a0f00;
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--svara-lampa) 60%, transparent),
+                var(--glow-amber-sm);
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 0 0 1px var(--svara-lampa), var(--glow-amber);
+      filter: brightness(1.08);
+    }
+  }
+
+  // "Отказ" — ghost muted
+  &--ghost {
+    background: transparent;
+    color: var(--text-2);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+
+    &:hover:not(:disabled) { background: var(--concrete-2); }
+  }
+}
+
+// ── Create-table dialog ───────────────────────────────────────────────────────
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 10, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: var(--space-xl);
+}
+
+.dialog {
+  background: var(--svara-karta);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  padding: 28px;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 2 * var(--space-xl));
+  overflow-y: auto;
+
+  &__title {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--svara-mastilo);
+    margin: 0 0 22px;
+  }
+
+  &__error {
+    color: var(--svara-opasnost);
+    font-size: 0.875rem;
+    margin-bottom: var(--space-md);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+  }
+}
+
+// ── Form fields (dialog) ──────────────────────────────────────────────────────
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-3);
+
+    &.field__label--disabled { opacity: 0.45; cursor: not-allowed; }
+  }
+
+  input:not([type="checkbox"]),
+  select {
+    padding: 0.7rem 0.85rem;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--svara-mastilo);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: var(--svara-chechak);
+      box-shadow: var(--glow-blue-sm);
+    }
+
+    option { background: var(--svara-karta); }
+  }
+
+  &__error { font-size: 0.8rem; color: var(--svara-opasnost); }
+
+  &__hint {
+    font-size: 0.78rem;
+    color: var(--text-3);
+    &--warn { color: var(--svara-lampa); }
+  }
+
+  &__input-row {
+    position: relative;
+    input { width: 100%; padding-right: 2.8rem; }
+  }
+
+  &__eye {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-3);
+    cursor: pointer;
+    padding: 0.25rem;
+    line-height: 0;
+    border-radius: 3px;
+
+    svg { width: 16px; height: 16px; display: block; }
+    &:hover { color: var(--svara-mastilo); }
+  }
+
+  &--toggle {
+    label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--svara-mastilo);
+      text-transform: none;
+      letter-spacing: 0;
+      font-family: var(--font-body);
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--svara-chechak);
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}

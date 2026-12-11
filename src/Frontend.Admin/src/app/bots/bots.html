@@ -1,0 +1,67 @@
+<h1>Ботове</h1>
+
+<p class="hint">
+  Колко ботове може да седят на всяка официална маса (0 = изключени). Ботовете правят място на хората сами
+  (1 човек: един бот по-малко; 2 души: никакви) и никога не стават по средата на ръка. Промяната важи до ~5 s.
+</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (stale()) {
+  <p class="error">
+    Ботовете не са се обаждали от {{ lastReport() | date: 'HH:mm:ss' }}. Контейнерът може да е спрян
+    или да не стига до панела.
+  </p>
+}
+
+@if (loading()) {
+  <p>Зареждане...</p>
+} @else if (tables().length === 0) {
+  <p class="hint">Все още няма данни от ботовете. Появяват се, щом Svara.Bots се свърже с панела.</p>
+} @else {
+  <div class="actions">
+    <button type="button" (click)="setAll(false)" [disabled]="allOff() || saving() !== null">Спри всички</button>
+    <button type="button" (click)="setAll(true)" [disabled]="allOn() || saving() !== null">Пусни всички</button>
+    @if (lastReport(); as last) {
+      <span class="muted">Последен отчет: {{ last | date: 'HH:mm:ss' }}</span>
+    }
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Маса</th>
+        <th>Хора</th>
+        <th>Ботове сега</th>
+        <th>Макс. ботове</th>
+        <th>Последна промяна</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (table of tables(); track table.tableName) {
+        <tr [class.off]="table.maxBots === 0">
+          <td>{{ table.tableName }}</td>
+          <td>{{ table.humansSeated }}</td>
+          <td>{{ table.botsSeated }}</td>
+          <td>
+            <select
+              [disabled]="saving() !== null"
+              (change)="onLimitChange(table, $event)"
+              [attr.aria-label]="'Макс. ботове на ' + table.tableName"
+            >
+              @for (n of options(table); track n) {
+                <option [value]="n" [selected]="n === table.maxBots">{{ n === 0 ? '0 (изключени)' : n }}</option>
+              }
+            </select>
+            @if (saving() === table.tableName) {
+              <span class="muted">запазване…</span>
+            }
+          </td>
+          <td class="muted">{{ table.limitChangedAt ? (table.limitChangedAt | date: 'short') : '—' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

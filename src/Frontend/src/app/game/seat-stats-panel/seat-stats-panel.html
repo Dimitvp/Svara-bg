@@ -1,0 +1,35 @@
+<div class="ssp"
+     [class.ssp--left]="data.side === 'left'"
+     [class.ssp--lower]="data.corner === 'lower'"
+     [class.ssp--upper]="data.corner === 'upper'"
+     [class.ssp--collapsed]="collapsed()"
+     [style.left.px]="data.x"
+     [style.top.px]="data.y">
+  <button class="ssp__toggle" (click)="collapsed.set(!collapsed())" title="Данни за играча">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="11" x2="12" y2="16"/>
+      <line x1="12" y1="8"  x2="12" y2="8"/>
+    </svg>
+  </button>
+  <div class="ssp__panel">
+    <div class="ssp__row">
+      <span class="ssp__label">Баланс</span>
+      <span class="ssp__value ssp__value--chips">{{ data.chips | number:'1.0-0' }} ст.</span>
+    </div>
+    @if (data.chipsWagered > 0) {
+      <div class="ssp__row">
+        <span class="ssp__label">Залог</span>
+        <span class="ssp__value">+{{ data.chipsWagered | number:'1.0-0' }} ст.</span>
+      </div>
+    }
+    @if (data.isBlind) {
+      <div class="ssp__row">
+        <span class="ssp__label">Сляпо</span>
+        <span class="ssp__value ssp__value--blind">{{ data.blindBetAmount | number:'1.0-0' }} ст.</span>
+      </div>
+    }
+  </div>
+</div>

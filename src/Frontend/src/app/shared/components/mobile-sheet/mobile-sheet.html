@@ -1,0 +1,10 @@
+<div class="sheet__backdrop" (click)="closed.emit()"></div>
+<section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="title()">
+  <header class="sheet__header">
+    <h2 class="sheet__title">{{ title() }}</h2>
+    <button class="sheet__close" type="button" (click)="closed.emit()" aria-label="Затвори">✕</button>
+  </header>
+  <div class="sheet__body">
+    <ng-content />
+  </div>
+</section>

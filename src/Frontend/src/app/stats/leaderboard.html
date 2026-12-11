@@ -1,0 +1,73 @@
+<div class="lb-page">
+
+  <app-navbar></app-navbar>
+
+  <div class="lb-content">
+  <header class="lb-header">
+    <h1 class="lb-title">Класация</h1>
+
+    <nav class="lb-tabs" role="tablist">
+      @for (p of periods; track p.value) {
+        <button
+          class="lb-tab"
+          [class.lb-tab--active]="period() === p.value"
+          (click)="selectPeriod(p.value)"
+          role="tab"
+          [attr.aria-selected]="period() === p.value"
+        >{{ p.label }}</button>
+      }
+    </nav>
+  </header>
+
+  @if (loading()) {
+    <div class="lb-state lb-state--loading">
+      <span class="lb-spinner"></span>
+      <p>Зареждане…</p>
+    </div>
+  } @else if (error()) {
+    <div class="lb-state lb-state--error" role="alert">{{ error() }}</div>
+  } @else if (entries().length === 0) {
+    <div class="lb-state">Все още няма записи за този период.</div>
+  } @else {
+    <div class="lb-table-wrap">
+      <table class="lb-table" aria-label="Класация на играчи">
+        <thead>
+          <tr>
+            <th class="lb-col--rank">#</th>
+            <th class="lb-col--name">Играч</th>
+            <th class="lb-col--num">Нетни ст.</th>
+            <th class="lb-col--num">Рундове</th>
+            <th class="lb-col--num">% победи</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.playerId) {
+            <tr
+              class="lb-row"
+              [class.lb-row--gold]="entry.rank === 1"
+              [class.lb-row--silver]="entry.rank === 2"
+              [class.lb-row--bronze]="entry.rank === 3"
+              (click)="openPlayer(entry)"
+              tabindex="0"
+              (keydown.enter)="openPlayer(entry)"
+            >
+              <td class="lb-col--rank">
+                <span class="lb-rank">{{ entry.rank }}</span>
+              </td>
+              <td class="lb-col--name">{{ entry.displayName }}</td>
+              <td class="lb-col--num" [class.lb-num--pos]="entry.netChips >= 0" [class.lb-num--neg]="entry.netChips < 0">
+                {{ entry.netChips | number:'1.0-0' }}
+              </td>
+              <td class="lb-col--num">{{ entry.totalRounds | number }}</td>
+              <td class="lb-col--num">{{ winRate(entry) | percent:'1.0-0' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  </div>
+
+  <app-footer></app-footer>
+</div>

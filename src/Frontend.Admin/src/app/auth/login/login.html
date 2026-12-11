@@ -1,0 +1,83 @@
+<div class="login">
+  <div class="login__card">
+    <h1>Svara Admin</h1>
+
+    @if (error()) {
+      <p class="login__error">{{ error() }}</p>
+    }
+
+    @switch (step()) {
+      @case ('credentials') {
+        <form (ngSubmit)="submitCredentials()">
+          <label>
+            Имейл
+            <input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required autofocus />
+          </label>
+          <label>
+            Парола
+            <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required />
+          </label>
+          <button type="submit" [disabled]="busy()">Вход</button>
+        </form>
+      }
+
+      @case ('enroll') {
+        @if (backupCodes(); as codes) {
+          <div class="login__backup-codes">
+            <p><strong>Запази тези резервни кодове</strong> (показват се само веднъж, за случай че изгубиш телефона):</p>
+            <ul>
+              @for (backupCode of codes; track backupCode) {
+                <li>{{ backupCode }}</li>
+              }
+            </ul>
+            <button type="button" (click)="continueAfterBackupCodes()">Продължи</button>
+          </div>
+        } @else {
+          <p>Сканирай с Authenticator (Google/Microsoft):</p>
+          <canvas #qrCanvas></canvas>
+          <p class="login__manual-secret">Или въведи ръчно: <code>{{ manualEntrySecret() }}</code></p>
+          <form (ngSubmit)="confirmEnrollment()">
+            <label>
+              Код от телефона
+              <input [ngModel]="code()" (ngModelChange)="code.set($event)" name="code" inputmode="numeric" required autofocus />
+            </label>
+            <button type="submit" [disabled]="busy()">Потвърди</button>
+          </form>
+        }
+      }
+
+      @case ('verify') {
+        @if (pendingReset(); as reset) {
+          <div class="login__reset-banner">
+            <p>
+              <strong>{{ reset.requestedByDisplayName }}</strong> поиска ресет на твоя 2FA
+              @if (reset.reason) { — {{ reset.reason }} }
+            </p>
+            <p class="login__reset-hint">Потвърди само ако наистина ти трябва нов QR код — това изтрива текущия ти Authenticator запис.</p>
+            <button type="button" (click)="approveReset()" [disabled]="busy()">Потвърди ресет и настрой нов 2FA</button>
+          </div>
+        }
+
+        @if (useBackupCode()) {
+          <form (ngSubmit)="verifyBackupCode()">
+            <label>
+              Резервен код
+              <input [ngModel]="backupCode()" (ngModelChange)="backupCode.set($event)" name="backupCode" required autofocus />
+            </label>
+            <button type="submit" [disabled]="busy()">Вход</button>
+          </form>
+          <button type="button" class="login__link" (click)="useBackupCode.set(false)">Имам Authenticator кода</button>
+        } @else {
+          <form (ngSubmit)="verify()">
+            <label>
+              Код от Authenticator
+              <input [ngModel]="code()" (ngModelChange)="code.set($event)" name="code" inputmode="numeric" required autofocus />
+            </label>
+            <button type="submit" [disabled]="busy()">Вход</button>
+          </form>
+          <button type="button" class="login__link" (click)="useBackupCode.set(true)">Изгубих телефона си — използвай резервен код</button>
+        }
+      }
+    }
+  </div>
+</div>

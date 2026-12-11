@@ -1,0 +1,296 @@
+// Also the stylesheet of the bots info page (bots-info.ts points its styleUrl here).
+// Shares the same page-shell, hero, section, callout, btn-play, scroll-top,
+// and CTA styles as the rules page — duplicated because Angular component styles are
+// locally scoped and there is no shared stylesheet for these two pages.
+// The top header is the shared app-navbar component, not defined here.
+
+// ── Page shell ─────────────────────────────────────────────────────────────
+.rules-page {
+  min-height: 100dvh;
+  background: var(--svara-sukno);
+  color: var(--svara-mastilo);
+}
+
+.btn-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--svara-chechak);
+  color: var(--svara-mastilo);
+  font-family: var(--font-tight);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.4rem 1rem;
+  border-radius: 0.4rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s;
+
+  &:hover { filter: brightness(1.15); text-decoration: none; }
+
+  &--lg {
+    font-size: 1.1rem;
+    padding: 0.75rem 2.5rem;
+    border-radius: 0.5rem;
+  }
+}
+
+// ── Body ────────────────────────────────────────────────────────────────────
+.rules-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 1.25rem 4rem;
+}
+
+// ── Hero ────────────────────────────────────────────────────────────────────
+.rules-hero {
+  padding: 3rem 0 2rem;
+  text-align: center;
+
+  &__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 600;
+    color: var(--svara-lampa);
+    margin-bottom: 0.75rem;
+  }
+
+  &__sub {
+    font-size: 1.05rem;
+    color: color-mix(in oklch, var(--svara-mastilo) 80%, transparent);
+    max-width: 600px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.65;
+  }
+}
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 1rem;
+
+  a {
+    font-size: 0.82rem;
+    color: color-mix(in oklch, var(--svara-lampa) 80%, transparent);
+    text-decoration: none;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid color-mix(in oklch, var(--svara-lampa) 20%, transparent);
+    border-radius: 999px;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      background: color-mix(in oklch, var(--svara-lampa) 12%, transparent);
+      color: var(--svara-lampa);
+      text-decoration: none;
+    }
+  }
+}
+
+// ── Sections ────────────────────────────────────────────────────────────────
+.rules-section {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: color-mix(in oklch, var(--svara-masa) 60%, var(--svara-sukno));
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+
+  &--highlight {
+    border-color: color-mix(in oklch, var(--svara-lampa) 25%, transparent);
+    background: color-mix(in oklch, var(--svara-masa) 75%, oklch(35% 0.08 70));
+  }
+}
+
+.rules-section__title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--svara-lampa);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  background: color-mix(in oklch, var(--svara-lampa) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--svara-lampa) 35%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-tight);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--svara-lampa);
+  flex-shrink: 0;
+}
+
+.rules-subsection {
+  font-family: var(--font-tight);
+  font-size: 1rem;
+  font-weight: 600;
+  color: color-mix(in oklch, var(--svara-mastilo) 85%, transparent);
+  margin: 1.25rem 0 0.6rem;
+}
+
+p { line-height: 1.65; margin-bottom: 0.6rem; }
+
+// ── Callouts ────────────────────────────────────────────────────────────────
+.callout {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: color-mix(in oklch, var(--svara-mastilo) 5%, transparent);
+  border-left: 3px solid color-mix(in oklch, var(--svara-mastilo) 25%, transparent);
+  border-radius: 0 0.3rem 0.3rem 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+
+  &--gold {
+    border-left-color: var(--svara-lampa);
+    background: color-mix(in oklch, var(--svara-lampa) 7%, transparent);
+  }
+
+  &--info {
+    border-left-color: oklch(60% 0.15 220);
+    background: color-mix(in oklch, oklch(60% 0.15 220) 6%, transparent);
+  }
+
+  p { margin-bottom: 0.45rem; }
+}
+
+// ── Plain list ───────────────────────────────────────────────────────────────
+.plain-list {
+  margin: 0.75rem 0 0.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+
+.pts {
+  font-family: var(--font-tight);
+  font-weight: 700;
+  color: var(--svara-lampa);
+  white-space: nowrap;
+}
+
+// ── Replenishment cards ──────────────────────────────────────────────────────
+.replenishment-card {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: color-mix(in oklch, var(--svara-masa) 60%, var(--svara-sukno));
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 10%, transparent);
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  margin-block: 1rem;
+
+  &__icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  &__body {
+    flex: 1;
+
+    p { margin-block: 0.4rem; }
+  }
+}
+
+// ── Bonus table ──────────────────────────────────────────────────────────────
+.bonus-table {
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 12%, transparent);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  margin-block: 1rem;
+}
+
+.bonus-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+
+  &--header {
+    background: color-mix(in oklch, var(--svara-masa) 80%, var(--svara-sukno));
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: color-mix(in oklch, var(--svara-mastilo) 60%, transparent);
+  }
+
+  &--active {
+    background: color-mix(in oklch, var(--svara-chechak) 8%, transparent);
+    border-left: 3px solid var(--svara-chechak);
+    font-weight: 600;
+  }
+
+  & + & {
+    border-top: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+  }
+}
+
+// ── Conduct list ─────────────────────────────────────────────────────────────
+.conduct-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: color-mix(in oklch, var(--svara-masa) 50%, var(--svara-sukno));
+    border: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+  }
+}
+
+.conduct-icon {
+  font-size: 1rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-top: 0.1rem;
+
+  &--ok {
+    background: color-mix(in oklch, #4caf50 15%, transparent);
+    color: #4caf50;
+  }
+
+  &--no {
+    background: color-mix(in oklch, #ef5350 15%, transparent);
+    color: #ef5350;
+  }
+}
+
+
+// ── CTA ─────────────────────────────────────────────────────────────────────
+.rules-cta {
+  text-align: center;
+  padding: 2rem 0 1rem;
+
+  p {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: color-mix(in oklch, var(--svara-mastilo) 70%, transparent);
+    margin-bottom: 1rem;
+  }
+}

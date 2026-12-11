@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.*" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.2" />
+    <!-- SEC-H5: pin patched Microsoft.OpenApi (transitive 2.0.0 has GHSA-v5pm-xwqc-g5wc) -->
+    <PackageReference Include="Microsoft.OpenApi" Version="2.11.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.*" />
+    <PackageReference Include="StackExchange.Redis" Version="2.*" />
+    <!-- Pinned to exact, mutually-tested versions instead of "1.*": the Prometheus exporter has
+         no stable release and lags the core packages, so letting core float independently let a
+         routine rebuild resolve core to 1.18.0 while the exporter stayed on the 1.17.0 train —
+         a version-skew break that made every /metrics scrape 500 in production (silently, inside
+         OpenTelemetry's own collection try/catch) while the app itself ran fine otherwise. -->
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.18.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.18.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.18.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.18.0" />
+    <!-- Still beta upstream — Prometheus exporter for OTel .NET has no stable release yet -->
+    <PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.18.0-beta.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Svara.Shared.csproj" />
+    <ProjectReference Include="..\..\Shared\Infrastructure\Svara.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

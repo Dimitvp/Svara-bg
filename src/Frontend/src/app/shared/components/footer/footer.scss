@@ -1,0 +1,123 @@
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+  font-size: 0.8rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 60%, transparent);
+}
+
+.app-footer__coffee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  width: 100%;
+  max-width: 46rem;
+  padding: 1.25rem 1.75rem;
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklch, var(--svara-lampa) 8%, var(--svara-sukno));
+  border: 1px solid var(--border-amber);
+  text-decoration: none;
+  color: var(--svara-mastilo);
+  transition: box-shadow 0.15s, filter 0.15s;
+
+  &:hover {
+    box-shadow: var(--glow-amber-sm);
+    filter: brightness(1.05);
+  }
+}
+
+.app-footer__coffee-icon {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  color: var(--svara-lampa);
+}
+
+.app-footer__coffee-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 12rem;
+  text-align: left;
+  gap: 0.15rem;
+}
+
+.app-footer__coffee-title {
+  font-family: var(--font-tight);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--svara-mastilo);
+}
+
+.app-footer__coffee-sub {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.app-footer__coffee-cta {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.app-footer__coffee-cta-logo {
+  display: block;
+  height: 2.75rem;
+  width: auto;
+  border-radius: var(--radius-md);
+}
+
+.app-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.app-footer__link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--svara-lampa);
+    text-decoration: underline;
+  }
+}
+
+.app-footer__link--social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.app-footer__social-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.app-footer__copy {
+  opacity: 0.7;
+}
+
+.app-footer__disclaimer {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  opacity: 0.55;
+  text-align: center;
+}
+
+@media (max-width: 26rem) {
+  .app-footer__coffee {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.25rem 1rem;
+  }
+
+  .app-footer__coffee-text {
+    text-align: center;
+    align-items: center;
+  }
+}

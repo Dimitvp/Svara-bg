@@ -1,0 +1,124 @@
+{
+  "uid": "svara-system-info",
+  "title": "Svara.bg — Системни логове (Info)",
+  "tags": ["svara", "info"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "annotations": { "list": [] },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Услуга",
+        "type": "custom",
+        "query": "identity,game,stats,chat",
+        "multi": true,
+        "includeAll": true,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Неуспешни опити за вход (последните 24ч)",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"svara-identity\"} | json | Properties_SourceContext=\"Audit\" |= \"failed\" [24h]))",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 5 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Предупреждения (последните 24ч)",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=~\"svara-(${service:pipe})\"} | json | level=\"Warning\" [24h]))",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 10 },
+              { "color": "red", "value": 50 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Вход / изход — audit trail (кой, кога, откъде)",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 4 },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=\"svara-identity\"} | json | Properties_SourceContext=\"Audit\" | line_format \"{{.RenderedMessage}}\"",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Системни логове (без HTTP/Hub трафик)",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 12 },
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext!~\".*(RequestLoggingMiddleware|HubActivityLoggingFilter)\" | level=~\"Information|Warning\" | line_format \"{{.RenderedMessage}}\"",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

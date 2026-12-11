@@ -1,0 +1,188 @@
+<app-navbar />
+
+<div class="msgs-page">
+
+  <!-- Left column: conversation list -->
+  <aside class="msgs-sidebar">
+
+    <!-- Header row: title + new-conversation button -->
+    <div class="msgs-sidebar__header">
+      <h2 class="msgs-sidebar__title">Съобщения</h2>
+      <button
+        class="msgs-sidebar__new-btn"
+        (click)="showNewConversation.set(!showNewConversation())"
+        [class.active]="showNewConversation()"
+        title="Нов разговор"
+        aria-label="Нов разговор">
+        ✏️
+      </button>
+    </div>
+
+    <!-- New conversation search panel -->
+    @if (showNewConversation()) {
+      <div class="msgs-search-panel">
+        <input
+          class="msgs-search-panel__input"
+          type="text"
+          placeholder="Търси по потребителско име…"
+          [value]="searchQuery()"
+          (input)="onSearchInput($any($event.target).value)"
+          autocomplete="off"
+          autofocus />
+
+        @if (searchLoading()) {
+          <div class="msgs-search-panel__hint">Търси…</div>
+        }
+        @if (searchError()) {
+          <div class="msgs-search-panel__error">{{ searchError() }}</div>
+        }
+        @if (searchQuery().length > 0 && searchQuery().length < 2) {
+          <div class="msgs-search-panel__hint">Въведи поне 2 символа.</div>
+        }
+        @if (searchResults().length > 0) {
+          <div class="msgs-search-panel__results">
+            @for (user of searchResults(); track user.userId) {
+              <button class="msgs-search-result" (click)="startConversationWith(user)">
+                <span class="msgs-search-result__avatar">{{ user.username[0].toUpperCase() }}</span>
+                <span class="msgs-search-result__name">{{ user.username }}</span>
+              </button>
+            }
+          </div>
+        }
+        @if (searchQuery().length >= 2 && !searchLoading() && searchResults().length === 0 && !searchError()) {
+          <div class="msgs-search-panel__hint">Няма намерени потребители.</div>
+        }
+      </div>
+    }
+
+    <!-- Conversation list -->
+    @if (conversations().length === 0 && !showNewConversation()) {
+      <div class="msgs-sidebar__empty-state">
+        <p>Нямаш съобщения.</p>
+        <button class="msgs-sidebar__start-btn" (click)="showNewConversation.set(true)">Започни разговор</button>
+      </div>
+    }
+
+    @for (conv of conversations(); track conv.otherUserId) {
+      <button
+        class="msgs-conv"
+        [class.msgs-conv--active]="activeUserId() === conv.otherUserId"
+        (click)="openConversation(conv.otherUserId, conv.otherUserName)">
+        <span class="msgs-conv__name">{{ conv.otherUserName }}</span>
+        <span class="msgs-conv__preview">{{ conv.lastMessage }}</span>
+        @if (conv.unreadCount > 0) {
+          <span class="msgs-conv__badge">{{ conv.unreadCount > 99 ? '99+' : conv.unreadCount }}</span>
+        }
+      </button>
+    }
+
+  </aside>
+
+  <!-- Right column: thread -->
+  <main class="msgs-thread">
+    @if (!thread()) {
+      <div class="msgs-thread__empty">
+        <p>Избери разговор или натисни ✏️ за нов.</p>
+      </div>
+    } @else {
+      <!-- Thread header -->
+      <header class="msgs-thread__header">
+        <span class="msgs-thread__partner">{{ thread()!.otherUserName }}</span>
+        <button
+          class="msgs-thread__block"
+          [disabled]="isBlocking()"
+          (click)="blockConversationPartner()"
+          title="Блокирай потребителя"
+        >{{ isBlocking() ? 'Блокиране…' : 'Блокирай' }}</button>
+      </header>
+
+      <!-- Load older messages -->
+      @if (thread()!.nextCursor) {
+        <button class="msgs-thread__load-more" [disabled]="isLoadingHistory()" (click)="loadMore()">
+          {{ isLoadingHistory() ? 'Зареждане…' : '↑ По-стари съобщения' }}
+        </button>
+      }
+
+      <!-- Messages -->
+      <div class="msgs-thread__messages" #msgThread>
+        @for (msg of thread()!.messages; track msg.messageId) {
+          <div class="msgs-msg" [class.msgs-msg--own]="isOwnMessage(msg)">
+            <div class="msgs-msg__col">
+              <span class="msgs-msg__time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
+              <div class="msgs-msg__bubble">
+                <span class="msgs-msg__text">{{ msg.content }}</span>
+              </div>
+            </div>
+            @if (!isOwnMessage(msg)) {
+              <button class="msgs-msg__report" (click)="openReport(msg)" title="Докладвай">⚑</button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Input -->
+      <div class="msgs-thread__input-area">
+        <form class="msgs-thread__input-row" (submit)="$event.preventDefault(); send()">
+          <div class="emoji-toggle-wrapper" #emojiWrapper>
+            <button
+              type="button"
+              class="emoji-toggle-btn"
+              [class.active]="showEmojiPicker()"
+              (click)="toggleEmojiPicker($event)"
+              title="Емотиконки">
+              😊
+            </button>
+            @if (showEmojiPicker()) {
+              <app-emoji-picker class="emoji-picker-popup" (emojiSelected)="onEmojiSelected($event)" />
+            }
+          </div>
+          <textarea
+            #draftInput
+            class="msgs-thread__input"
+            [value]="draft()"
+            (input)="setDraft($any($event.target).value)"
+            (keydown)="onKeydown($event)"
+            placeholder="Напиши съобщение…"
+            autocomplete="off"
+            maxlength="1000"
+            rows="1"
+            [disabled]="isSending()"
+          ></textarea>
+          <button type="submit" class="msgs-thread__send" [disabled]="isSending() || !draft().trim()">Изпрати</button>
+        </form>
+        <div class="char-counter"
+          [class.warning]="draft().length > 900"
+          [class.danger]="draft().length > 960">
+          {{ draft().length }}/1000
+        </div>
+      </div>
+    }
+  </main>
+
+</div>
+
+<!-- Report dialog -->
+@if (reportTarget()) {
+  <div class="msgs-report-overlay" (click)="cancelReport()">
+    <div class="msgs-report-dialog" (click)="$event.stopPropagation()">
+      <p class="msgs-report-dialog__title">Докладвай съобщение</p>
+      <p class="msgs-report-dialog__msg">"{{ reportTarget()!.content }}"</p>
+      <textarea
+        class="msgs-report-dialog__reason"
+        [value]="reportReason()"
+        (input)="setReportReason($any($event.target).value)"
+        placeholder="Опиши причината…"
+        maxlength="500"
+        rows="3"
+      ></textarea>
+      <div class="msgs-report-dialog__actions">
+        <button class="msgs-report-btn msgs-report-btn--cancel" (click)="cancelReport()">Отказ</button>
+        <button
+          class="msgs-report-btn msgs-report-btn--submit"
+          [disabled]="!reportReason().trim() || isReporting()"
+          (click)="submitReport()"
+        >{{ isReporting() ? 'Изпращане…' : 'Докладвай' }}</button>
+      </div>
+    </div>
+  </div>
+}

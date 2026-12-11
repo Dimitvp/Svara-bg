@@ -1,0 +1,48 @@
+using System.Net;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Svara.Identity.Application;
+using Svara.Identity.Models;
+
+namespace Svara.Identity.Controllers;
+
+[ApiController]
+[Route("contact")]
+[EnableRateLimiting("Contact")]
+public sealed class ContactController : ControllerBase
+{
+    private const string ContactMailbox = "contact@svara.bg";
+
+    private readonly IEmailSender _emailSender;
+    private readonly ILogger      _audit;
+
+    public ContactController(IEmailSender emailSender, ILoggerFactory loggerFactory)
+    {
+        _emailSender = emailSender;
+        _audit       = loggerFactory.CreateLogger("Audit");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Submit(ContactRequest request)
+    {
+        // Hidden field a real visitor never fills in. Silently accept to avoid
+        // teaching bots that they were detected.
+        if (!string.IsNullOrEmpty(request.Honeypot))
+            return Ok();
+
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var messageHtml = WebUtility.HtmlEncode(request.Message).Replace("\n", "<br/>");
+
+        await _emailSender.SendAsync(
+            ContactMailbox,
+            "Ново съобщение от Свара.bg",
+            $"""
+            <p><strong>От:</strong> {WebUtility.HtmlEncode(request.Name)} ({WebUtility.HtmlEncode(request.Email)})</p>
+            <p>{messageHtml}</p>
+            """,
+            replyTo: request.Email);
+
+        _audit.LogInformation("Contact form submitted by {Email} from {Ip}", request.Email, ip);
+        return Ok();
+    }
+}

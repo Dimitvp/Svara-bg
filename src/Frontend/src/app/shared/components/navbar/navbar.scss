@@ -1,0 +1,331 @@
+.navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--svara-fon);
+  position: relative;
+  z-index: 5;
+
+  @media (max-width: 540px) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "left actions"
+      "brand brand";
+    row-gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    column-gap: var(--space-sm);
+  }
+}
+
+.navbar__left {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+
+  @media (max-width: 540px) {
+    grid-area: left;
+  }
+}
+
+.navbar__back {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: var(--svara-mastilo);
+    border-color: var(--border-strong);
+  }
+}
+
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover { text-decoration: none; }
+
+  @media (max-width: 540px) {
+    grid-area: brand;
+  }
+}
+
+.navbar__mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--svara-mastilo);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+
+  .suit {
+    color: var(--svara-chechak);
+    filter: drop-shadow(var(--glow-blue-sm));
+  }
+}
+
+.navbar__title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--svara-mastilo);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 18px;
+
+  // A guest's row (the page's own buttons, chips, "Запази прогреса", the user button) is wider
+  // than a phone. Wrapping keeps every item on screen: a row that overflows makes a phone browser
+  // widen the whole page, which pushed the user button and its menu off the right edge.
+  @media (max-width: 540px) {
+    grid-area: actions;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 10px;
+  }
+}
+
+.navbar__messages {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--text-2);
+  text-decoration: none;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s;
+
+  &:hover { color: var(--svara-mastilo); text-decoration: none; }
+
+  // Below this width the actions row (messages icon + chips + user button) gets tight enough
+  // that the icon is the one worth dropping first. Access is never actually lost: the dropdown
+  // always has its own "Съобщения" item too, since some pages (e.g. lobby, which also projects
+  // a "+ Нова маса" button into this row) can crowd the icon out of view even above this
+  // breakpoint, not just on narrow screens.
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.navbar__messages-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.navbar__messages-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--svara-opasnost);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 2px solid var(--svara-fon);
+}
+
+.navbar__chips {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--svara-lampa);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.navbar__streak {
+  position: relative;
+}
+
+.navbar__streak-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e8c86a;
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0;
+}
+
+.navbar__streak-popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 100;
+  min-width: 220px;
+  background: var(--svara-karta);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  padding: 0.85rem 1rem;
+}
+
+.navbar__upgrade {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1a0f00;
+  background: var(--svara-lampa);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s;
+
+  &:hover { filter: brightness(1.08); }
+}
+
+.navbar__user-menu {
+  position: relative;
+}
+
+.navbar__user {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--radius-md);
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: var(--svara-mastilo);
+    background: var(--concrete-2);
+  }
+}
+
+.navbar__user-name {
+  @media (max-width: 540px) {
+    max-width: 9ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.navbar__avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background: var(--concrete-3);
+  border: 1px solid var(--border-blue);
+  flex-shrink: 0;
+
+  &--initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--svara-chechak);
+  }
+}
+
+.navbar__avatar-img {
+  position: absolute;
+  // size/offset applied via [ngStyle] from avatarPositionStyle()
+  max-width: none;
+}
+
+.navbar__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+
+.navbar__dropdown {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 100;
+  min-width: 180px;
+  max-width: calc(100vw - 16px);
+  background: var(--svara-karta);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar__dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-1);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.12s;
+
+  &:hover { background: var(--concrete-3); text-decoration: none; }
+
+  &--danger {
+    color: var(--svara-opasnost);
+    border-top: 1px solid var(--border);
+  }
+}
+
+.navbar__badge {
+  margin-left: auto;
+  background: var(--svara-opasnost);
+  color: #fff;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.15rem 0.45rem;
+  min-width: 18px;
+  text-align: center;
+}

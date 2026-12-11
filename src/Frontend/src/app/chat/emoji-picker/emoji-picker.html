@@ -1,0 +1,26 @@
+<div class="emoji-picker">
+  <div class="emoji-tabs">
+    @for (cat of categories; track cat.label) {
+      <button
+        type="button"
+        class="emoji-tab"
+        [class.active]="cat === activeCategory()"
+        (click)="activeCategory.set(cat)"
+        [title]="cat.label">
+        {{ cat.emojis[0] }}
+      </button>
+    }
+  </div>
+
+  <div class="emoji-grid">
+    @for (emoji of activeCategory().emojis; track emoji) {
+      <button
+        type="button"
+        class="emoji-btn"
+        (click)="emojiSelected.emit(emoji)"
+        [title]="emoji">
+        {{ emoji }}
+      </button>
+    }
+  </div>
+</div>

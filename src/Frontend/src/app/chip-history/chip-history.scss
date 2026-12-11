@@ -1,0 +1,154 @@
+// ── Page shell ────────────────────────────────────────────────────────────────
+
+.ch-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--svara-sukno);
+  color: var(--svara-mastilo);
+  font-family: var(--font-body);
+}
+
+.ch-content {
+  padding: 2rem 1rem 4rem;
+
+  @media (max-width: 540px) {
+    padding: 1.25rem 0.75rem 3rem;
+  }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.ch-header {
+  max-width: 780px;
+  margin: 0 auto 2rem;
+}
+
+.ch-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--svara-lampa);
+  margin: 0 0 0.35rem;
+}
+
+.ch-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+}
+
+// ── State messages ────────────────────────────────────────────────────────────
+
+.ch-state {
+  max-width: 780px;
+  margin: 4rem auto;
+  text-align: center;
+  font-size: 1rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+
+  &--error { color: #ff7a7a; }
+
+  &--loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+.ch-hint {
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 40%, transparent);
+}
+
+.ch-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid color-mix(in oklch, var(--svara-lampa) 25%, transparent);
+  border-top-color: var(--svara-lampa);
+  border-radius: 50%;
+  animation: ch-spin 0.8s linear infinite;
+}
+
+@keyframes ch-spin { to { transform: rotate(360deg); } }
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+
+.ch-table-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 10%, transparent);
+}
+
+.ch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  thead {
+    background: color-mix(in oklch, var(--svara-sukno) 80%, transparent);
+  }
+
+  th {
+    font-family: var(--font-tight);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+    padding: 0.65rem 1rem;
+    text-align: left;
+  }
+}
+
+// ── Columns ───────────────────────────────────────────────────────────────────
+
+.ch-col--date   { min-width: 90px; }
+.ch-col--reason { min-width: 180px; }
+.ch-col--num    { text-align: right !important; padding-right: 1.25rem; white-space: nowrap; }
+
+@media (max-width: 540px) {
+  .ch-col--hide-sm { display: none; }
+}
+
+// ── Rows ──────────────────────────────────────────────────────────────────────
+
+.ch-row {
+  border-top: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+
+  td { padding: 0.7rem 1rem; }
+
+  &:hover { background: color-mix(in oklch, var(--svara-mastilo) 6%, transparent); }
+}
+
+// ── Date cell ─────────────────────────────────────────────────────────────────
+
+.ch-date {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.ch-time {
+  display: block;
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 50%, transparent);
+}
+
+.ch-note {
+  display: block;
+  font-size: 0.8rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 60%, transparent);
+  font-style: italic;
+}
+
+// ── Amount ────────────────────────────────────────────────────────────────────
+
+.ch-amount {
+  color: #8acd4a;
+  font-weight: 700;
+
+  &--neg { color: #ff7a7a; }
+}

@@ -1,0 +1,245 @@
+// ── Auth page shell ───────────────────────────────────────────────────────────
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--space-xl);
+  background: var(--svara-fon);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 60% 50% at 50% 20%,
+      rgba(245, 158, 11, 0.08) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+}
+
+// ── Auth card ─────────────────────────────────────────────────────────────────
+
+.card {
+  position: relative;
+  z-index: 1;
+  background: var(--svara-karta);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-2xl) var(--space-xl);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 5.5rem;
+    background: var(--concrete-2);
+    color: var(--svara-chechak);
+    border: 1px solid var(--border-blue);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glow-blue-sm);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    margin-bottom: var(--space-sm);
+
+    .suit { font-size: 1.25rem; margin-left: 0.1rem; }
+  }
+
+  &__title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--svara-mastilo);
+    margin: 0;
+  }
+
+  &__sub {
+    font-size: 0.875rem;
+    color: var(--text-2);
+    margin-top: calc(var(--space-xs) * -1);
+  }
+
+  &__footer {
+    font-size: 0.875rem;
+    color: var(--text-2);
+    margin-top: var(--space-sm);
+
+    a {
+      color: var(--svara-chechak);
+      text-decoration: none;
+      &:hover { text-decoration: underline; }
+    }
+  }
+}
+
+// ── Form ──────────────────────────────────────────────────────────────────────
+
+.error {
+  color: var(--svara-opasnost);
+  font-size: 0.875rem;
+  width: 100%;
+  text-align: left;
+}
+
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 0.35rem;
+
+  label {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-3);
+  }
+
+  input {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--svara-mastilo);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+
+    &:focus {
+      outline: none;
+      border-color: var(--svara-chechak);
+      box-shadow: var(--glow-blue-sm);
+    }
+
+    &--error { border-color: var(--svara-opasnost); }
+  }
+
+  &__wrap {
+    position: relative;
+    input { padding-right: 2.75rem; }
+  }
+
+  &__eye {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-3);
+    padding: 0.2rem;
+    display: flex;
+    align-items: center;
+    line-height: 0;
+    transition: color 0.15s;
+
+    &:hover { color: var(--svara-mastilo); }
+  }
+
+  &__error {
+    font-size: 0.8rem;
+    color: var(--svara-opasnost);
+  }
+}
+
+// ── Password rules checklist ──────────────────────────────────────────────────
+
+.pw-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  background: var(--concrete-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  li {
+    font-size: 0.8rem;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before { content: '○'; font-size: 0.65rem; flex-shrink: 0; }
+
+    &.pw-rules__ok {
+      color: var(--svara-chechak);
+      &::before { content: '✓'; font-weight: 700; }
+    }
+
+    &.pw-rules__fail {
+      color: var(--svara-opasnost);
+      &::before { content: '✕'; font-weight: 700; }
+    }
+  }
+}
+
+// ── Submit button ─────────────────────────────────────────────────────────────
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem var(--space-xl);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border: none;
+  width: 100%;
+  margin-top: var(--space-sm);
+  cursor: pointer;
+  transition: filter 0.18s ease, box-shadow 0.18s ease;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  &--primary {
+    background: var(--svara-lampa);
+    color: #1a0f00;
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--svara-lampa) 60%, transparent),
+                var(--glow-amber-sm);
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 0 0 1px var(--svara-lampa), var(--glow-amber);
+      filter: brightness(1.08);
+    }
+  }
+
+  &--secondary {
+    background: color-mix(in oklch, var(--svara-mastilo) 12%, transparent);
+    color: var(--svara-mastilo);
+    border: 1px solid color-mix(in oklch, var(--svara-mastilo) 25%, transparent);
+
+    &:hover:not(:disabled) { filter: brightness(1.12); }
+  }
+}
+

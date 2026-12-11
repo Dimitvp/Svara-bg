@@ -1,0 +1,38 @@
+<h1>Audit log</h1>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p>Зареждане...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Кога</th>
+        <th>Admin</th>
+        <th>Действие</th>
+        <th>Обект</th>
+        <th>Причина</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (entry of entries(); track entry.id) {
+        <tr>
+          <td>{{ entry.occurredAt | date: 'short' }}</td>
+          <td class="mono">{{ entry.actorAdminUserId }}</td>
+          <td>{{ entry.action }}</td>
+          <td class="mono">{{ entry.targetType }} {{ entry.targetId }}</td>
+          <td>{{ entry.reason }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="pager">
+    <button type="button" (click)="prevPage()" [disabled]="page() <= 1">Назад</button>
+    <span>Страница {{ page() }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="entries().length < 50">Напред</button>
+  </div>
+}

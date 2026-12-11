@@ -1,0 +1,173 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --fon:      #07080f;
+    --sukno:    #11141e;
+    --karta:    #0d1117;
+    --mastilo:  #f8fafc;
+    --lampa:    #f59e0b;
+    --chechak:  #60a5fa;
+    --smoke:    #94a3b8;
+    --smoke-dim:#64748b;
+    --border:   rgba(248,250,252,.08);
+    --border-strong: rgba(248,250,252,.16);
+    --concrete-1: #0a0c14;
+    --concrete-4: #2a3142;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+  }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    color: var(--mastilo);
+    background: var(--fon);
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 20%, rgba(245,158,11,.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    background: var(--karta);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.02) inset;
+    padding: 3rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 5.5rem;
+    background: var(--sukno);
+    color: var(--chechak);
+    border: 1px solid rgba(96,165,250,.35);
+    border-radius: var(--radius-md);
+    box-shadow: 0 0 20px rgba(59,130,246,.30);
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-weight: 600;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0;
+  }
+  .mark .suit { font-size: 1.25rem; margin-left: 0.1rem; }
+
+  h1 {
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mastilo);
+  }
+
+  .sub {
+    font-size: 0.875rem;
+    color: var(--smoke);
+    margin-top: -0.5rem;
+  }
+
+  .error {
+    color: #fca5a5;
+    background: rgba(220,38,38,.12);
+    border: 1px solid rgba(220,38,38,.35);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .info {
+    color: #93c5fd;
+    background: rgba(37,99,235,.12);
+    border: 1px solid rgba(37,99,235,.35);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 0.8rem;
+    background: var(--lampa);
+    border: none;
+    border-radius: var(--radius-md);
+    color: #1a0f00;
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    margin-top: 0.25rem;
+    transition: filter 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 12px rgba(245,158,11,.45);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn:hover { filter: brightness(1.1); box-shadow: 0 0 28px rgba(245,158,11,.55); }
+
+  .btn-ghost {
+    width: 100%;
+    padding: 0.7rem;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--smoke);
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .btn-ghost:hover {
+    background: rgba(248,250,252,.06);
+    color: var(--mastilo);
+    border-color: rgba(248,250,252,.28);
+    text-decoration: none;
+  }
+
+  .card-footer {
+    font-size: 0.8rem;
+    color: var(--smoke-dim);
+  }
+</style>

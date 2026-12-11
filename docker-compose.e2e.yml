@@ -1,0 +1,25 @@
+# Local Playwright E2E overlay — every browser context in a test run shares one IP, so the
+# per-IP login/token rate limits (10 and 5 per minute) would otherwise throttle the suite.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d identity game bots
+#
+# Recreate identity, game and bots without this file afterwards to get the normal setup back.
+services:
+  identity:
+    environment:
+      RateLimiting__AuthPermitLimit: "1000"
+      RateLimiting__ConnectTokenPermitLimit: "1000"
+
+  # Lets SvarkaTimeoutTests force a Svarka (a tie) — real cards never reliably tie.
+  # Honoured only in Development (the local default); ignored in Production even if set.
+  #
+  #   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d game
+  game:
+    environment:
+      TestHooks__Enabled: "true"
+
+  # The suite needs empty house tables and plays hands between its own guests: house bots off.
+  # (E2EEnvironmentCheck fails fast if any are seated.)
+  bots:
+    environment:
+      Bots__Enabled: "false"

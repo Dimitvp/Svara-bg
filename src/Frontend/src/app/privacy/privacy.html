@@ -1,0 +1,86 @@
+<div class="rules-page">
+  <app-navbar></app-navbar>
+
+  <div class="rules-body">
+
+    <section class="rules-hero">
+      <h1 class="rules-hero__title">Политика за поверителност</h1>
+      <p class="rules-hero__sub">
+        Свара.bg е безплатна платформа за игра с виртуални стотинки — без реални
+        залози и без реални печалби. Тук обясняваме какви данни събираме, защо
+        и какви права имаш над тях.
+      </p>
+      <nav class="toc">
+        <a [routerLink]="['/privacy']" fragment="what">Какви данни събираме</a>
+        <a [routerLink]="['/privacy']" fragment="why">Защо ги събираме</a>
+        <a [routerLink]="['/privacy']" fragment="cookies">Бисквитки и анализи</a>
+        <a [routerLink]="['/privacy']" fragment="sharing">Споделяне с трети страни</a>
+        <a [routerLink]="['/privacy']" fragment="retention">Съхранение</a>
+        <a [routerLink]="['/privacy']" fragment="rights">Твоите права</a>
+        <a [routerLink]="['/privacy']" fragment="contact">Контакт</a>
+      </nav>
+    </section>
+
+    <section class="rules-section" id="what">
+      <h2 class="rules-section__title"><span class="sec-num">1</span> Какви данни събираме</h2>
+      <ul class="plain-list">
+        <li><strong>При регистрация:</strong> имейл адрес, потребителско име и парола (съхранена хеширана, никога в четим вид).</li>
+        <li><strong>Профил:</strong> показвано име и избран аватар — по желание.</li>
+        <li><strong>Игрови данни:</strong> история на изиграните ръце, баланс виртуални стотинки, статистика за победи/загуби/сварки.</li>
+        <li><strong>Технически данни:</strong> IP адрес и информация за устройството — само в системни логове, за сигурност и отстраняване на проблеми.</li>
+        <li><strong>Съобщения през формата за контакт:</strong> име, имейл и съдържанието на съобщението.</li>
+      </ul>
+      <div class="callout callout--info">
+        <p>Не събираме данни за платежни карти или банкови сметки — платформата няма механизъм за плащане с реални пари.</p>
+      </div>
+    </section>
+
+    <section class="rules-section" id="why">
+      <h2 class="rules-section__title"><span class="sec-num">2</span> Защо ги събираме</h2>
+      <p>Само за да работи услугата: удостоверяване на самоличността при вход, поддържане на баланса на стотинките, показване на статистика и класации, и отговор на съобщения през контактната форма.</p>
+      <p>Не продаваме и не отдаваме данни на трети страни за реклама.</p>
+    </section>
+
+    <section class="rules-section" id="cookies">
+      <h2 class="rules-section__title"><span class="sec-num">3</span> Бисквитки и анализи</h2>
+      <p>Ползваме бисквитка единствено за поддържане на сесията ти след вход (задължителна, за да работи сайтът).</p>
+      <p>За посещаемост ползваме собствен, самостоятелно хостван анализ (Umami), който не поставя проследяващи бисквитки и не събира лични данни — вижда само анонимна статистика за посещения (страница, държава, реферър).</p>
+    </section>
+
+    <section class="rules-section" id="sharing">
+      <h2 class="rules-section__title"><span class="sec-num">4</span> Споделяне с трети страни</h2>
+      <ul class="plain-list">
+        <li>Имейлите за контакт и известия се изпращат чрез доставчик за транзакционни имейли (Brevo) — само с необходимото съдържание.</li>
+        <li>Формата за регистрация ползва Cloudflare Turnstile, за да отличи хората от ботовете. Cloudflare получава IP адреса ти и технически данни за браузъра само в момента на проверката и не ги използва за реклама.</li>
+        <li>Данните се съхраняват на сървър в ЕС (Хелзинки, Финландия).</li>
+        <li>Не споделяме данни с рекламни мрежи или брокери на данни.</li>
+      </ul>
+    </section>
+
+    <section class="rules-section" id="retention">
+      <h2 class="rules-section__title"><span class="sec-num">5</span> Съхранение</h2>
+      <p>Данните на акаунта се пазят, докато акаунтът е активен. При изтриване на акаунт по твое искане изтриваме личните данни в разумен срок, освен когато закон изисква по-дълго съхранение (напр. счетоводни записи, ако бъдат въведени платени функции в бъдеще).</p>
+    </section>
+
+    <section class="rules-section" id="rights">
+      <h2 class="rules-section__title"><span class="sec-num">6</span> Твоите права (GDPR)</h2>
+      <ul class="plain-list">
+        <li>Достъп до данните, които пазим за теб.</li>
+        <li>Поправка на неточни данни.</li>
+        <li>Изтриване на акаунта и свързаните лични данни.</li>
+        <li>Преносимост — да получиш данните си в структуриран формат.</li>
+        <li>Оттегляне на съгласие по всяко време.</li>
+      </ul>
+      <p>За да упражниш някое от тези права, пиши ни на <a href="mailto:contact&#64;svara.bg">contact&#64;svara.bg</a>.</p>
+    </section>
+
+    <section class="rules-section" id="contact">
+      <h2 class="rules-section__title"><span class="sec-num">7</span> Контакт</h2>
+      <p>Въпроси за тази политика — <a href="mailto:contact&#64;svara.bg">contact&#64;svara.bg</a> или през <a [routerLink]="['/contact']">формата за контакт</a>.</p>
+      <p class="callout">Последна промяна: 21 октомври 2026 г.</p>
+    </section>
+
+  </div>
+
+  <app-footer></app-footer>
+</div>

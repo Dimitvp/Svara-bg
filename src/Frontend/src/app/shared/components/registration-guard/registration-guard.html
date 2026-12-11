@@ -1,0 +1,12 @@
+<!-- Honeypot: off-screen and out of the tab order, so only bots fill it in. -->
+<label class="rg-trap" aria-hidden="true">
+  Уебсайт
+  <input type="text" name="website" tabindex="-1" autocomplete="off"
+         [value]="honeypot()" (input)="onHoneypotInput($event)" />
+</label>
+
+<div #widget class="rg-widget"></div>
+
+@if (error()) {
+  <span class="rg-error">{{ error() }}</span>
+}

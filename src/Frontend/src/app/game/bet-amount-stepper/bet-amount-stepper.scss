@@ -1,0 +1,31 @@
+.stepper {
+  display: flex;
+  align-items: stretch;
+  height: 48px;
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 20%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--svara-sukno) 60%, var(--svara-masa));
+  overflow: hidden;
+}
+
+.stepper__btn {
+  width: 44px;
+  background: none;
+  border: none;
+  color: var(--svara-mastilo);
+  font-size: 1.3rem;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
+  &:active:not(:disabled) { background: color-mix(in oklch, var(--svara-mastilo) 10%, transparent); }
+}
+
+.stepper__value {
+  min-width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--svara-mastilo);
+}

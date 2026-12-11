@@ -1,0 +1,265 @@
+@if (sittingOutThisRound) {
+  <p class="hud-hint">Не участваш в тази ръка — ще бъдеш поканен за следващата.</p>
+}
+
+@switch (phase) {
+
+  <!-- ── No round / waiting for players ────────────────────────────── -->
+  @case ('None') {
+    @if (canStartRound) {
+      <div class="hud-actions">
+        <button class="act-btn act-btn--start" [disabled]="isActing" (click)="onRequestStartRound()">
+          {{ isActing ? 'Изпращане…' : 'Почни кръг' }}
+        </button>
+      </div>
+    } @else if (seated) {
+      <p class="hud-hint">Изчакване на повече играчи… ({{ seatedCount }}/2)</p>
+    }
+  }
+
+  <!-- ── Round complete ─────────────────────────────────────────────── -->
+  @case ('Complete') {
+    @if (canStartRound) {
+      <div class="hud-actions">
+        <button class="act-btn act-btn--start" [disabled]="isActing" (click)="onRequestStartRound()">
+          {{ isActing ? 'Изпращане…' : 'Нов кръг' }}
+        </button>
+      </div>
+    } @else if (meetsStartRequirements && roundCompleteReadyIn > 0) {
+      <!-- Countdown only starts once the result banner is gone — see resultBannerShowing. -->
+      <p class="hud-hint">Нов кръг след {{ roundCompleteReadyIn }}с…</p>
+    } @else if (seated && !resultBannerShowing) {
+      <p class="hud-hint">Чакаме повече играчи с достатъчно стотинки…</p>
+    }
+  }
+
+  <!-- ── Ante / Dealing — automatic, nothing for player to do ─────── -->
+  @case ('Ante')    { <p class="hud-hint">Вход се събира…</p> }
+  @case ('Dealing') { <p class="hud-hint">Картите се раздават…</p> }
+
+  <!-- ── Blind betting ─────────────────────────────────────────────── -->
+  @case ('BlindBet') {
+    @if (shouldShowBlindBet) {
+      <div class="hud-actions">
+        <div class="hud-turn-header">
+          <span class="hud-turn-alert">Твой ред е! Вземи решение.</span>
+          @if (countdown > 0) {
+            <span class="hud-timer__count" [class.hud-timer__count--urgent]="countdown <= 10">{{ countdown }}с</span>
+          }
+        </div>
+        @if (myOptions?.canBlind) {
+          <div class="act-group">
+            <label class="act-label">Сляпо залагане <span class="act-label__hint">(мин. {{ minBlindAmount }} ст.)</span></label>
+            <div class="act-row">
+              @if (portrait()) {
+                <app-bet-amount-stepper
+                  [(value)]="blindAmount"
+                  [min]="minBlindAmount"
+                  [max]="maxBlindAmount"
+                  [step]="amountStep"
+                  label="Размер на сляпото залагане"
+                />
+              } @else {
+                <input
+                  class="act-input"
+                  type="number"
+                  [(ngModel)]="blindAmount"
+                  [min]="minBlindAmount"
+                  [max]="maxBlindAmount"
+                  aria-label="Размер на сляпото залагане"
+                />
+              }
+              <button class="act-btn act-btn--raise" [disabled]="isActing" (click)="onBlindBet()">
+                {{ isActing ? 'Изпращане…' : 'Залагам' }}
+              </button>
+            </div>
+          </div>
+        }
+        @if (myOptions?.canEndBlind) {
+          <button class="act-btn act-btn--ghost" [disabled]="isActing" (click)="onSkipBlind()">
+            Без сляпо
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="hud-hint">
+        @if (currentActorName) { Изчакваме играча {{ currentActorName }} да вземе решение… }
+        @else { Изчакване на сляпото залагане… }
+      </p>
+    }
+  }
+
+  <!-- ── Normal betting ────────────────────────────────────────────── -->
+  @case ('NormalBet') {
+    @if (canAct) {
+      <div class="hud-actions">
+        <div class="hud-turn-header">
+          <span class="hud-turn-alert">Твой ред е! Вземи решение.</span>
+          @if (countdown > 0) {
+            <span class="hud-timer__count" [class.hud-timer__count--urgent]="countdown <= 10">{{ countdown }}с</span>
+          }
+        </div>
+
+        @if (myOptions?.canFold) {
+          <button class="act-btn act-btn--fold" [disabled]="isActing" (click)="onFold()">
+            Пас
+            @if (!isActing) {
+              <span class="act-btn__sub">{{ callAmount > 0 ? 'Излизаш' : 'Оставаш' }}</span>
+            }
+          </button>
+        }
+
+        @if (myOptions?.canCall && callAmount > 0) {
+          <button class="act-btn act-btn--call" [disabled]="isActing" (click)="onCall()">
+            {{ isActing ? 'Изпращане…' : 'Плащам' }}
+            @if (!isActing) {
+              <span class="act-btn__sub">{{ callAmount }} ст.</span>
+            }
+          </button>
+        }
+
+        @if (myOptions?.canRaise) {
+          <div class="act-group">
+            <div class="act-row">
+              @if (portrait()) {
+                <app-bet-amount-stepper
+                  [(value)]="raiseAmount"
+                  [min]="minRaiseAmount"
+                  [max]="maxRaiseAmount"
+                  [step]="amountStep"
+                  [disabled]="isActing"
+                  label="Размер на вдигането"
+                />
+              } @else {
+                <input
+                  class="act-input"
+                  type="number"
+                  [(ngModel)]="raiseAmount"
+                  [min]="minRaiseAmount"
+                  [max]="maxRaiseAmount"
+                  [disabled]="isActing"
+                  aria-label="Размер на вдигането"
+                />
+              }
+              <button class="act-btn act-btn--raise" [disabled]="isActing" (click)="onRaise()">
+                {{ isActing ? '…' : 'Вдигни' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (canLight) {
+          <button class="act-btn act-btn--light" [disabled]="isActing" (click)="onLight()">
+            Светло
+            @if (!isActing) { <span class="act-btn__sub">всичко ({{ mySeat?.chips }})</span> }
+          </button>
+        }
+      </div>
+    } @else if (seated) {
+      <p class="hud-hint">
+        @if (currentActorName) { Изчакваме играча {{ currentActorName }} да вземе решение… }
+        @else { Изчакване на ход… }
+      </p>
+    }
+  }
+
+  <!-- ── Light bet phase (someone went all-in with revealed hand) ─── -->
+  @case ('LightBet') {
+    @if (canAct) {
+      <div class="hud-actions hud-actions--light">
+        <div class="hud-turn-header">
+          @if (lightSeat) {
+            <span class="hud-light-context">
+              <strong>{{ lightSeat.displayName }}</strong> обяви Светло с {{ lightSeat.chipsWagered }} ст.
+            </span>
+          }
+          <span class="hud-turn-alert">Бие ли те картата?</span>
+          @if (countdown > 0) {
+            <span class="hud-timer__count" [class.hud-timer__count--urgent]="countdown <= 10">{{ countdown }}с</span>
+          }
+        </div>
+
+        @if (myOptions?.canCall) {
+          <button class="act-btn act-btn--call" [disabled]="isActing" (click)="onCall()">
+            {{ isActing ? 'Изпращане…' : 'Да — бия го!' }}
+            @if (callAmount > 0 && !isActing) {
+              <span class="act-btn__sub">плащам {{ callAmount }} ст.</span>
+            }
+          </button>
+        }
+
+        @if (myOptions?.canFold) {
+          <button class="act-btn act-btn--fold" [disabled]="isActing" (click)="onFold()">
+            {{ isActing ? '…' : 'Не — пасирам' }}
+          </button>
+        }
+      </div>
+    } @else if (seated) {
+      <p class="hud-hint">
+        @if (lightSeat) {
+          {{ lightSeat.displayName }} обяви Светло — изчакваме другите играчи…
+        } @else {
+          Играч е обявил Светло…
+        }
+      </p>
+    }
+  }
+
+  <!-- ── Showdown ───────────────────────────────────────────────────── -->
+  @case ('Showdown') {
+    @if (seated) {
+      <div class="hud-actions">
+        <button class="act-btn act-btn--showdown" [disabled]="isActing" (click)="onShowdown()">
+          {{ isActing ? 'Изпращане…' : 'Сравни картите' }}
+        </button>
+      </div>
+    }
+  }
+
+  <!-- ── Svarka (tie — new mini-round) ─────────────────────────────── -->
+  @case ('Svarka') {
+    @if (seated) {
+      <div class="hud-actions hud-actions--svarka">
+        <p class="svarka-label">
+          Сварка!
+          @if (isTied) {
+            <span class="svarka-status svarka-status--tied">Ти си вързан</span>
+          } @else {
+            <span class="svarka-status">Участие: {{ svarkaEntryFee }} ст.</span>
+          }
+        </p>
+
+        @if (isTied) {
+          <!-- Tied player waits for non-tied players to decide, then continues -->
+          <button
+            class="act-btn act-btn--svarka"
+            [disabled]="isActing || svarkaReadyIn > 0"
+            (click)="onContinueSvarka()">
+            @if (isActing) { Изпращане… }
+            @else if (svarkaReadyIn > 0) { Изчакване {{ svarkaReadyIn }}с… }
+            @else { Продължи сварката }
+          </button>
+        } @else if (svarkaJoinWindow) {
+          <!-- Non-tied player: opt in or out before svarka starts -->
+          <p class="svarka-hint">
+            Участваш ли? <span class="svarka-fee">Такса: {{ svarkaJoinWindow.entryFee }} ст.</span>
+            ({{ svarkaJoinCountdown }}с)
+          </p>
+          <div class="act-row">
+            <button class="act-btn act-btn--call" [disabled]="isActing || !canAffordSvarkaJoin" (click)="registerSvarkaJoin.emit(true)">
+              Участвам
+              @if (!isActing) { <span class="act-btn__sub">плащам {{ svarkaJoinWindow.entryFee }} ст.</span> }
+            </button>
+            <button class="act-btn act-btn--fold" [disabled]="isActing" (click)="registerSvarkaJoin.emit(false)">
+              @if (!canAffordSvarkaJoin) { Няма достатъчно (авто) } @else { Не участвам }
+            </button>
+          </div>
+        } @else {
+          <!-- Non-tied player already responded — waiting for tied player to continue -->
+          <p class="hud-hint">Изчакваме вързаните играчи…</p>
+        }
+      </div>
+    }
+  }
+
+}

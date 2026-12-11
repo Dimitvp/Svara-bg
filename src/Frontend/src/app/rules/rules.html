@@ -1,0 +1,787 @@
+<div class="rules-page">
+
+  <!-- ── Top bar ────────────────────────────────────────────────────────── -->
+  <app-navbar></app-navbar>
+
+  <div class="rules-body">
+
+    <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+    <section class="rules-hero">
+      <h1 class="rules-hero__title">Как се играе Свара</h1>
+      <p class="rules-hero__sub">
+        Свара (още — Сварка или Тричка) е традиционна българска игра на карти за
+        <strong>2 до 9 играча</strong>. Всеки получава <strong>3 карти</strong>
+        и залага срещу останалите — не срещу банка. Победителят прибира цялата
+        поста.
+      </p>
+      <nav class="toc">
+        <a [routerLink]="['/rules']" fragment="deck">Тесте</a>
+        <a [routerLink]="['/rules']" fragment="values">Стойности</a>
+        <a [routerLink]="['/rules']" fragment="chechak">Чечак</a>
+        <a [routerLink]="['/rules']" fragment="flow">Ход на играта</a>
+        <a [routerLink]="['/rules']" fragment="combos">Комбинации</a>
+        <a [routerLink]="['/rules']" fragment="betting">Залагане</a>
+        <a [routerLink]="['/rules']" fragment="svetlo">Светло</a>
+        <a [routerLink]="['/rules']" fragment="svarka">Сварка</a>
+        <a [routerLink]="['/rules']" fragment="variants">Варианти</a>
+        <a [routerLink]="['/rules']" fragment="winning">Кой печели</a>
+      </nav>
+    </section>
+
+    <!-- ── 1. The deck ────────────────────────────────────────────────────── -->
+    <section class="rules-section" id="deck">
+      <h2 class="rules-section__title">
+        <span class="sec-num">1</span> Тестето
+      </h2>
+      <p>
+        В Свара се играе с <strong>32 карти</strong> — от седмица до Аса
+        в четирите бои. Деветките, осмиците и по-ниските карти ги няма.
+      </p>
+
+      <div class="suit-grid">
+        <div class="suit-row">
+          <span class="suit-label">♠ Пика</span>
+          <div class="rcards rcards--row">
+            <div class="rcard"><span class="rcard__rank">7</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">8</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">9</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">10</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">J</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">Q</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">K</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">A</span><span class="rcard__suit">♠</span></div>
+          </div>
+        </div>
+        <div class="suit-row">
+          <span class="suit-label suit-label--red">♥ Купа</span>
+          <div class="rcards rcards--row">
+            <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">10</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">J</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">Q</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♥</span></div>
+          </div>
+        </div>
+        <div class="suit-row">
+          <span class="suit-label suit-label--red">♦ Каро</span>
+          <div class="rcards rcards--row">
+            <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">10</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">J</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">Q</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♦</span></div>
+          </div>
+        </div>
+        <div class="suit-row">
+          <span class="suit-label">♣ Спатия</span>
+          <div class="rcards rcards--row">
+            <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">8</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">9</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">10</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">J</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">Q</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">K</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">A</span><span class="rcard__suit">♣</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Забелязваш ли златната <strong>7♣</strong>? Тя е специалната карта — виж Раздел 3.</p>
+    </section>
+
+    <!-- ── 2. Card values ─────────────────────────────────────────────────── -->
+    <section class="rules-section" id="values">
+      <h2 class="rules-section__title">
+        <span class="sec-num">2</span> Стойност на картите
+      </h2>
+      <p>Всяка карта носи точки. Тези точки се събират когато имаш комбинация.</p>
+
+      <div class="value-table">
+        <div class="value-row value-row--header">
+          <span>Карта</span>
+          <span>Точки</span>
+          <span>Пример</span>
+        </div>
+        <div class="value-row">
+          <strong>Ас</strong>
+          <span class="pts">11 т.</span>
+          <div class="rcards">
+            <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♥</span></div>
+          </div>
+        </div>
+        <div class="value-row">
+          <strong>К, Q, J, 10</strong>
+          <span class="pts">10 т.</span>
+          <div class="rcards">
+            <div class="rcard"><span class="rcard__rank">K</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">Q</span><span class="rcard__suit">♦</span></div>
+            <div class="rcard"><span class="rcard__rank">J</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">10</span><span class="rcard__suit">♥</span></div>
+          </div>
+        </div>
+        <div class="value-row">
+          <strong>9</strong>
+          <span class="pts">9 т.</span>
+          <div class="rcards">
+            <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♦</span></div>
+          </div>
+        </div>
+        <div class="value-row">
+          <strong>8</strong>
+          <span class="pts">8 т.</span>
+          <div class="rcards">
+            <div class="rcard"><span class="rcard__rank">8</span><span class="rcard__suit">♠</span></div>
+          </div>
+        </div>
+        <div class="value-row">
+          <strong>7</strong>
+          <span class="pts">7 т.</span>
+          <div class="rcards">
+            <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♥</span></div>
+          </div>
+        </div>
+        <div class="value-row value-row--special">
+          <strong>7♣ Чечак</strong>
+          <span class="pts">11 т.</span>
+          <div class="rcards">
+            <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 3. Chechak ─────────────────────────────────────────────────────── -->
+    <section class="rules-section rules-section--highlight" id="chechak">
+      <h2 class="rules-section__title">
+        <span class="sec-num">3</span>
+        Чечакът — <span class="gold">7♣</span> — звездата на играта
+      </h2>
+
+      <div class="chechak-intro">
+        <div class="rcard rcard--chechak rcard--lg">
+          <span class="rcard__rank">7</span>
+          <span class="rcard__suit">♣</span>
+        </div>
+        <div class="chechak-intro__text">
+          <p>
+            <strong>7 спатия (7♣)</strong> е единствената специална карта в играта.
+            Играчите я викат <em>Чечак</em>, <em>Йончо</em> или <em>Шпока</em>.
+          </p>
+          <p>
+            Тя работи като <strong>пълноценен джокер</strong> — комбинира се с
+            всяка друга карта, независимо от боята им. Носи <strong>11 точки</strong>
+            (колкото Ас) в <em>която и да е</em> комбинация.
+          </p>
+          <p>
+            Чечакът участва в <strong>два вида комбинации</strong>:
+          </p>
+          <ul style="margin: 0.5rem 0 0 1.2rem; line-height: 1.8">
+            <li><strong>Флуш</strong> — присъединява се към карти от всяка боя и образува флуш.</li>
+            <li><strong>Тройка</strong> — ако имаш чифт, Чечакът го допълва до тройка и носи своите 11 т. (K♥ K♦ 7♣ = 10 + 10 + 11 = <strong>31 т.</strong>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout--gold">
+        <strong>Важно:</strong> 7♣ (Чечак) е джокер за <em>флушове И тройки</em> — с чифт прави тройка (носи 11 т.), с карти от съвпадаща боя прави флуш. 7♠ (пикова седмица) е обикновена карта без никакви специални свойства!
+      </div>
+
+      <h3 class="rules-subsection">Пример — Чечак прави флуш от нищо</h3>
+      <div class="example">
+        <div class="example__cards">
+          <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♦</span></div>
+          <div class="rcard rcard--red"><span class="rcard__rank">10</span><span class="rcard__suit">♦</span></div>
+          <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+        </div>
+        <div class="example__explain">
+          <p>Имаш <strong>A♦ 10♦ 7♣</strong>.</p>
+          <p>7♣ се брои като каро (♦), значи имаш три карти от каро — <strong>флуш!</strong></p>
+          <p class="score">Резултат: 11 + 10 + 11 = <strong>32 т.</strong></p>
+        </div>
+      </div>
+
+      <h3 class="rules-subsection">Сравнение: 7♣ срещу 7♠</h3>
+      <div class="comparison">
+        <div class="comparison__item comparison__item--good">
+          <div class="rcard rcard--chechak rcard--lg"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+          <p><strong>7♣ Чечак</strong></p>
+          <p>Джокер за бои. Носи 11 т. в комбинация. Прави флуш с всяка карта.</p>
+        </div>
+        <div class="comparison__item">
+          <div class="rcard rcard--lg"><span class="rcard__rank">7</span><span class="rcard__suit">♠</span></div>
+          <p><strong>7♠ Обикновена</strong></p>
+          <p>Обикновена седмица. Носи 7 т. Нищо специално.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4. Game flow ───────────────────────────────────────────────────── -->
+    <section class="rules-section" id="flow">
+      <h2 class="rules-section__title">
+        <span class="sec-num">4</span> Ход на играта — стъпка по стъпка
+      </h2>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step__num">1</div>
+          <div class="step__body">
+            <h3>Вход — всички плащат вход</h3>
+            <p>
+              Преди да видят картите си, всеки играч плаща <strong>входа</strong> — фиксирана сума,
+              определена при създаването на масата. Това се прави автоматично.
+              Тези пари отиват в постата, а победителят ги прибира.
+            </p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step__num">2</div>
+          <div class="step__body">
+            <h3>Раздаване</h3>
+            <p>
+              Дилърът раздава по <strong>3 карти</strong> на всеки играч, лице надолу.
+              Само ти виждаш своите карти. Дилърската позиция се върти по часовниковата стрелка.
+            </p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step__num">3</div>
+          <div class="step__body">
+            <h3>Тъмно залагане (по избор)</h3>
+            <p>
+              Преди да видиш картите си, можеш да заложиш <strong>тъмно (сляпо)</strong>.
+              Залозите се удвояват всеки кръг. Може да минат максимум <strong>2 кръга</strong> тъмно залагане.
+              Ако никой не приеме, тъмно заложилият печели постата.
+            </p>
+            <div class="callout">
+              Тъмното залагане е рисковано — залагаш без да знаеш картите си, но
+              при силна ръка другите ще трябва да платят повече за да те следват.
+            </div>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step__num">4</div>
+          <div class="step__body">
+            <h3>Нормално залагане</h3>
+            <p>
+              Вече виждаш картите си. Всеки играч по ред избира:
+            </p>
+            <ul class="action-list">
+              <li><span class="action action--call">Отговори</span> — приеми текущия залог</li>
+              <li><span class="action action--raise">Вдигни</span> — увеличи залога (останалите трябва да отговорят)</li>
+              <li><span class="action action--fold">Пас</span> — ако никой не е вдигнал: изчакаш реда си (Check), оставаш в играта. Ако има активен залог: изхвърляш картите (Fold) и губиш залога.</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step__num">5</div>
+          <div class="step__body">
+            <h3>Шоудаун — сравняване на ръцете</h3>
+            <p>
+              Когато останат двама или повече играчи, се прави <strong>шоудаун</strong> —
+              всеки обръща картите си и се сравняват комбинациите.
+              Играчът с <strong>най-силната комбинация</strong> печели цялата поста.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ── 5. Combinations ────────────────────────────────────────────────── -->
+    <section class="rules-section" id="combos">
+      <h2 class="rules-section__title">
+        <span class="sec-num">5</span> Комбинации
+      </h2>
+      <p>Комбинациите са наредени <strong>от най-слабата към най-силната</strong>. Играчът с по-силна комбинация печели.</p>
+
+      <!-- Overview ranking -->
+      <div class="combo-ladder">
+        <div class="ladder-item ladder-item--weak">Без комбинация <span class="lpts">≤ 11 т.</span></div>
+        <div class="ladder-arrow">▲</div>
+        <div class="ladder-item">Флуш <span class="lpts">7–30 т.</span></div>
+        <div class="ladder-arrow">▲</div>
+        <div class="ladder-item">Две аса <span class="lpts">22 т.</span></div>
+        <div class="ladder-arrow">▲</div>
+        <div class="ladder-item ladder-item--optional">Две седмици <span class="lpts">23 т. (ако е включено)</span></div>
+        <div class="ladder-arrow">▲</div>
+        <div class="ladder-item">Тройка <span class="lpts">21–30 т.</span></div>
+        <div class="ladder-arrow">▲</div>
+        <div class="ladder-item">Три аса <span class="lpts">33 т.</span></div>
+        <div class="ladder-arrow">▲</div>
+        <div class="ladder-item ladder-item--strong">Три седмици <span class="lpts">21–25 / 32.5 / 34 т.</span></div>
+      </div>
+
+      <!-- ─ No combo ─ -->
+      <div class="combo" id="combo-none">
+        <div class="combo__header">
+          <span class="combo__rank">1</span>
+          <h3 class="combo__name">Без комбинация</h3>
+          <span class="combo__score-badge">≤ 11 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard"><span class="rcard__rank">9</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♦</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>Три карти от <strong>различни бои</strong>, без специална комбинация.</p>
+            <p>Брои се само <strong>стойността на най-силната карта</strong>.</p>
+            <p class="score">Пример: K♥ 9♠ 8♦ → най-силна е K = <strong>10 т.</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Flush ─ -->
+      <div class="combo" id="combo-flush">
+        <div class="combo__header">
+          <span class="combo__rank">2</span>
+          <h3 class="combo__name">Флуш (Цветна)</h3>
+          <span class="combo__score-badge">7–30 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard rcard--red"><span class="rcard__rank">Q</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♥</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>И трите карти са от <strong>една и съща боя</strong>.</p>
+            <p>Броят се <strong>сборът от всички три карти</strong>.</p>
+            <p class="score">Пример: Q♥ 9♥ 8♥ = 10 + 9 + 8 = <strong>27 т.</strong></p>
+          </div>
+        </div>
+        <div class="combo__note">
+          <strong>Чечак в флуш:</strong>
+          <div class="example example--inline">
+            <div class="rcards">
+              <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♦</span></div>
+              <div class="rcard rcard--red"><span class="rcard__rank">J</span><span class="rcard__suit">♦</span></div>
+              <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+            </div>
+            <span>7♣ се брои като ♦ → K♦ J♦ 7♦ → 10 + 10 + 11 = <strong>31 т.</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Two Aces ─ -->
+      <div class="combo" id="combo-2aces">
+        <div class="combo__header">
+          <span class="combo__rank">3</span>
+          <h3 class="combo__name">Две аса</h3>
+          <span class="combo__score-badge combo__score-badge--fixed">22 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard"><span class="rcard__rank">A</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♦</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>Имаш <strong>два Аса</strong> (третата карта не играе роля).</p>
+            <p>Фиксирано <strong>22 точки</strong> — независимо от третата карта.</p>
+            <p class="score">A♠ A♥ 8♦ = <strong>22 т.</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Two Sevens ─ -->
+      <div class="combo combo--optional" id="combo-2sevens">
+        <div class="combo__header">
+          <span class="combo__rank">4</span>
+          <h3 class="combo__name">Две седмици <span class="optional-tag">по избор</span></h3>
+          <span class="combo__score-badge combo__score-badge--fixed">23 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+            <div class="rcard"><span class="rcard__rank">7</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♦</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>Имаш <strong>два 7</strong> (включително 7♣ Чечак).</p>
+            <p>Важи само ако масата е с включена опция <strong>„Две седмици = 23 т."</strong></p>
+            <p class="score">7♣ 7♠ K♦ = <strong>23 т.</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Three of a kind ─ -->
+      <div class="combo" id="combo-triple">
+        <div class="combo__header">
+          <span class="combo__rank">5</span>
+          <h3 class="combo__name">Тройка</h3>
+          <span class="combo__score-badge">21–30 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard rcard--red"><span class="rcard__rank">10</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard"><span class="rcard__rank">10</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">10</span><span class="rcard__suit">♦</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>Три карти от <strong>един и същ ранг</strong> (три осмици, три деветки, три аса и т.н.).</p>
+            <p>Резултатът е <strong>сборът от стойностите на трите карти</strong>. При три еднакви карти без Чечак това е ранг × 3.</p>
+            <p class="score">10♥ 10♠ 10♦ = 10 + 10 + 10 = <strong>30 т.</strong></p>
+          </div>
+        </div>
+        <div class="combo__note">
+          <strong>Примерни тройки:</strong>
+          <div class="triple-examples">
+            <div class="triple-ex">
+              <div class="rcards">
+                <div class="rcard"><span class="rcard__rank">7</span><span class="rcard__suit">♠</span></div>
+                <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♥</span></div>
+                <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♦</span></div>
+              </div>
+              <span class="score">7 + 7 + 7 = 21 т.</span>
+            </div>
+            <div class="triple-ex">
+              <div class="rcards">
+                <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♦</span></div>
+                <div class="rcard"><span class="rcard__rank">9</span><span class="rcard__suit">♣</span></div>
+                <div class="rcard"><span class="rcard__rank">9</span><span class="rcard__suit">♠</span></div>
+              </div>
+              <span class="score">9 + 9 + 9 = 27 т.</span>
+            </div>
+            <div class="triple-ex">
+              <div class="rcards">
+                <div class="rcard"><span class="rcard__rank">K</span><span class="rcard__suit">♣</span></div>
+                <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♥</span></div>
+                <div class="rcard"><span class="rcard__rank">K</span><span class="rcard__suit">♠</span></div>
+              </div>
+              <span class="score">10 + 10 + 10 = 30 т.</span>
+            </div>
+          </div>
+          <strong style="margin-top:1rem;display:block">Чечак в тройка — носи своите 11 т.:</strong>
+          <div class="triple-examples">
+            <div class="triple-ex">
+              <div class="rcards">
+                <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♥</span></div>
+                <div class="rcard rcard--red"><span class="rcard__rank">K</span><span class="rcard__suit">♦</span></div>
+                <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+              </div>
+              <span class="score">10 + 10 + 11 = <strong>31 т.</strong></span>
+            </div>
+            <div class="triple-ex">
+              <div class="rcards">
+                <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♥</span></div>
+                <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♦</span></div>
+                <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+              </div>
+              <span class="score">9 + 9 + 11 = <strong>29 т.</strong></span>
+            </div>
+            <div class="triple-ex">
+              <div class="rcards">
+                <div class="rcard"><span class="rcard__rank">8</span><span class="rcard__suit">♠</span></div>
+                <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♦</span></div>
+                <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+              </div>
+              <span class="score">8 + 8 + 11 = <strong>27 т.</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Three Aces ─ -->
+      <div class="combo" id="combo-3aces">
+        <div class="combo__header">
+          <span class="combo__rank">6</span>
+          <h3 class="combo__name">Три аса</h3>
+          <span class="combo__score-badge combo__score-badge--strong">33 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard"><span class="rcard__rank">A</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">A</span><span class="rcard__suit">♦</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>Три Аса — почти непобедима ръка.</p>
+            <p class="score">A♠ A♥ A♦ = 11 × 3 = <strong>33 т.</strong></p>
+            <p>Единствено Три седмици вариант А (34 т.) я бие.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Three Sevens ─ -->
+      <div class="combo combo--ultimate" id="combo-3sevens">
+        <div class="combo__header">
+          <span class="combo__rank">7</span>
+          <h3 class="combo__name">Три седмици ⚡</h3>
+          <span class="combo__score-badge combo__score-badge--gold">21 / 25 / 32.5 / 34 т.</span>
+        </div>
+        <div class="combo__body">
+          <div class="combo__cards">
+            <div class="rcard"><span class="rcard__rank">7</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♦</span></div>
+          </div>
+          <div class="combo__explain">
+            <p>Три <strong>обикновени</strong> седмици. Стойността зависи от варианта на масата (виж Раздел 9).</p>
+            <div class="variant-chips">
+              <span class="vchip vchip--a">Вариант A: 34 т. (бие всичко!)</span>
+              <span class="vchip vchip--b">Вариант B: 32.5 т. (губи от Три аса)</span>
+              <span class="vchip vchip--c">Вариант C: 21 т. (класическата игра)</span>
+            </div>
+          </div>
+        </div>
+        <div class="combo__note">
+          <strong>Две седмици + Чечак — Вариант C: 25 т.</strong>
+          <div class="example example--inline" style="margin-top:0.5rem">
+            <div class="rcards">
+              <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+              <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♥</span></div>
+              <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♦</span></div>
+            </div>
+            <span>При Вариант C Чечакът носи 11 т. вместо 7 → 11 + 7 + 7 = <strong>25 т.</strong> Три обикновени 7 (21 т.) губят от тази ръка!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 6. Betting ─────────────────────────────────────────────────────── -->
+    <section class="rules-section" id="betting">
+      <h2 class="rules-section__title">
+        <span class="sec-num">6</span> Залагане
+      </h2>
+      <p>
+        Залагането е сърцето на играта. Целта ти е или да убедиш другите да се оттеглят,
+        или да спечелиш с по-силна ръка на шоудауна.
+      </p>
+
+      <div class="action-cards">
+        <div class="action-card action-card--call">
+          <div class="action-card__icon">✓</div>
+          <h3>Отговори (Зa)</h3>
+          <p>Приемаш текущия залог — слагаш толкова чипове, колкото е максималният залог в момента.</p>
+        </div>
+        <div class="action-card action-card--raise">
+          <div class="action-card__icon">↑</div>
+          <h3>Вдигни</h3>
+          <p>Увеличаваш залога. Останалите трябва да решат: да отговорят на новия залог, или да пасуват.</p>
+        </div>
+        <div class="action-card action-card--fold">
+          <div class="action-card__icon">✗ / ⏸</div>
+          <h3>Пас — Check или Fold</h3>
+          <p><strong>Ако никой не е вдигнал залога:</strong> Пас е Check — оставаш в играта, без да плащаш нищо. Само изчакваш реда на следващия играч.</p>
+          <p style="margin-top:0.5rem"><strong>Ако има активен залог:</strong> Пас е Fold — изхвърляш картите, губиш заложените чипове и излизаш от рунда.</p>
+        </div>
+      </div>
+
+      <div class="callout callout--info">
+        <strong>Съвет за начинаещи:</strong> Не е задължително да имаш силна ръка за да спечелиш.
+        Ако всички останали пасуват, последният останал печели постата — дори с най-слабата ръка!
+      </div>
+    </section>
+
+    <!-- ── 7. Svetlo ──────────────────────────────────────────────────────── -->
+    <section class="rules-section" id="svetlo">
+      <h2 class="rules-section__title">
+        <span class="sec-num">7</span> Светло (Light)
+      </h2>
+      <p>
+        <strong>Светло</strong> е специален режим за играч, чиито стотинки вече не стигат
+        да последва залозите.
+      </p>
+
+      <ol class="plain-list">
+        <li>Играчът обявява „Светло" и <strong>обръща картите си</strong> — всички ги виждат.</li>
+        <li>Останалите играчи трябва да решат: да <strong>бият показаната ръка</strong>, или да <strong>пасуват</strong>.</li>
+        <li>Играчът на светло е защитен от по-нататъшни вдигания — той вече е „all-in" с наличните си чипове.</li>
+        <li>Ако никой не може да го бие — той печели.</li>
+      </ol>
+
+      <div class="callout callout--info">
+        Светлото е защита за по-слабите играчи, за да не могат богатите просто да
+        „купят" постата с огромни залози.
+      </div>
+    </section>
+
+    <!-- ── 8. Svarka ──────────────────────────────────────────────────────── -->
+    <section class="rules-section rules-section--highlight" id="svarka">
+      <h2 class="rules-section__title">
+        <span class="sec-num">8</span> Сварка — равенство
+      </h2>
+
+      <div class="svarka-explainer">
+        <p>
+          <strong>Сварка</strong> настъпва когато двама или повече играчи завършат шоудауна
+          с <strong>абсолютно еднакъв резултат</strong>. Никой не печели постата —
+          тя остава за следващия рунд.
+        </p>
+      </div>
+
+      <h3 class="rules-subsection">Как продължава след Сварка</h3>
+      <ol class="plain-list">
+        <li>Наравните играчи <strong>играят следващия рунд безплатно</strong> (не плащат вход).</li>
+        <li>Останалите играчи могат да се присъединят като платят сума равна на
+            <strong>постата ÷ брой наравни играчи</strong>.</li>
+        <li>Играта продължава с натрупаната поста докато не се появи ясен победител.</li>
+      </ol>
+
+      <h3 class="rules-subsection">Пример за Сварка</h3>
+      <div class="svarka-example">
+        <div class="svarka-player">
+          <strong>Иван</strong>
+          <div class="rcards">
+            <div class="rcard rcard--red"><span class="rcard__rank">Q</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">9</span><span class="rcard__suit">♥</span></div>
+            <div class="rcard rcard--red"><span class="rcard__rank">8</span><span class="rcard__suit">♥</span></div>
+          </div>
+          <span class="score">Q♥ 9♥ 8♥ = 27 т.</span>
+        </div>
+        <div class="svarka-vs">⚡ СВАРКА</div>
+        <div class="svarka-player">
+          <strong>Мария</strong>
+          <div class="rcards">
+            <div class="rcard"><span class="rcard__rank">Q</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">9</span><span class="rcard__suit">♠</span></div>
+            <div class="rcard"><span class="rcard__rank">8</span><span class="rcard__suit">♠</span></div>
+          </div>
+          <span class="score">Q♠ 9♠ 8♠ = 27 т.</span>
+        </div>
+      </div>
+      <p class="hint">И двамата имат флуш по 27 т. → Сварка! Постата се пренася, те играят следващия рунд безплатно.</p>
+    </section>
+
+    <!-- ── 9. Variants ────────────────────────────────────────────────────── -->
+    <section class="rules-section" id="variants">
+      <h2 class="rules-section__title">
+        <span class="sec-num">9</span> Варианти на масата
+      </h2>
+      <p>
+        При създаване на маса, домакинът избира правила. Те се прилагат за всички рундове на тази маса.
+      </p>
+
+      <h3 class="rules-subsection">Вариант на Три седмици</h3>
+      <div class="callout" style="margin-bottom:1rem">
+        <strong>Вариант C е класическата игра.</strong> Варианти A и B са популярни улични правила,
+        подкрепени от платформата, но традиционно се играе с Вариант C.
+      </div>
+      <div class="variants-table">
+        <div class="variant-row variant-row--header">
+          <span>Вариант</span><span>3 обикн. 7</span><span>2 обикн. 7 + Чечак</span><span>Бие Три аса?</span>
+        </div>
+        <div class="variant-row">
+          <span><strong>Вариант A</strong></span>
+          <span class="pts">34 т.</span>
+          <span class="pts">34 т.</span>
+          <span class="yes">✓ Да — абсолютно най-силна ръка</span>
+        </div>
+        <div class="variant-row">
+          <span><strong>Вариант B</strong></span>
+          <span class="pts">32.5 т.</span>
+          <span class="pts">32.5 т.</span>
+          <span class="no">✗ Не — губи от Три аса (33 т.)</span>
+        </div>
+        <div class="variant-row">
+          <span><strong>Вариант C</strong> <em>(класика)</em></span>
+          <span class="pts">21 т.</span>
+          <span class="pts">25 т.</span>
+          <span class="no">✗ Не — обикновена тройка</span>
+        </div>
+      </div>
+
+      <h3 class="rules-subsection" style="margin-top:1.5rem">Опция „Две седмици = 23 т."</h3>
+      <div class="callout callout--info" style="margin-bottom:1rem">
+        <strong>Важно:</strong> Тази опция е достъпна само при Варианти A и B.
+        При Вариант C тя е <strong>забранена</strong> — 2 седмици (23 т.) не може да е по-силна от 3 седмици (21 т.).
+      </div>
+      <div class="two-sevens-explain">
+        <div class="rcards">
+          <div class="rcard rcard--chechak"><span class="rcard__rank">7</span><span class="rcard__suit">♣</span></div>
+          <div class="rcard rcard--red"><span class="rcard__rank">7</span><span class="rcard__suit">♦</span></div>
+          <div class="rcard"><span class="rcard__rank">K</span><span class="rcard__suit">♠</span></div>
+        </div>
+        <div>
+          <p>Ако е <strong>включено</strong>: две седмици (включително Чечак) = <strong>23 т.</strong> — бие Две аса (22 т.) и повечето флушове.</p>
+          <p>Ако е <strong>изключено</strong>: само стойността на най-силната карта се брои (7 = 7 т.).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 10. Who wins ────────────────────────────────────────────────────── -->
+    <section class="rules-section" id="winning">
+      <h2 class="rules-section__title">
+        <span class="sec-num">10</span> Кой печели — обобщение
+      </h2>
+
+      <div class="win-conditions">
+        <div class="win-row">
+          <span class="win-icon">🃏</span>
+          <div>
+            <strong>Всички останали пасуват</strong>
+            <p>Последният останал играч печели цялата поста — без значение какви карти има.</p>
+          </div>
+        </div>
+        <div class="win-row">
+          <span class="win-icon">🌑</span>
+          <div>
+            <strong>Тъмен залог без приематели</strong>
+            <p>Ако никой не приеме тъмния залог — тъмно заложилият печели постата.</p>
+          </div>
+        </div>
+        <div class="win-row">
+          <span class="win-icon">🤝</span>
+          <div>
+            <strong>Шоудаун</strong>
+            <p>Играчът с най-силната комбинация печели. При равенство — Сварка.</p>
+          </div>
+        </div>
+        <div class="win-row">
+          <span class="win-icon">⚡</span>
+          <div>
+            <strong>Сварка</strong>
+            <p>Казанът не се раздава. Наравните играчи го оспорват в следващия рунд.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Quick cheatsheet ───────────────────────────────────────────────── -->
+    <section class="rules-section rules-section--cheatsheet">
+      <h2 class="rules-section__title">📋 Бърза справка</h2>
+      <div class="cheatsheet">
+        <div class="cs-col">
+          <h4>Стойности</h4>
+          <div class="cs-item"><span>A</span> = 11 т.</div>
+          <div class="cs-item"><span>K / Q / J / 10</span> = 10 т.</div>
+          <div class="cs-item"><span>9</span> = 9 т.</div>
+          <div class="cs-item"><span>8</span> = 8 т.</div>
+          <div class="cs-item"><span>7</span> = 7 т.</div>
+          <div class="cs-item cs-item--gold"><span>7♣ Чечак</span> = 11 т. + джокер</div>
+        </div>
+        <div class="cs-col">
+          <h4>Комбинации (слаба → силна)</h4>
+          <div class="cs-item">Без комбинация → най-силна карта</div>
+          <div class="cs-item">Флуш → сбор от 3 карти (+ Чечак)</div>
+          <div class="cs-item">Две аса → 22 т.</div>
+          <div class="cs-item cs-item--optional">Две седмици → 23 т. (ако е вкл.)</div>
+          <div class="cs-item">Тройка → сбор от 3-те карти (Чечак носи 11 т.)</div>
+          <div class="cs-item">Три аса → 33 т.</div>
+          <div class="cs-item cs-item--gold">Три седмици → 21 т. / 25 т. (с Чечак) / 32.5 / 34 т.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA ────────────────────────────────────────────────────────────── -->
+    <div class="rules-cta">
+      <p>Готов? Само практиката прави майстора.</p>
+      <a class="btn-play btn-play--lg" routerLink="/lobby">Играй безплатно</a>
+    </div>
+
+  </div><!-- /rules-body -->
+
+  <app-footer></app-footer>
+</div>
+

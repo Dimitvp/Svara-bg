@@ -1,0 +1,373 @@
+services:
+
+  # ── PostgreSQL — Identity Service ────────────────────────────────────────────
+  postgres-identity:
+    image: postgres:17-alpine
+    container_name: svara-postgres-identity
+    environment:
+      POSTGRES_DB: svara_identity
+      POSTGRES_USER: svara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-identity-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svara -d svara_identity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── PostgreSQL — Game Service ─────────────────────────────────────────────────
+  postgres-game:
+    image: postgres:17-alpine
+    container_name: svara-postgres-game
+    environment:
+      POSTGRES_DB: svara_game
+      POSTGRES_USER: svara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-game-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svara -d svara_game"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── PostgreSQL — Stats Service ────────────────────────────────────────────────
+  postgres-stats:
+    image: postgres:17-alpine
+    container_name: svara-postgres-stats
+    environment:
+      POSTGRES_DB: svara_stats
+      POSTGRES_USER: svara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-stats-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svara -d svara_stats"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── PostgreSQL — Chat Service ─────────────────────────────────────────────────
+  postgres-chat:
+    image: postgres:17-alpine
+    container_name: svara-postgres-chat
+    environment:
+      POSTGRES_DB: svara_chat
+      POSTGRES_USER: svara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-chat-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svara -d svara_chat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── PostgreSQL — Admin Service ────────────────────────────────────────────────
+  postgres-admin:
+    image: postgres:17-alpine
+    container_name: svara-postgres-admin
+    environment:
+      POSTGRES_DB: svara_admin
+      POSTGRES_USER: svara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres-admin-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svara -d svara_admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: svara-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── RabbitMQ ──────────────────────────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: svara-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: svara
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: svara
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # Management UI
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Identity Service ─────────────────────────────────────────────────────────
+  identity:
+    build:
+      context: .
+      dockerfile: src/Services/Identity/Dockerfile
+    container_name: svara-identity
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres-identity;Port=5432;Database=svara_identity;Username=svara;Password=${POSTGRES_PASSWORD}"
+      FrontendUrl: ${FRONTEND_URL:-http://localhost:4200}
+      PublicUrl: ${PUBLIC_URL:-http://localhost:5001}
+      Admin__Email: ${Admin__Email:-admin@svara.bg}
+      Admin__Password: ${Admin__Password:-Change-me-1!}
+      Identity__InternalApiKey: ${IDENTITY_INTERNAL_KEY}
+      Bots__ClientSecret: ${BOTS_CLIENT_SECRET:-}
+      Bots__Password: ${BOTS_PASSWORD:-}
+      # Cloudflare test keys by default: the widget always passes, so local registration works.
+      RegistrationProtection__TurnstileSiteKey: ${TURNSTILE_SITE_KEY:-1x00000000000000000000AA}
+      RegistrationProtection__TurnstileSecretKey: ${TURNSTILE_SECRET_KEY:-1x0000000000000000000000000000000AA}
+      # Read-only use of Game's seat escrow: the guest cleanup skips guests sitting at a table.
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
+      Stats__BaseUrl: "http://stats:8080/"
+      Stats__InternalApiKey: ${STATS_INTERNAL_KEY}
+      Chat__BaseUrl: "http://chat:8080/"
+      Chat__InternalApiKey: ${CHAT_INTERNAL_KEY}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__VirtualHost: svara
+      RabbitMQ__Username: svara
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5001:8080"
+    volumes:
+      - identity-dataprotection:/root/.aspnet
+      - identity-avatars:/app/wwwroot/avatars
+    depends_on:
+      postgres-identity:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Game Service ──────────────────────────────────────────────────────────────
+  game:
+    build:
+      context: .
+      dockerfile: src/Services/Game/Dockerfile
+    container_name: svara-game
+    # Graceful shutdown pays every seated player their table chips back (TableSettlementService);
+    # Docker's default 10 s before SIGKILL is too short for that. Keep above GameLimits.HostShutdownTimeout.
+    stop_grace_period: 30s
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres-game;Port=5432;Database=svara_game;Username=svara;Password=${POSTGRES_PASSWORD}"
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
+      Identity__Authority: "http://identity:8080"
+      Identity__InternalBaseUrl: "http://identity:8080/"
+      Identity__InternalApiKey: ${IDENTITY_INTERNAL_KEY}
+      Game__InternalApiKey: ${GAME_INTERNAL_KEY}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__VirtualHost: svara
+      RabbitMQ__Username: svara
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5002:8080"
+    depends_on:
+      postgres-game:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      identity:
+        condition: service_started
+    restart: unless-stopped
+
+  # ── Stats Service ─────────────────────────────────────────────────────────────
+  stats:
+    build:
+      context: .
+      dockerfile: src/Services/Stats/Dockerfile
+    container_name: svara-stats
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres-stats;Port=5432;Database=svara_stats;Username=svara;Password=${POSTGRES_PASSWORD}"
+      Identity__Authority: "http://identity:8080"
+      Stats__InternalApiKey: ${STATS_INTERNAL_KEY}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__VirtualHost: svara
+      RabbitMQ__Username: svara
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5003:8080"
+    depends_on:
+      postgres-stats:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      identity:
+        condition: service_started
+    restart: unless-stopped
+
+  # ── Chat Service ─────────────────────────────────────────────────────────────
+  chat:
+    build:
+      context: .
+      dockerfile: src/Services/Chat/Dockerfile
+    container_name: svara-chat
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres-chat;Port=5432;Database=svara_chat;Username=svara;Password=${POSTGRES_PASSWORD}"
+      Identity__Authority: "http://identity:8080"
+      Cors__AllowedOrigins__0: "http://localhost:4200"
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
+      Stats__BaseUrl: "http://svara-stats:8080"
+      Stats__InternalApiKey: ${STATS_INTERNAL_KEY}
+      Chat__InternalApiKey: ${CHAT_INTERNAL_KEY}
+      Game__InternalBaseUrl: "http://game:8080/"
+      Game__InternalApiKey: ${GAME_INTERNAL_KEY}
+    ports:
+      - "5004:8080"
+    depends_on:
+      postgres-chat:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      identity:
+        condition: service_started
+      stats:
+        condition: service_started
+    restart: unless-stopped
+
+  # ── Bots ──────────────────────────────────────────────────────────────────────
+  # House bots (Svara.Bots): a SignalR client of Game, signed in through Identity like a player.
+  # Off unless BOTS_ENABLED=true — until they can play (B4), seated bots only get in the way.
+  bots:
+    build:
+      context: .
+      dockerfile: src/Services/Bots/Dockerfile
+    container_name: svara-bots
+    # Leaving the table on shutdown returns the bots' chips (HostOptions.ShutdownTimeout 15 s).
+    stop_grace_period: 20s
+    environment:
+      DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Bots__Enabled: ${BOTS_ENABLED:-false}
+      Bots__IdentityUrl: "http://identity:8080"
+      Bots__GameUrl: "http://game:8080"
+      Bots__ClientSecret: ${BOTS_CLIENT_SECRET:-}
+      Bots__Password: ${BOTS_PASSWORD:-}
+      Bots__IdentityInternalKey: ${IDENTITY_INTERNAL_KEY}
+      Bots__AdminUrl: "http://admin:8080"
+      Bots__AdminInternalKey: ${ADMIN_INTERNAL_KEY:-}
+    depends_on:
+      identity:
+        condition: service_started
+      game:
+        condition: service_started
+    restart: unless-stopped
+
+  # ── Admin Service ─────────────────────────────────────────────────────────────
+  # Internal ops panel backend. Deliberately no nginx route / public subdomain: reached only via
+  # an SSH tunnel to this loopback port, like Grafana (see deploy/monitoring/README.md), for zero
+  # public attack surface while there are just 2 operators. Nothing here assumes the tunnel though,
+  # so switching to a public svarcho.svara.bg subdomain later is a pure infra change, no code change.
+  admin:
+    build:
+      context: .
+      dockerfile: src/Services/Admin/Dockerfile
+    container_name: svara-admin
+    environment:
+      # Svara.Bots syncs its tables and the admins' per-table limits over /internal/bots/sync.
+      Admin__InternalApiKey: ${ADMIN_INTERNAL_KEY:-}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres-admin;Port=5432;Database=svara_admin;Username=svara;Password=${POSTGRES_PASSWORD}"
+      Admin__JwtSigningKey: ${ADMIN_JWT_SIGNING_KEY}
+      Admin__Accounts__0__Email: ${ADMIN_1_EMAIL:-admin1@svara.bg}
+      Admin__Accounts__0__DisplayName: ${ADMIN_1_NAME:-Admin 1}
+      Admin__Accounts__0__Password: ${ADMIN_1_PASSWORD:-Change-me-1!}
+      Admin__Accounts__1__Email: ${ADMIN_2_EMAIL:-admin2@svara.bg}
+      Admin__Accounts__1__DisplayName: ${ADMIN_2_NAME:-Admin 2}
+      Admin__Accounts__1__Password: ${ADMIN_2_PASSWORD:-Change-me-2!}
+      Identity__InternalBaseUrl: "http://identity:8080/"
+      Identity__InternalApiKey: ${IDENTITY_INTERNAL_KEY}
+    ports:
+      - "5005:8080"
+    volumes:
+      - admin-dataprotection:/root/.aspnet/dataprotection
+    depends_on:
+      postgres-admin:
+        condition: service_healthy
+      identity:
+        condition: service_started
+    restart: unless-stopped
+
+  # ── Frontend (Angular SPA served by nginx) ───────────────────────────────────
+  frontend:
+    build:
+      context: src/Frontend
+      dockerfile: Dockerfile
+      args:
+        # Production build, minus analytics: the local stack must not report to analytics.svara.bg.
+        NG_CONFIGURATION: production,local
+    container_name: svara-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - identity
+      - game
+      - stats
+    restart: unless-stopped
+
+  # ── Admin UI (Angular SPA served by nginx, proxies /api/ to the admin service) ──
+  admin-ui:
+    build:
+      context: src/Frontend.Admin
+      dockerfile: Dockerfile
+    container_name: svara-admin-ui
+    ports:
+      - "4202:80"
+    depends_on:
+      - admin
+    restart: unless-stopped
+
+volumes:
+  postgres-identity-data:
+  postgres-game-data:
+  postgres-stats-data:
+  postgres-chat-data:
+  postgres-admin-data:
+  redis-data:
+  rabbitmq-data:
+  identity-dataprotection:
+  identity-avatars:
+  admin-dataprotection:

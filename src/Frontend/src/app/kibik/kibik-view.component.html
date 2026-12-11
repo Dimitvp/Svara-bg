@@ -1,0 +1,38 @@
+<div class="kibik-root">
+
+  <!-- Main area: grid + sidebar toggle tab -->
+  <div class="kibik-main">
+
+    <!-- Split-screen table grid -->
+    <div [class]="gridClass()">
+      @for (table of watchedTables(); track table.tableId) {
+        <div class="kibik-slot">
+          <button class="kibik-slot__close" (click)="closeTable(table.tableId)" aria-label="Затвори">✕</button>
+          <app-game-table
+            [isObserving]="true"
+            [kibikTableId]="table.tableId"
+          />
+        </div>
+      }
+    </div>
+
+    <!-- Sidebar toggle tab — pinned to the right edge of the main area -->
+    @if (showLobby()) {
+      <button
+        class="kibik-sidebar-toggle"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="sidebarOpen() ? 'Скрий списъка' : 'Покажи списъка'"
+        [title]="sidebarOpen() ? 'Скрий' : 'Маси'"
+      >{{ sidebarOpen() ? '›' : '‹' }}</button>
+    }
+
+  </div>
+
+  <!-- Lobby sidebar (hidden when 4 tables are open or user collapsed it) -->
+  @if (showLobby() && sidebarOpen()) {
+    <aside class="kibik-lobby-panel">
+      <app-kibik-lobby-sidebar />
+    </aside>
+  }
+
+</div>

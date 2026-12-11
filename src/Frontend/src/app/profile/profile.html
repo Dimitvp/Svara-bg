@@ -1,0 +1,180 @@
+<div class="profile-page">
+  <app-navbar></app-navbar>
+
+  <div class="profile-page__body">
+  <h1 class="profile-page__title">Профил</h1>
+
+  @if (!profile()) {
+    <p class="profile-page__loading">Зареждане…</p>
+  } @else {
+    <div class="profile-sections">
+
+      <!-- ── Identity ─────────────────────────────────────────── -->
+      <section class="profile-card">
+        <h2 class="profile-card__title">Акаунт</h2>
+
+        <div class="profile-field">
+          <label class="profile-field__label">Имейл</label>
+          <span class="profile-field__value profile-field__value--muted">{{ profile()!.email }}</span>
+        </div>
+
+        <div class="profile-field">
+          <label class="profile-field__label">Стотинки</label>
+          <span class="profile-field__value">{{ profile()!.chips | number:'1.0-0' }} ст.</span>
+        </div>
+
+        <!-- Avatar -->
+        <div class="profile-field profile-field--col">
+          <label class="profile-field__label">Аватар</label>
+
+          <!-- Permanent avatar circle — always visible -->
+          <div class="profile__avatar-circle">
+            @if (profile()?.avatarUrl) {
+              <img [src]="profile()?.avatarUrl"
+                   [ngStyle]="profileAvatarStyle()"
+                   alt="аватар" />
+            } @else {
+              <span class="profile__initials">{{ initials() }}</span>
+            }
+          </div>
+
+          <!-- Avatar position editor — overlays the circle when active -->
+          @if (showEditor() && editorImageUrl()) {
+            <app-avatar-editor
+              [imageUrl]="editorImageUrl()!"
+              (positionSaved)="onPositionSaved($event)" />
+          }
+
+          <!-- File upload -->
+          <p class="profile-card__hint">
+            Формати: JPEG, PNG или WebP &nbsp;·&nbsp; Макс. размер: 2 MB
+          </p>
+          <div class="profile-avatar-actions">
+            <label class="btn btn--upload" [class.btn--loading]="uploadingAvatar()">
+              <span>{{ uploadingAvatar() ? 'Качване…' : 'Качи снимка' }}</span>
+              <input type="file" class="avatar-upload__input"
+                     accept="image/jpeg,image/png,image/webp"
+                     [disabled]="uploadingAvatar()"
+                     (change)="onAvatarFileSelected($event)" />
+            </label>
+            <button class="btn btn--upload" type="button"
+                    [disabled]="uploadingAvatar()"
+                    (click)="openAvatarPicker()">
+              Избери аватар
+            </button>
+          </div>
+          @if (avatarFileError()) {
+            <p class="profile-field__error">{{ avatarFileError() }}</p>
+          }
+
+          <!-- URL override -->
+          <label class="profile-field__label" for="avatar">URL на аватар</label>
+          <input id="avatar" class="profile-field__input" type="url"
+                 [(ngModel)]="newAvatarUrl" placeholder="https://…" />
+          <button class="btn btn--save" [disabled]="saving()" (click)="saveAvatar()">
+            {{ saving() ? 'Запазване…' : 'Запази URL' }}
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Username ──────────────────────────────────────────── -->
+      <section class="profile-card">
+        <h2 class="profile-card__title">Потребителско иmе</h2>
+        <p class="profile-card__hint">
+          Можеш да сменяш иmето си веднъж на 3 месеца.
+        </p>
+
+        @if (!profile()!.canChangeUsername) {
+          <p class="profile-card__warn">
+            Следваща смяна: <strong>{{ profile()!.nextUsernameChangeAt | date:'dd.MM.yyyy' }}</strong>
+          </p>
+        }
+
+        <div class="profile-field profile-field--col">
+          <label class="profile-field__label" for="username">Ново иmе (3–32 символа)</label>
+          <input id="username" class="profile-field__input" type="text"
+                 [(ngModel)]="newUsername"
+                 [disabled]="!profile()!.canChangeUsername"
+                 maxlength="32" />
+          <button class="btn btn--save"
+                  [disabled]="saving() || !profile()!.canChangeUsername || newUsername === profile()!.username"
+                  (click)="saveUsername()">
+            Смени иmе
+          </button>
+        </div>
+
+        @if (profile()!.usernameHistory.length > 0) {
+          <div class="profile-history">
+            <h3 class="profile-history__title">Предишни иmена</h3>
+            <ul class="profile-history__list">
+              @for (entry of profile()!.usernameHistory; track entry.changedAt) {
+                <li class="profile-history__item">
+                  <span class="profile-history__name">{{ entry.username }}</span>
+                  <span class="profile-history__date">{{ entry.changedAt | date:'dd.MM.yyyy' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+
+      <!-- ── Password ──────────────────────────────────────────── -->
+      <section class="profile-card">
+        <h2 class="profile-card__title">Парола</h2>
+
+        <div class="profile-field profile-field--col">
+          <label class="profile-field__label" for="cur-pass">Текуща парола</label>
+          <input id="cur-pass" class="profile-field__input" type="password"
+                 [(ngModel)]="currentPassword" autocomplete="current-password" />
+        </div>
+        <div class="profile-field profile-field--col">
+          <label class="profile-field__label" for="new-pass">Нова парола</label>
+          <input id="new-pass" class="profile-field__input" type="password"
+                 [(ngModel)]="newPassword" autocomplete="new-password" />
+        </div>
+        <div class="profile-field profile-field--col">
+          <label class="profile-field__label" for="conf-pass">Потвърди новата парола</label>
+          <input id="conf-pass" class="profile-field__input" type="password"
+                 [(ngModel)]="confirmPassword" autocomplete="new-password" />
+        </div>
+        <button class="btn btn--save"
+                [disabled]="saving() || !currentPassword || !newPassword || !confirmPassword"
+                (click)="savePassword()">
+          Смени парола
+        </button>
+      </section>
+
+    </div>
+  }
+  </div>
+
+  <app-footer></app-footer>
+</div>
+
+<!-- ── Default avatar picker modal ──────────────────────────────────────────── -->
+@if (showAvatarPicker()) {
+  <div class="av-modal-backdrop" (click)="closeAvatarPicker()">
+    <div class="av-modal" (click)="$event.stopPropagation()">
+      <div class="av-modal__header">
+        <h2 class="av-modal__title">Избери аватар</h2>
+        <button class="av-modal__close" type="button" (click)="closeAvatarPicker()" aria-label="Затвори">✕</button>
+      </div>
+
+      @if (loadingDefaults()) {
+        <p class="av-loading">Зареждане…</p>
+      } @else {
+        <div class="av-grid">
+          @for (url of defaultAvatars(); track url) {
+            <button class="av-grid__item"
+                    [class.av-grid__item--selected]="profile()?.avatarUrl === url"
+                    [disabled]="savingDefaultAvatar()"
+                    (click)="pickDefaultAvatar(url)"
+                    type="button">
+              <img [src]="url" [alt]="url" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

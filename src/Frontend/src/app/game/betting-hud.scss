@@ -1,0 +1,299 @@
+@use 'breakpoints' as bp;
+
+// ── Hint text ─────────────────────────────────────────────────────────────────
+
+.hud-hint {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+  text-align: center;
+  padding: 0.5rem 0;
+}
+
+// ── Action row ────────────────────────────────────────────────────────────────
+
+.hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+
+  &--svarka {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+// ── Amount input ──────────────────────────────────────────────────────────────
+
+.act-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.act-label {
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+  text-align: center;
+}
+
+.act-label__hint {
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+.act-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.act-input {
+  width: 80px;
+  padding: 0.6rem 0.55rem;
+  background: color-mix(in oklch, var(--svara-sukno) 60%, var(--svara-masa));
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 20%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--svara-mastilo);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: center;
+
+  &:focus { outline: 2px solid var(--svara-lampa); border-color: transparent; }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+
+.act-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-md);
+  border: none;
+  font-family: var(--font-tight);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.08s ease;
+  line-height: 1.1;
+  min-width: 80px;
+  gap: 0.15rem;
+
+  &:hover:not(:disabled)  { filter: brightness(1.15); }
+  &:active:not(:disabled) { transform: scale(0.97); }
+  &:disabled              { opacity: 0.45; cursor: not-allowed; }
+
+  &__sub {
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.95;
+  }
+
+  // Fold — dark red
+  &--fold {
+    background: #6b1e1e;
+    color: #ffd7d7;
+    border: 1px solid #9e3333;
+    &:hover:not(:disabled) { background: #8a2525; filter: none; }
+  }
+
+  // Call — blue
+  &--call {
+    background: #1e3a6b;
+    color: #d0dcff;
+    border: 1px solid #2d56aa;
+    &:hover:not(:disabled) { background: #25489e; filter: none; }
+  }
+
+  // Raise — green (primary action)
+  &--raise {
+    background: var(--svara-lampa);
+    color: #fff;
+    &:hover:not(:disabled) { filter: brightness(1.12); }
+  }
+
+  // Light (светло) — amber/gold
+  &--light {
+    background: #5a3900;
+    color: #ffd700;
+    border: 1px solid #9a6a00;
+    &:hover:not(:disabled) { background: #704800; filter: none; }
+  }
+
+  // Start round — accent (Chechak blue) — dark text intentional on bright bg
+  &--start {
+    background: var(--svara-chechak);
+    color: var(--svara-mastilo);
+    padding: 0.75rem 2rem;
+    font-size: 1.05rem;
+    &:hover:not(:disabled) { filter: brightness(1.12); }
+  }
+
+  // Showdown — neutral silver
+  &--showdown {
+    background: color-mix(in oklch, var(--svara-mastilo) 15%, transparent);
+    color: var(--svara-mastilo);
+    border: 1px solid color-mix(in oklch, var(--svara-mastilo) 30%, transparent);
+    font-size: 1.05rem;
+    padding: 0.7rem 1.8rem;
+    &:hover:not(:disabled) { background: color-mix(in oklch, var(--svara-mastilo) 22%, transparent); filter: none; }
+  }
+
+  // Svarka — pulsing amber
+  &--svarka {
+    background: #5a3900;
+    color: #ffd700;
+    border: 1px solid #9a6a00;
+    padding: 0.7rem 1.8rem;
+    animation: svarka-pulse 2s ease-in-out infinite;
+    &:hover:not(:disabled) { animation: none; background: #704800; filter: none; }
+  }
+
+  // Ghost
+  &--ghost {
+    background: transparent;
+    color: color-mix(in oklch, var(--svara-mastilo) 65%, transparent);
+    border: 1px solid color-mix(in oklch, var(--svara-mastilo) 20%, transparent);
+    &:hover:not(:disabled) { background: color-mix(in oklch, var(--svara-mastilo) 10%, transparent); filter: none; }
+  }
+}
+
+// ── Svarka labels ─────────────────────────────────────────────────────────────
+
+.svarka-label {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffd700;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.svarka-status {
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: color-mix(in oklch, var(--svara-mastilo) 70%, transparent);
+
+  &--tied {
+    color: #8acd4a;
+    font-weight: 600;
+  }
+}
+
+.svarka-hint {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--svara-mastilo);
+  text-align: center;
+}
+
+.svarka-fee {
+  color: #b8860b;
+  font-weight: 700;
+}
+
+.svarka-join {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--svara-mastilo);
+  cursor: pointer;
+
+  input[type="checkbox"] { accent-color: var(--svara-chechak); width: 1rem; height: 1rem; }
+}
+
+// ── Mobile tweaks ─────────────────────────────────────────────────────────────
+
+@media (max-width: 400px) {
+  .act-btn {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.9rem;
+    min-width: 64px;
+  }
+
+  .act-input { width: 68px; font-size: 0.88rem; }
+}
+
+// ── Turn header (alert + countdown) ──────────────────────────────────────────
+
+.hud-turn-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.hud-turn-alert {
+  font-family: var(--font-tight);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffd700;
+  padding: 0.2rem 0.75rem;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 99px;
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  animation: turn-pulse 1.5s ease-in-out infinite;
+}
+
+.hud-timer__count {
+  font-family: var(--font-tight);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: color-mix(in oklch, var(--svara-mastilo) 65%, transparent);
+  background: color-mix(in oklch, var(--svara-sukno) 70%, var(--svara-masa));
+  border-radius: 99px;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 15%, transparent);
+  min-width: 2.8rem;
+  text-align: center;
+  transition: color 0.3s, background 0.3s;
+
+  &--urgent {
+    color: #e05252;
+    background: rgba(107, 30, 30, 0.4);
+    border-color: rgba(158, 51, 51, 0.5);
+    animation: timer-urgent 0.5s ease-in-out infinite;
+  }
+}
+
+// ── Animations ────────────────────────────────────────────────────────────────
+
+@keyframes turn-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.7; }
+}
+
+@keyframes timer-urgent {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.1); }
+}
+
+@keyframes svarka-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+  50%       { box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.3); }
+}
+
+// ── Portrait phone: thumb-sized buttons ───────────────────────────────────────
+
+@include bp.phone-portrait {
+  .act-btn {
+    min-height: 48px;
+    padding: 0.5rem 1rem;
+  }
+
+  .act-row { gap: 0.5rem; }
+}

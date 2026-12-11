@@ -1,0 +1,250 @@
+name: Deploy to Hetzner
+
+# Runs only after CI (build + test) has succeeded on main — never deploys
+# untested code. Then deploys only the service(s) whose files actually
+# changed, so a Chat-only change doesn't rebuild/restart Identity, Game,
+# Stats, and Frontend along with it.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service to force-deploy (leave as 'auto' to detect changed files)"
+        type: choice
+        default: auto
+        options: [auto, identity, game, stats, chat, frontend, bots, admin, admin-ui]
+
+jobs:
+  changes:
+    name: Detect changed services
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.resolve.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          base: main
+          filters: |
+            identity:
+              - 'src/Shared/**'
+              - 'src/Services/Identity/**'
+            game:
+              - 'src/Shared/**'
+              - 'src/Services/Game/**'
+            stats:
+              - 'src/Shared/**'
+              - 'src/Services/Stats/**'
+            chat:
+              - 'src/Shared/**'
+              - 'src/Services/Chat/**'
+            frontend:
+              - 'src/Frontend/**'
+            bots:
+              - 'src/Shared/**'
+              - 'src/Services/Bots/**'
+            admin:
+              - 'src/Shared/**'
+              - 'src/Services/Admin/**'
+            admin-ui:
+              - 'src/Frontend.Admin/**'
+
+      - name: Resolve service list
+        id: resolve
+        env:
+          # Piped through env vars rather than spliced directly into the script — the changes
+          # output is a JSON array string (e.g. ["identity"]), and splicing it via ${{ }} into a
+          # double-quoted echo argument lets bash's own quote parsing eat the embedded double
+          # quotes, silently turning ["identity"] into the invalid [identity] on GITHUB_OUTPUT
+          # (fromJSON then fails with "Unexpected symbol: 'identity'"). $VAR expansion doesn't
+          # have this problem — the value is substituted as data, not re-parsed as shell syntax.
+          DISPATCH_SERVICE: ${{ inputs.service }}
+          CHANGED_SERVICES: ${{ steps.filter.outputs.changes }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$DISPATCH_SERVICE" != "auto" ]; then
+            echo "services=[\"$DISPATCH_SERVICE\"]" >> "$GITHUB_OUTPUT"
+          else
+            echo "services=$CHANGED_SERVICES" >> "$GITHUB_OUTPUT"
+          fi
+
+  sync:
+    # Syncs the source to the server once, before any service deploys. Each matrix job used to run
+    # its own `rsync --delete` into the same /opt/svara, and two of them at once raced: one deleted
+    # the temp file the other was writing ("rename .claude/skills/.di.skill.XXXX: No such file or
+    # directory", exit 23, Deploy #116).
+    name: Sync source to server
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    concurrency:
+      # Two deploy runs must not rewrite /opt/svara at the same time either.
+      group: deploy-sync
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up deploy SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.HETZNER_DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.HETZNER_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync source to server
+        # Excludes server-only state: secrets, certs, and the deployed compose
+        # file itself isn't excluded — it IS tracked in git (docker-compose.prod.yml)
+        # and should stay in sync with what's committed.
+        run: |
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude '.env.production' \
+            --exclude 'certs/' \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
+            ./ "root@${{ secrets.HETZNER_HOST }}:/opt/svara/"
+
+  deploy:
+    name: Deploy ${{ matrix.service }}
+    needs: [changes, sync]
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+      # The Hetzner box sits under constant internet-wide SSH brute-force scanning noise, which
+      # eats into sshd's MaxStartups budget for unauthenticated connections. 5 matrix jobs opening
+      # rsync SSH connections at once reliably drops some of them at the handshake stage
+      # ("kex_exchange_identification: Connection reset by peer") — observed directly deploying
+      # this exact commit. Capping parallelism keeps concurrent connections low enough to survive
+      # the background noise without serializing the whole matrix.
+      max-parallel: 2
+      fail-fast: false
+    concurrency:
+      # Serialise deploys of the same service; different services may deploy in parallel.
+      group: deploy-${{ matrix.service }}
+      cancel-in-progress: false
+    steps:
+      # No checkout: the source is already on the server (the sync job); every step below runs there.
+      - name: Set up deploy SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.HETZNER_DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.HETZNER_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Build ${{ matrix.service }} image
+        run: |
+          ssh -i ~/.ssh/deploy_key "root@${{ secrets.HETZNER_HOST }}" '
+            cd /opt/svara &&
+            docker compose -f docker-compose.prod.yml --env-file .env.production build ${{ matrix.service }}
+          '
+
+      - name: Silence "Service down" alert during the restart window
+        # Restarting a container is an expected, momentary blip that Grafana's "Service down"
+        # rule has no way to distinguish from a real outage — it was paging on every routine
+        # deploy. A time-boxed Alertmanager silence scoped to just this service's `service=`
+        # label (matches the instance labels Prometheus attaches, see prometheus.yml) fixes the
+        # false alarm without hiding a genuine outage: it expires on its own after 6 minutes
+        # (well past the ~90s health-check budget below), so if the service is still down after
+        # that, the real alert fires as normal. No separate "unsilence" step needed, and a failed
+        # deploy doesn't leave the service permanently silenced.
+        # Bots has no HTTP endpoint, so Prometheus has no target for it and nothing to silence;
+        # the admin UI is static files, like the player frontend.
+        if: matrix.service != 'frontend' && matrix.service != 'bots' && matrix.service != 'admin-ui'
+        run: |
+          ssh -i ~/.ssh/deploy_key "root@${{ secrets.HETZNER_HOST }}" '
+            PASS=$(grep -oP "(?<=^GRAFANA_ADMIN_PASSWORD=).*" /opt/svara/.env.production)
+            STARTS=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)
+            ENDS=$(date -u -d "+6 minutes" +%Y-%m-%dT%H:%M:%S.000Z)
+            curl -s -o /dev/null -u "admin:${PASS}" -X POST http://127.0.0.1:3000/api/alertmanager/grafana/api/v2/silences \
+              -H "Content-Type: application/json" \
+              -d "{\"matchers\":[{\"name\":\"alertname\",\"value\":\"Service down\",\"isRegex\":false},{\"name\":\"service\",\"value\":\"${{ matrix.service }}\",\"isRegex\":false}],\"startsAt\":\"$STARTS\",\"endsAt\":\"$ENDS\",\"createdBy\":\"github-actions-deploy\",\"comment\":\"Rolling deploy of ${{ matrix.service }}\"}"
+            true
+          ' || echo "::warning::Could not silence Service-down alert for ${{ matrix.service }} — deploy continues, alert may fire"
+
+      - name: Restart ${{ matrix.service }} (zero-downtime for the rest of the stack)
+        run: |
+          ssh -i ~/.ssh/deploy_key "root@${{ secrets.HETZNER_HOST }}" '
+            cd /opt/svara &&
+            docker compose -f docker-compose.prod.yml --env-file .env.production up -d --no-deps ${{ matrix.service }}
+          '
+
+      - name: Wait for container to be healthy/running
+        run: |
+          ssh -i ~/.ssh/deploy_key "root@${{ secrets.HETZNER_HOST }}" '
+            for i in $(seq 1 30); do
+              status=$(docker inspect svara-${{ matrix.service }} --format "{{.State.Status}}")
+              health=$(docker inspect svara-${{ matrix.service }} --format "{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}")
+              echo "attempt $i: status=$status health=$health"
+              # "starting" used to pass here (only unhealthy was rejected) — harmless before
+              # docker-compose.prod.yml had real healthchecks (health was always "none"), but once
+              # it did, this let the smoke test race a container whose app was still starting,
+              # not yet listening, hitting nginx 502 (observed live deploying identity). "none" is
+              # kept as a fallback for any service without a healthcheck.
+              if [ "$status" = "running" ] && { [ "$health" = "healthy" ] || [ "$health" = "none" ]; }; then
+                exit 0
+              fi
+              sleep 3
+            done
+            echo "::error::svara-${{ matrix.service }} did not reach a healthy running state"
+            docker logs svara-${{ matrix.service }} --tail 50
+            exit 1
+          '
+
+      - name: Smoke-test the deployed service through the reverse proxy
+        # Not reachable through svara.bg: bots is a worker with no HTTP surface, and the admin
+        # panel (admin, admin-ui) is loopback-only behind an SSH tunnel. For those, the healthy /
+        # running check above is the test.
+        if: matrix.service != 'bots' && matrix.service != 'admin' && matrix.service != 'admin-ui'
+        run: |
+          case "${{ matrix.service }}" in
+            identity) path="/connect/authorize" ; expect="400" ;;
+            game)     path="/api/game/tables"    ; expect="401" ;;
+            stats)    path="/api/stats/leaderboard" ; expect="401" ;;
+            chat)     path="/api/chat/friends"   ; expect="401" ;;
+            frontend) path="/"                   ; expect="200" ;;
+          esac
+          # Must hit the real domain over HTTPS, not the bare IP over HTTP: certbot's nginx
+          # config only proxies requests for Host: svara.bg/www.svara.bg on :443 — the :80
+          # catch-all it installs for every other Host (including a raw IP) is a plain
+          # "return 404;" redirect stub. Curling the IP here always got 404, undetected until
+          # deploy.yml's first real end-to-end run (see git history for the postmortem).
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://svara.bg${path}")
+          echo "GET $path -> $code (expected $expect)"
+          if [ "$code" != "$expect" ]; then
+            echo "::error::Smoke test failed for ${{ matrix.service }}: got $code, expected $expect"
+            exit 1
+          fi
+
+  prune-build-cache:
+    # Every deploy builds on the server, and Docker's own builder GC only kicks in at ~56 GB / 60
+    # days, more than the 75 GB disk has free. It reached 29.7 GB in two months (60% disk) before
+    # anyone noticed. Runs once after all deploy matrix jobs, never alongside a build that might
+    # still need the cache; keeping 5 GB keeps the next build mostly warm. `always()` so a failed
+    # service deploy still gets cleaned up after.
+    needs: [changes, deploy]
+    if: always() && needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up deploy SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.HETZNER_DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.HETZNER_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Trim the Docker build cache to 5 GB
+        run: |
+          ssh -i ~/.ssh/deploy_key "root@${{ secrets.HETZNER_HOST }}" '
+            docker builder prune -f --max-used-space 5gb | tail -1
+            df -h / | tail -1
+          '

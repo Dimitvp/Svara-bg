@@ -1,0 +1,109 @@
+<h1>Заявки за одобрение</h1>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<section class="reset-2fa">
+  @if (!showRequestReset()) {
+    <button type="button" class="secondary" (click)="startRequestReset()">Заяви ресет на 2FA за колега</button>
+  } @else if (resetSubmitted()) {
+    <p>Заявката е подадена. Колегата трябва да я потвърди сам при следващия си опит за вход.</p>
+    <button type="button" class="secondary" (click)="cancelRequestReset()">Затвори</button>
+  } @else {
+    <form class="reset-2fa__form" (ngSubmit)="submitRequestReset()">
+      <label>
+        Колега
+        <select [ngModel]="resetTargetId()" (ngModelChange)="resetTargetId.set($event)" name="resetTargetId" required>
+          <option value="" disabled selected>Избери акаунт</option>
+          @for (admin of admins(); track admin.id) {
+            <option [value]="admin.id">{{ admin.displayName }} ({{ admin.email }})</option>
+          }
+        </select>
+      </label>
+      <label>
+        Причина
+        <input
+          placeholder="напр. изгуби телефона си"
+          [ngModel]="resetReason()"
+          (ngModelChange)="resetReason.set($event)"
+          name="resetReason"
+          required
+        />
+      </label>
+      @if (resetError()) {
+        <p class="error">{{ resetError() }}</p>
+      }
+      <div class="actions">
+        <button type="submit" [disabled]="resetBusy()">Подай заявка</button>
+        <button type="button" class="secondary" (click)="cancelRequestReset()">Отказ</button>
+      </div>
+    </form>
+  }
+</section>
+
+@if (loading()) {
+  <p>Зареждане...</p>
+} @else if (requests().length === 0) {
+  <p>Няма чакащи заявки.</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Действие</th>
+        <th>Данни</th>
+        <th>Заявител</th>
+        <th>Причина</th>
+        <th>Създадена</th>
+        <th>Изтича</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (request of requests(); track request.id) {
+        <tr>
+          <td>{{ request.actionType }}</td>
+          <td class="payload">{{ formattedPayload(request) }}</td>
+          <td>{{ requesterName(request) }}</td>
+          <td>{{ request.reason }}</td>
+          <td>{{ request.createdAt | date: 'short' }}</td>
+          <td>{{ request.expiresAt | date: 'short' }}</td>
+          <td class="actions">
+            @if (isOwnRequest(request)) {
+              <span class="hint">Ти си заявителят — колегата трябва да одобри</span>
+            } @else if (reauthingId() === request.id) {
+              <form class="reauth" (ngSubmit)="confirmApprove(request.id)">
+                <input
+                  type="password"
+                  placeholder="Твоята парола"
+                  [ngModel]="reauthPassword()"
+                  (ngModelChange)="reauthPassword.set($event)"
+                  name="reauthPassword"
+                  required
+                  autofocus
+                />
+                <button type="submit" [disabled]="reauthBusy()">Потвърди</button>
+                <button type="button" class="secondary" (click)="cancelReauth()">Отказ</button>
+              </form>
+            } @else if (rejectingId() === request.id) {
+              <form class="reauth" (ngSubmit)="confirmReject(request.id)">
+                <input
+                  placeholder="Причина за отказ"
+                  [ngModel]="rejectNote()"
+                  (ngModelChange)="rejectNote.set($event)"
+                  name="rejectNote"
+                  autofocus
+                />
+                <button type="submit">Откажи заявката</button>
+                <button type="button" class="secondary" (click)="cancelReject()">Назад</button>
+              </form>
+            } @else {
+              <button type="button" (click)="startReauth(request.id)">Одобри</button>
+              <button type="button" class="secondary" (click)="startReject(request.id)">Отхвърли</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

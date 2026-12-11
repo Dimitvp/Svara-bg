@@ -1,0 +1,10 @@
+global using FluentAssertions;
+global using MassTransit;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging.Abstractions;
+global using NSubstitute;
+global using Svara.Shared.Domain.Enums;
+global using Svara.Shared.IntegrationEvents;
+global using Svara.Stats.Application.Consumers;
+global using Svara.Stats.Domain.Entities;
+global using Svara.Stats.Infrastructure.Data;

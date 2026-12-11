@@ -1,0 +1,133 @@
+.fixed-actions {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 900;
+
+  display: flex;
+  flex-direction: column-reverse; // chat on bottom, scroll-top stacks above it
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.fab-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative; // for unread-dot positioning
+  transition: transform 0.15s, box-shadow 0.2s, background 0.15s;
+
+  &:hover { transform: scale(1.1); box-shadow: var(--shadow-card); }
+  &:active { transform: scale(0.95); }
+}
+
+// ── Chat FAB ──────────────────────────────────────────────────────────────────
+
+.fab-btn--chat {
+  background: var(--svara-mastilo);
+  color: var(--svara-fon);
+  box-shadow: var(--shadow-sm);
+
+  &.active {
+    background: var(--svara-chechak);
+    color: var(--svara-fon);
+  }
+}
+
+.fab-icon {
+  width: 22px;
+  height: 22px;
+}
+
+// Numeric unread badge — replaces simple dot; shows combined DM + global count
+.unread-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--svara-opasnost);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid var(--svara-fon);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+
+  &.visible {
+    opacity: 1;
+    transform: scale(1);
+    animation: pulse-dot 2.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1);   opacity: 1;   }
+  50%       { transform: scale(1.3); opacity: 0.6; }
+}
+
+// ── Scroll-to-top FAB ─────────────────────────────────────────────────────────
+
+.fab-btn--scroll-top {
+  background: var(--concrete-4);
+  color: var(--text-1);
+  font-size: 18px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.7);
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.2s, background 0.15s;
+
+  &.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+
+    &:hover {
+      transform: scale(1.1);
+      box-shadow: var(--shadow-card);
+    }
+
+    &:active { transform: scale(0.95); }
+  }
+}
+
+// ── Chat panel popup ──────────────────────────────────────────────────────────
+
+// Positioned above the FAB stack, anchored to right edge
+.chat-panel-popup {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  display: block;
+}
+
+// ── Mobile ────────────────────────────────────────────────────────────────────
+
+@media (max-width: 768px) {
+  .fixed-actions {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .fab-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .chat-panel-popup {
+    bottom: calc(100% + 8px);
+  }
+}

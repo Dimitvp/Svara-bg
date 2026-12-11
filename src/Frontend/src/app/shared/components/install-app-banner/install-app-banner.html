@@ -1,0 +1,13 @@
+@if (visible()) {
+  <div class="install" role="status">
+    @if (installer.canPrompt()) {
+      <span class="install__text">Играй като приложение: на цял екран, без лентите на браузъра.</span>
+      <button type="button" class="install__btn" (click)="installer.install()">Инсталирай</button>
+    } @else {
+      <span class="install__text">
+        Играй като приложение: натисни <strong>Сподели</strong>, после <strong>Добави към началния екран</strong>.
+      </span>
+    }
+    <button type="button" class="install__close" (click)="dismiss()" aria-label="Затвори">×</button>
+  </div>
+}

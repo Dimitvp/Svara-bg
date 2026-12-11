@@ -1,0 +1,62 @@
+<div class="contact-page">
+  <app-navbar></app-navbar>
+
+  <div class="contact-body">
+    <section class="contact-hero">
+      <h1 class="contact-hero__title">Свържи се с нас</h1>
+      <p class="contact-hero__sub">
+        Въпрос, проблем или предложение? Пиши ни през формата по-долу,
+        или директно на <a href="mailto:contact&#64;svara.bg">contact&#64;svara.bg</a>.
+      </p>
+      <p class="contact-hero__sub">
+        Ако Свара.bg ти харесва и искаш да помогнеш с поддръжката на сайта,
+        можеш да ни почерпиш с кафе в
+        <a href="https://buymeacoffee.com/svarabg" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>.
+      </p>
+    </section>
+
+    <section class="contact-card">
+      @if (submitted()) {
+        <p class="contact-success">Съобщението е изпратено. Ще ти отговорим на посочения имейл.</p>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form">
+          <!-- Honeypot: real visitors never see or fill this. Bots that fill every field do. -->
+          <div class="honeypot" aria-hidden="true">
+            <label for="honeypot">Не попълвай това поле</label>
+            <input id="honeypot" type="text" formControlName="honeypot" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="name">Име</label>
+            <input id="name" type="text" formControlName="name" autocomplete="name" [class.field__input--error]="fieldError('name')" />
+            @if (fieldError('name')) {
+              <span class="field__error">{{ fieldError('name') }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="email">Имейл</label>
+            <input id="email" type="email" formControlName="email" autocomplete="email" [class.field__input--error]="fieldError('email')" />
+            @if (fieldError('email')) {
+              <span class="field__error">{{ fieldError('email') }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="message">Съобщение</label>
+            <textarea id="message" formControlName="message" rows="6" [class.field__input--error]="fieldError('message')"></textarea>
+            @if (fieldError('message')) {
+              <span class="field__error">{{ fieldError('message') }}</span>
+            }
+          </div>
+
+          <button class="btn-play btn-play--lg" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Изпращане…' : 'Изпрати' }}
+          </button>
+        </form>
+      }
+    </section>
+  </div>
+
+  <app-footer></app-footer>
+</div>

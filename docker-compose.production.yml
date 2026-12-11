@@ -1,0 +1,71 @@
+# DEPRECATED — do not use with `-f docker-compose.yml -f docker-compose.production.yml`.
+# That combination breaks container networking on the production host (see
+# .claude/reports/2026-08-12-1338-hetzner-deployment-postmortem.md). Use
+# docker-compose.prod.yml instead — it is the single-file merge of this file's
+# intent with docker-compose.yml, and is what actually runs in production.
+# Kept only for reference when diffing future changes to docker-compose.yml.
+services:
+
+  postgres-identity:
+    ports:
+      - "127.0.0.1:5432:5432"
+    restart: always
+
+  postgres-game:
+    ports:
+      - "127.0.0.1:5433:5432"
+    restart: always
+
+  postgres-stats:
+    ports:
+      - "127.0.0.1:5434:5432"
+    restart: always
+
+  postgres-chat:
+    ports:
+      - "127.0.0.1:5435:5432"
+    restart: always
+
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+    restart: always
+
+  rabbitmq:
+    ports:
+      - "127.0.0.1:5672:5672"
+      # 15672 intentionally omitted — management UI not exposed in production
+    restart: always
+
+  # Backend services — bound to loopback only. Public traffic must go through the
+  # host reverse proxy (TLS); direct access to these ports bypasses it and exposes
+  # the internal chip/snapshot APIs. (SEC-H3)
+  identity:
+    ports:
+      - "127.0.0.1:5001:8080"
+    volumes:
+      - /opt/svara/certs:/certs:ro
+    environment:
+      OpenIddict__EncryptionCertPath: /certs/enc.pfx
+      OpenIddict__SigningCertPath: /certs/sig.pfx
+    restart: always
+
+  game:
+    ports:
+      - "127.0.0.1:5002:8080"
+    restart: always
+
+  stats:
+    ports:
+      - "127.0.0.1:5003:8080"
+    restart: always
+
+  chat:
+    ports:
+      - "127.0.0.1:5004:8080"
+    restart: always
+
+  frontend:
+    ports:
+      - "127.0.0.1:4200:80"
+    restart: always

@@ -1,0 +1,22 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rg-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.rg-widget:empty { display: none; }
+
+.rg-error {
+  font-size: 0.8rem;
+  color: var(--svara-opasnost);
+  text-align: center;
+}

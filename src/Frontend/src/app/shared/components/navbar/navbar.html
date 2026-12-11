@@ -1,0 +1,126 @@
+<header class="navbar">
+  <div class="navbar__left">
+    @if (showBack) {
+      <button class="navbar__back" (click)="back()" aria-label="Назад">← Назад</button>
+    }
+  </div>
+
+  <a class="navbar__brand" routerLink="/lobby" aria-label="Лоби">
+    <span class="navbar__mark" aria-hidden="true">7<span class="suit">♣</span></span>
+    <span class="navbar__title">Свара.bg</span>
+  </a>
+
+  <div class="navbar__actions">
+    <ng-content></ng-content>
+
+    @if (auth.isAuthenticated() && !auth.isGuest()) {
+      <a class="navbar__messages" routerLink="/messages" aria-label="Съобщения">
+        <svg class="navbar__messages-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        @if (chatHub.unreadCount() > 0) {
+          <span class="navbar__messages-badge">{{ chatHub.unreadCount() }}</span>
+        }
+      </a>
+    }
+    <app-sound-toggle />
+    @if (auth.isAuthenticated()) {
+      <span class="navbar__chips">{{ auth.chips() | number:'1.0-0' }} ст.</span>
+    }
+    @if (auth.isAuthenticated() && !auth.isGuest() && streak.status(); as s) {
+      <div class="navbar__streak">
+        <button
+          class="navbar__streak-toggle"
+          type="button"
+          (click)="showStreakPopover.set(!showStreakPopover())"
+          [attr.aria-label]="'Стрийк бонус — ден ' + s.streakDay + ' от 7'"
+        >
+          🔥 {{ s.streakDay }}/7
+        </button>
+        @if (showStreakPopover()) {
+          <div class="navbar__backdrop" (click)="showStreakPopover.set(false)"></div>
+          <div class="navbar__streak-popover">
+            <app-streak-bar />
+          </div>
+        }
+      </div>
+    }
+    @if (auth.isGuest()) {
+      <button class="navbar__upgrade" type="button" (click)="showUpgradeModal.set(true)">
+        Запази прогреса
+      </button>
+    }
+
+    <div class="navbar__user-menu">
+      <button class="navbar__user" (click)="showDropdown.set(!showDropdown())">
+        @if (auth.avatarUrl()) {
+          <div class="navbar__avatar">
+            <img class="navbar__avatar-img" [src]="auth.avatarUrl()!" [ngStyle]="navbarAvatarStyle()" alt="" />
+          </div>
+        } @else {
+          <div class="navbar__avatar navbar__avatar--initials">
+            {{ (auth.displayName() ?? '?').charAt(0).toUpperCase() }}
+          </div>
+        }
+        <span class="navbar__user-name">{{ auth.displayName() }}</span> ▾
+      </button>
+      @if (showDropdown()) {
+        <div class="navbar__backdrop" (click)="showDropdown.set(false)"></div>
+        <div class="navbar__dropdown">
+          @if (!auth.isGuest()) {
+            <a class="navbar__dropdown-item" routerLink="/messages" (click)="showDropdown.set(false)">
+              Съобщения
+              @if (chatHub.unreadCount() > 0) {
+                <span class="navbar__badge">{{ chatHub.unreadCount() }}</span>
+              }
+            </a>
+            <a class="navbar__dropdown-item" routerLink="/profile" (click)="showDropdown.set(false)">
+              Профил
+            </a>
+            <a class="navbar__dropdown-item" routerLink="/friends" (click)="showDropdown.set(false)">
+              Приятели
+              @if (friends.pendingCount() > 0) {
+                <span class="navbar__badge">{{ friends.pendingCount() }}</span>
+              }
+            </a>
+            <a class="navbar__dropdown-item" [routerLink]="['/players', auth.playerId()]" (click)="showDropdown.set(false)">
+              Моята статистика
+            </a>
+            <a class="navbar__dropdown-item" routerLink="/chip-history" (click)="showDropdown.set(false)">
+              История на стотинките
+            </a>
+            <a class="navbar__dropdown-item" routerLink="/stats" (click)="showDropdown.set(false)">
+              Класация
+            </a>
+          }
+          <a class="navbar__dropdown-item" routerLink="/rules" (click)="showDropdown.set(false)">
+            Правила на играта
+          </a>
+          <a class="navbar__dropdown-item" routerLink="/platform-rules" (click)="showDropdown.set(false)">
+            Правила на платформата
+          </a>
+          <a class="navbar__dropdown-item" routerLink="/bots" (click)="showDropdown.set(false)">
+            Ботовете
+          </a>
+          <a class="navbar__dropdown-item" routerLink="/contact" (click)="showDropdown.set(false)">
+            Контакти
+          </a>
+          <button type="button" class="navbar__dropdown-item" (click)="cycleSceneMotion()"
+                  title="Авто следва настройката за намалено движение на устройството">
+            Анимиран фон: {{ sceneMotionLabel() }}
+          </button>
+          <button class="navbar__dropdown-item navbar__dropdown-item--danger" (click)="auth.logout()">
+            Изход
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (showUpgradeModal()) {
+    <app-complete-registration-modal
+      (closed)="showUpgradeModal.set(false)"
+      (upgraded)="showUpgradeModal.set(false)"
+    />
+  }
+</header>

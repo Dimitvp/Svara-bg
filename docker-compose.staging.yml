@@ -1,0 +1,28 @@
+# Staging overrides — restricts all infrastructure ports to 127.0.0.1.
+# Run: docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d
+services:
+
+  postgres-identity:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  postgres-game:
+    ports:
+      - "127.0.0.1:5433:5432"
+
+  postgres-stats:
+    ports:
+      - "127.0.0.1:5434:5432"
+
+  redis:
+    # Redis db 1 for staging — avoids key collisions if sharing host with dev
+    command: redis-server --requirepass ${REDIS_PASSWORD} --databases 16
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_VHOST: svara-staging
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"

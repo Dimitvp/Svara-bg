@@ -1,0 +1,70 @@
+<div class="dp" [class.dp--collapsed]="collapsed()" [class.dp--inline]="inline">
+  <button class="dp__toggle" (click)="collapsed.set(!collapsed())" title="Други маси">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7"/>
+      <rect x="14" y="3" width="7" height="7"/>
+      <rect x="3" y="14" width="7" height="7"/>
+      <rect x="14" y="14" width="7" height="7"/>
+    </svg>
+  </button>
+
+  <div class="dp__panel">
+    <div class="dp__header">Други маси</div>
+    <div class="dp__list">
+      @if (loading()) {
+        <div class="dp__empty">Зареждане…</div>
+      } @else {
+        @for (t of tables(); track t.tableId) {
+          <div class="dp__row" (click)="navigateTo(t.tableId)">
+
+            <div class="dp__row-header">
+              <span class="dp__name">{{ t.name }}</span>
+              @if (t.players.length > 0) {
+                <div class="dp__players-wrap">
+                  @if (tableFriendCount(t) > 0) {
+                    <button class="dp__players-btn dp__players-btn--friend"
+                            (click)="togglePlayers($event, t.tableId)">
+                      ❤️ {{ tableFriendCount(t) }}
+                    </button>
+                  }
+                  @if (tableNonFriendCount(t) > 0) {
+                    <button class="dp__players-btn"
+                            (click)="togglePlayers($event, t.tableId)">
+                      👤 {{ tableNonFriendCount(t) }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="dp__stat">
+              <span class="dp__stat-label">Вход</span>
+              <span class="dp__stat-value">{{ t.anteAmount | number:'1.0-0' }} ст.</span>
+            </div>
+            <div class="dp__stat">
+              <span class="dp__stat-label">Играчи</span>
+              <span class="dp__stat-value">{{ t.totalSeats - t.freeSeats }}/{{ t.totalSeats }}</span>
+            </div>
+            @if (t.lastPotWon != null) {
+              <div class="dp__stat">
+                <span class="dp__stat-label">Последна поста</span>
+                <span class="dp__stat-value dp__stat-value--pot">{{ t.lastPotWon | number:'1.0-0' }} ст.</span>
+              </div>
+            }
+            @if (t.biggestPotToday != null) {
+              <div class="dp__stat">
+                <span class="dp__stat-label">Най-голяма поста</span>
+                <span class="dp__stat-value dp__stat-value--pot dp__stat-value--big">{{ t.biggestPotToday | number:'1.0-0' }} ст.</span>
+              </div>
+            }
+
+          </div>
+        } @empty {
+          <div class="dp__empty">Няма отворени маси</div>
+        }
+      }
+    </div>
+  </div>
+</div>

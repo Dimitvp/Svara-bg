@@ -1,0 +1,131 @@
+// Shares the same page-shell, hero, section and callout styles as the rules /
+// platform-rules pages — duplicated because Angular component styles are
+// locally scoped and there is no shared stylesheet for these pages.
+// The top header is the shared app-navbar component, not defined here.
+
+.rules-page {
+  min-height: 100dvh;
+  background: var(--svara-sukno);
+  color: var(--svara-mastilo);
+}
+
+.rules-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 1.25rem 4rem;
+}
+
+.rules-hero {
+  padding: 3rem 0 2rem;
+  text-align: center;
+
+  &__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 600;
+    color: var(--svara-lampa);
+    margin-bottom: 0.75rem;
+  }
+
+  &__sub {
+    font-size: 1.05rem;
+    color: color-mix(in oklch, var(--svara-mastilo) 80%, transparent);
+    max-width: 600px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.65;
+  }
+}
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 1rem;
+
+  a {
+    font-size: 0.82rem;
+    color: color-mix(in oklch, var(--svara-lampa) 80%, transparent);
+    text-decoration: none;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid color-mix(in oklch, var(--svara-lampa) 20%, transparent);
+    border-radius: 999px;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      background: color-mix(in oklch, var(--svara-lampa) 12%, transparent);
+      color: var(--svara-lampa);
+      text-decoration: none;
+    }
+  }
+}
+
+.rules-section {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: color-mix(in oklch, var(--svara-masa) 60%, var(--svara-sukno));
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+}
+
+.rules-section__title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--svara-lampa);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  background: color-mix(in oklch, var(--svara-lampa) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--svara-lampa) 35%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-tight);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--svara-lampa);
+  flex-shrink: 0;
+}
+
+p { line-height: 1.65; margin-bottom: 0.6rem; }
+
+a { color: var(--svara-lampa); }
+
+.callout {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: color-mix(in oklch, var(--svara-mastilo) 5%, transparent);
+  border-left: 3px solid color-mix(in oklch, var(--svara-mastilo) 25%, transparent);
+  border-radius: 0 0.3rem 0.3rem 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+
+  &--gold {
+    border-left-color: var(--svara-lampa);
+    background: color-mix(in oklch, var(--svara-lampa) 7%, transparent);
+  }
+
+  &--info {
+    border-left-color: oklch(60% 0.15 220);
+    background: color-mix(in oklch, oklch(60% 0.15 220) 6%, transparent);
+  }
+
+  p { margin-bottom: 0.45rem; }
+}
+
+.plain-list {
+  margin: 0.75rem 0 0.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.97rem;
+  line-height: 1.6;
+}

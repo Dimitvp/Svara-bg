@@ -1,0 +1,62 @@
+<div class="ch-page">
+
+  <app-navbar></app-navbar>
+
+  <div class="ch-content">
+    <header class="ch-header">
+      <h1 class="ch-title">История на стотинки</h1>
+      <p class="ch-subtitle">Последните 100 получени попълвания на баланса.</p>
+    </header>
+
+    @if (loading()) {
+      <div class="ch-state ch-state--loading">
+        <span class="ch-spinner"></span>
+        <p>Зареждане…</p>
+      </div>
+    } @else if (error()) {
+      <div class="ch-state ch-state--error" role="alert">{{ error() }}</div>
+    } @else if (entries().length === 0) {
+      <div class="ch-state">
+        <p>Все още нямаш получени стотинки на баланса.</p>
+        <p class="ch-hint">Дневното попълване се активира при баланс под 50 ст., а седмичният бонус — всяка неделя.</p>
+      </div>
+    } @else {
+      <div class="ch-table-wrap">
+        <table class="ch-table" aria-label="История на стотинки">
+          <thead>
+            <tr>
+              <th class="ch-col--date">Дата</th>
+              <th class="ch-col--reason">Причина</th>
+              <th class="ch-col--num">Добавени</th>
+              <th class="ch-col--num ch-col--hide-sm">Преди</th>
+              <th class="ch-col--num">След</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries(); track entry.triggeredAt) {
+              <tr class="ch-row">
+                <td class="ch-col--date">
+                  <span class="ch-date">{{ entry.triggeredAt | date:'dd.MM.yyyy' }}</span>
+                  <span class="ch-time">{{ entry.triggeredAt | date:'HH:mm' }}</span>
+                </td>
+                <td class="ch-col--reason">
+                  {{ reasonLabel(entry.reason) }}
+                  @if (entry.note) {
+                    <span class="ch-note">{{ entry.note }}</span>
+                  }
+                </td>
+                <td class="ch-col--num ch-amount" [class.ch-amount--neg]="entry.amountAdded < 0">
+                  {{ entry.amountAdded >= 0 ? '+' : '' }}{{ entry.amountAdded | number:'1.0-0' }} ст.
+                </td>
+                <td class="ch-col--num ch-col--hide-sm">{{ entry.balanceBefore | number:'1.0-0' }} ст.</td>
+                <td class="ch-col--num">{{ entry.balanceAfter | number:'1.0-0' }} ст.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <app-footer></app-footer>
+</div>

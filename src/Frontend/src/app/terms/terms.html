@@ -1,0 +1,71 @@
+<div class="rules-page">
+  <app-navbar></app-navbar>
+
+  <div class="rules-body">
+
+    <section class="rules-hero">
+      <h1 class="rules-hero__title">Общи условия</h1>
+      <p class="rules-hero__sub">
+        Свара.bg е <strong>безплатна игра с виртуални стотинки, без реални залози
+        и без реални печалби</strong>. Услугата е предназначена само за лица на
+        <strong>18 и повече години</strong>.
+      </p>
+      <nav class="toc">
+        <a [routerLink]="['/terms']" fragment="acceptance">Приемане на условията</a>
+        <a [routerLink]="['/terms']" fragment="eligibility">Възрастово ограничение</a>
+        <a [routerLink]="['/terms']" fragment="virtual">Виртуални стотинки</a>
+        <a [routerLink]="['/terms']" fragment="conduct">Поведение</a>
+        <a [routerLink]="['/terms']" fragment="account">Акаунт и прекратяване</a>
+        <a [routerLink]="['/terms']" fragment="liability">Отказ от отговорност</a>
+        <a [routerLink]="['/terms']" fragment="changes">Промени в условията</a>
+      </nav>
+    </section>
+
+    <section class="rules-section" id="acceptance">
+      <h2 class="rules-section__title"><span class="sec-num">1</span> Приемане на условията</h2>
+      <p>С регистрация или ползване на Свара.bg приемаш тези условия изцяло. Ако не си съгласен с тях, моля не ползвай платформата.</p>
+    </section>
+
+    <section class="rules-section" id="eligibility">
+      <h2 class="rules-section__title"><span class="sec-num">2</span> Възрастово ограничение — 18+</h2>
+      <p>Свара.bg е достъпна само за лица, навършили 18 години. Регистрирайки се, потвърждаваш, че отговаряш на това условие.</p>
+      <div class="callout callout--gold">
+        <p>Платформата <strong>не е хазарт</strong> по смисъла на Закона за хазарта — чиповете нямат парична стойност и не могат да бъдат осребрени. Възрастовото ограничение е предпазна мярка, не законово изискване.</p>
+      </div>
+    </section>
+
+    <section class="rules-section" id="virtual">
+      <h2 class="rules-section__title"><span class="sec-num">3</span> Виртуални стотинки</h2>
+      <p>Всички стотинки в играта са изцяло виртуални, без парична стойност, и не могат да бъдат закупени, продадени, прехвърляни извън платформата или осребрени. Подробности за баланса и зареждането му — в <a [routerLink]="['/platform-rules']">Правилата на платформата</a>.</p>
+    </section>
+
+    <section class="rules-section" id="conduct">
+      <h2 class="rules-section__title"><span class="sec-num">4</span> Поведение</h2>
+      <ul class="plain-list">
+        <li>Забранени са тормоз, обидно поведение и език на омразата в чата.</li>
+        <li>Забранени са измами, ботове, мултиакаунти за манипулиране на игра, и всякаква злоупотреба с грешки в системата.</li>
+        <li>Администраторите на Свара.bg могат да предупредят, ограничат или прекратят акаунт при нарушение.</li>
+      </ul>
+    </section>
+
+    <section class="rules-section" id="account">
+      <h2 class="rules-section__title"><span class="sec-num">5</span> Акаунт и прекратяване</h2>
+      <p>Отговорен си за поверителността на паролата си. Можеш да поискаш изтриване на акаунта си по всяко време на <a href="mailto:contact&#64;svara.bg">contact&#64;svara.bg</a>. Свара.bg може да прекрати или спре достъп до акаунт при нарушение на тези условия.</p>
+    </section>
+
+    <section class="rules-section" id="liability">
+      <h2 class="rules-section__title"><span class="sec-num">6</span> Отказ от отговорност</h2>
+      <p>Услугата се предоставя „както е", без гаранция за непрекъсната работа. Свара.bg не носи отговорност за загуба на виртуални стотинки, прекъсване на игра поради технически проблем, или загуби, произтичащи от ползването на платформата — доколкото стотинките нямат парична стойност, такива загуби нямат имуществен характер.</p>
+    </section>
+
+    <section class="rules-section" id="changes">
+      <h2 class="rules-section__title"><span class="sec-num">7</span> Промени в условията</h2>
+      <p>Може да променяме тези условия при развитие на платформата. Съществени промени ще бъдат обявени на сайта. Продължаването да ползваш Свара.bg след промяна означава, че я приемаш.</p>
+      <p>Условията се уреждат от българското законодателство. Въпроси — <a href="mailto:contact&#64;svara.bg">contact&#64;svara.bg</a>.</p>
+      <p class="callout">Последна промяна: 18 септември 2026 г.</p>
+    </section>
+
+  </div>
+
+  <app-footer></app-footer>
+</div>

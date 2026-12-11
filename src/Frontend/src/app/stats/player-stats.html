@@ -1,0 +1,183 @@
+<div class="ps-page">
+
+  <app-navbar></app-navbar>
+
+  <div class="ps-body">
+
+  <nav class="ps-nav">
+    <a class="ps-back" routerLink="/stats">← Класация</a>
+  </nav>
+
+  @if (loading()) {
+    <div class="ps-state ps-state--loading">
+      <span class="ps-spinner"></span>
+      <p>Зареждане…</p>
+    </div>
+  } @else if (error()) {
+    <div class="ps-state ps-state--error" role="alert">{{ error() }}</div>
+  } @else if (!stats()) {
+    <div class="ps-state ps-state--error" role="alert">Профилът не е намерен.</div>
+  } @else {
+
+    <!-- Profile header -->
+    <header class="ps-header">
+      <h1 class="ps-name">{{ stats()!.displayName }}</h1>
+      @if (stats()!.lastPlayedAt) {
+        <p class="ps-last">Последна игра: {{ stats()!.lastPlayedAt | date:'d MMMM y' }}</p>
+      }
+    </header>
+
+    <!-- Stat cards -->
+    <div class="ps-cards">
+      <div class="ps-card">
+        <span class="ps-card__label">Нетни стотинки</span>
+        <span
+          class="ps-card__value"
+          [class.ps-val--pos]="stats()!.netChips >= 0"
+          [class.ps-val--neg]="stats()!.netChips < 0"
+        >{{ stats()!.netChips | number:'1.0-0' }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Рундове</span>
+        <span class="ps-card__value">{{ stats()!.totalRounds | number }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Победи</span>
+        <span class="ps-card__value ps-val--pos">{{ stats()!.totalWins | number }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">% победи</span>
+        <span class="ps-card__value">{{ winRate() | percent:'1.0-0' }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Пасове</span>
+        <span class="ps-card__value">{{ stats()!.totalFolds | number }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Сварки</span>
+        <span class="ps-card__value">{{ stats()!.totalSvarkas | number }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Светло</span>
+        <span class="ps-card__value">{{ stats()!.totalLightBets | number }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Общо вложено</span>
+        <span class="ps-card__value ps-val--neg">{{ stats()!.totalChipsIn | number:'1.0-0' }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Общо спечелено</span>
+        <span class="ps-card__value ps-val--pos">{{ stats()!.totalChipsOut | number:'1.0-0' }}</span>
+      </div>
+      <div class="ps-card">
+        <span class="ps-card__label">Най-добра комбинация</span>
+        <span class="ps-card__value ps-card__value--sm">{{ combinationLabel(stats()!.bestCombination) }}</span>
+      </div>
+    </div>
+
+    <!-- Variant breakdown -->
+    <section class="ps-variant">
+      <h2 class="ps-section-title">Статистика по правила</h2>
+
+      @if (variantLoading()) {
+        <p class="ps-state">Зареждане…</p>
+      } @else if (variantError()) {
+        <p class="ps-state ps-state--error">{{ variantError() }}</p>
+      } @else if (variantStats().length === 0) {
+        <p class="ps-state">Все още няма данни по правила.</p>
+      } @else {
+        <div class="ps-hist-wrap">
+          <table class="ps-hist-table" aria-label="Статистика по правила">
+            <thead>
+              <tr>
+                <th>Правила</th>
+                <th class="ps-col--num">Рундове</th>
+                <th class="ps-col--num">Победи</th>
+                <th class="ps-col--num">% победи</th>
+                <th class="ps-col--num">Пасове</th>
+                <th class="ps-col--num">Сварки</th>
+                <th class="ps-col--num">Нетни</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of variantStats(); track v.threeSevensVariant + v.twoSevensEnabled) {
+                <tr class="ps-hist-row">
+                  <td class="ps-col--rules">{{ variantLabel(v) }}</td>
+                  <td class="ps-col--num">{{ v.roundsPlayed | number }}</td>
+                  <td class="ps-col--num ps-val--pos">{{ v.roundsWon | number }}</td>
+                  <td class="ps-col--num">{{ variantWinRate(v) | percent:'1.0-0' }}</td>
+                  <td class="ps-col--num">{{ v.roundsFolded | number }}</td>
+                  <td class="ps-col--num">{{ v.roundsSvarka | number }}</td>
+                  <td
+                    class="ps-col--num"
+                    [class.ps-val--pos]="v.netChips >= 0"
+                    [class.ps-val--neg]="v.netChips < 0"
+                  >{{ v.netChips | number:'1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Round history -->
+    <section class="ps-history">
+      <h2 class="ps-section-title">История на рундовете</h2>
+
+      @if (histError()) {
+        <div class="ps-state ps-state--error" role="alert">{{ histError() }}</div>
+      } @else if (history().length === 0 && !histLoading()) {
+        <p class="ps-state">Все още няма изиграни рундове.</p>
+      } @else {
+        <div class="ps-hist-wrap">
+          <table class="ps-hist-table" aria-label="История на рундовете">
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Резултат</th>
+                <th class="ps-col--num">Стотинки</th>
+                <th>Комбинация</th>
+                <th class="ps-col--num">Пул</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of history(); track row.roundId) {
+                <tr class="ps-hist-row" [attr.data-outcome]="outcome(row)">
+                  <td class="ps-col--date">{{ row.occurredAt | date:'d.MM.yy HH:mm' }}</td>
+                  <td class="ps-col--outcome">
+                    <span class="ps-badge ps-badge--{{ outcome(row) }}">
+                      {{ outcomeLabel(outcome(row)) }}
+                    </span>
+                  </td>
+                  <td
+                    class="ps-col--num"
+                    [class.ps-val--pos]="row.netChips > 0"
+                    [class.ps-val--neg]="row.netChips < 0"
+                  >
+                    {{ row.netChips > 0 ? '+' : '' }}{{ row.netChips | number:'1.0-0' }}
+                  </td>
+                  <td>{{ combinationLabel(row.combination) }}</td>
+                  <td class="ps-col--num">{{ row.potSize | number:'1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (cursor()) {
+          <div class="ps-load-more">
+            <button class="ps-btn-more" (click)="loadMore()" [disabled]="histLoading()">
+              @if (histLoading()) { Зареждане… } @else { Зареди още }
+            </button>
+          </div>
+        }
+      }
+    </section>
+
+  }
+
+  </div>
+
+  <app-footer></app-footer>
+</div>

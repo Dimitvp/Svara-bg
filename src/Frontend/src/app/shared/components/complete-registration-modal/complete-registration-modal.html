@@ -1,0 +1,91 @@
+<div class="crm-overlay" (click)="onOverlayClick($event)">
+  <div class="crm">
+    <button class="crm__close" type="button" (click)="cancel()" aria-label="Затвори">✕</button>
+
+    <h3 class="crm__title">
+      @if (reason === 'zero-chips') {
+        Свърши ти балансът
+      } @else {
+        Запази прогреса си
+      }
+    </h3>
+    <p class="crm__sub">
+      @if (reason === 'zero-chips') {
+        Регистрирай се, за да продължиш да играеш и да получаваш нови стотинки.
+      } @else {
+        Регистрирай се, за да запазиш чиповете и историята си — без да губиш нищо от гост сесията.
+      }
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="crm-form">
+      <div class="field">
+        <label for="crm-email">Имейл</label>
+        <input
+          id="crm-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [class.field__input--error]="fieldError('email')"
+        />
+        @if (fieldError('email')) {
+          <span class="field__error">{{ fieldError('email') }}</span>
+        }
+        <app-email-typo-hint
+          [email]="form.controls.email.value"
+          (accept)="form.controls.email.setValue($event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="crm-displayName">Потребителско име</label>
+        <input
+          id="crm-displayName"
+          type="text"
+          formControlName="displayName"
+          autocomplete="nickname"
+          [class.field__input--error]="fieldError('displayName')"
+        />
+        @if (fieldError('displayName')) {
+          <span class="field__error">{{ fieldError('displayName') }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="crm-password">Парола</label>
+        <input
+          id="crm-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [class.field__input--error]="form.get('password')?.dirty && form.get('password')?.invalid"
+        />
+        <ul class="pw-rules">
+          <li [class.pw-rules__ok]="passwordRuleState('length') === 'ok'" [class.pw-rules__fail]="passwordRuleState('length') === 'fail'">Минимум 10 символа</li>
+          <li [class.pw-rules__ok]="passwordRuleState('upper') === 'ok'"  [class.pw-rules__fail]="passwordRuleState('upper') === 'fail'">Поне 1 главна буква (A–Z)</li>
+          <li [class.pw-rules__ok]="passwordRuleState('digit') === 'ok'"  [class.pw-rules__fail]="passwordRuleState('digit') === 'fail'">Поне 1 цифра (0–9)</li>
+          <li [class.pw-rules__ok]="passwordRuleState('special') === 'ok'" [class.pw-rules__fail]="passwordRuleState('special') === 'fail'">Поне 1 специален символ (!&#64;#$%…)</li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <label for="crm-confirmPassword">Потвърди парола</label>
+        <input
+          id="crm-confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          [class.field__input--error]="form.hasError('passwordsMismatch') && form.get('confirmPassword')?.dirty"
+        />
+        @if (form.hasError('passwordsMismatch') && form.get('confirmPassword')?.dirty) {
+          <span class="field__error">Паролите не съвпадат.</span>
+        }
+      </div>
+
+      <app-registration-guard />
+
+      <button class="btn btn--primary" type="submit" [disabled]="submitting() || !guard().ready()">
+        {{ submitting() ? 'Запазване…' : 'Регистрирай се' }}
+      </button>
+    </form>
+  </div>
+</div>

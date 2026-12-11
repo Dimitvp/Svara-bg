@@ -1,0 +1,57 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+}
+
+// Three rows fit the action area next to the player's own hand; more scroll.
+.sh {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: calc(3 * 24px);
+  overflow-y: auto;
+}
+
+.sh__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 4.5em;
+  align-items: center;
+  gap: 10px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+
+  &--best {
+    background: color-mix(in oklch, var(--svara-lampa) 12%, transparent);
+    .sh__score { color: var(--svara-lampa); }
+  }
+}
+
+.sh__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.sh__cards {
+  display: flex;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.sh__card {
+  color: var(--svara-mastilo);
+
+  &--red     { color: #f87171; }
+  &--chechak { color: var(--svara-chechak); }
+}
+
+.sh__score {
+  text-align: right;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}

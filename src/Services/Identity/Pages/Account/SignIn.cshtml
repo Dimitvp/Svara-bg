@@ -1,0 +1,141 @@
+@page "/account/sign-in"
+@model Svara.Identity.Pages.Account.SignInModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вход — Свара.bg</title>
+  <partial name="_BrandStyles" />
+  <style>
+    .form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--smoke);
+      letter-spacing: 0.02em;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      background: var(--concrete-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--mastilo);
+      font-family: "Inter", sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.15s, outline 0.15s;
+    }
+    .field input:focus {
+      outline: 2px solid var(--lampa);
+      border-color: transparent;
+    }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 2.75rem; }
+    #pw-field::-ms-reveal,
+    #pw-field::-ms-clear { display: none !important; }
+
+    .eye-btn {
+      position: absolute;
+      right: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--smoke-dim);
+      padding: 0.2rem;
+      display: flex;
+      align-items: center;
+      line-height: 0;
+      transition: color 0.15s;
+    }
+    .eye-btn:hover { color: var(--mastilo); }
+
+    .forgot-link {
+      align-self: flex-end;
+      font-size: 0.8rem;
+      color: var(--smoke);
+      text-decoration: none;
+    }
+    .forgot-link:hover { color: var(--mastilo); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark" aria-hidden="true"><span class="rank">7</span><span class="suit">♣</span></div>
+    <h1>Свара.bg</h1>
+    <p class="sub">Влез в акаунта си</p>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+      <p class="error">@Model.ErrorMessage</p>
+    }
+    @if (!string.IsNullOrEmpty(Model.InfoMessage))
+    {
+      <p class="info">@Model.InfoMessage</p>
+    }
+    @if (Model.ShowResendConfirmation)
+    {
+      <form method="post" asp-page-handler="Resend">
+        <input type="hidden" name="Input.Email" value="@Model.Input.Email" />
+        <button class="btn-ghost" type="submit">Изпрати линка отново</button>
+      </form>
+    }
+
+    <form class="form" method="post" asp-page="/Account/SignIn">
+      <input type="hidden" asp-for="ReturnUrl" />
+      <div class="field">
+        <label asp-for="Input.Email">Имейл</label>
+        <input asp-for="Input.Email" type="email" autocomplete="email" autofocus />
+      </div>
+      <div class="field">
+        <label asp-for="Input.Password">Парола</label>
+        <div class="pw-wrap">
+          <input asp-for="Input.Password" id="pw-field" type="password" autocomplete="current-password" />
+          <button type="button" class="eye-btn" onclick="togglePw()" aria-label="Покажи парола" id="eye-btn">
+            <svg id="eye-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="eye-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <a class="forgot-link" href="/account/forgot-password">Забравена парола?</a>
+      </div>
+      <button class="btn" type="submit">Влез</button>
+    </form>
+
+    <a class="btn-ghost" href="@Model.RegisterUrl">Регистрирай се</a>
+    <p class="card-footer">Нямаш акаунт? Създай го безплатно.</p>
+  </div>
+  <script>
+    function togglePw() {
+      var input = document.getElementById('pw-field');
+      var show  = document.getElementById('eye-show');
+      var hide  = document.getElementById('eye-hide');
+      var btn   = document.getElementById('eye-btn');
+      var isHidden = input.type === 'password';
+      input.type         = isHidden ? 'text'  : 'password';
+      show.style.display = isHidden ? 'none'  : '';
+      hide.style.display = isHidden ? ''      : 'none';
+      btn.setAttribute('aria-label', isHidden ? 'Скрий парола' : 'Покажи парола');
+    }
+  </script>
+</body>
+</html>

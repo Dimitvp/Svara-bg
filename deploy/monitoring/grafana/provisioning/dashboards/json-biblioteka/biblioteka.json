@@ -1,0 +1,249 @@
+{
+  "uid": "biblioteka-infra",
+  "title": "MyDigitalLibrary — Инфраструктура",
+  "description": "Няма приложен /metrics или структурирано логване в кода на MyDigitalLibrary — всичко тук идва от cAdvisor (метрики за всеки контейнер на хоста) и Promtail (сурови docker логове), които вече покриват всеки контейнер, не само Svara.bg.",
+  "tags": ["biblioteka", "mydigitallibrary"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "annotations": { "list": [] },
+  "templating": {
+    "list": [
+      {
+        "name": "container",
+        "label": "Контейнер",
+        "type": "custom",
+        "query": "api,web,db,db-backup",
+        "multi": true,
+        "includeAll": true,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU (%)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "percent" }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"biblioteka-(${container:pipe})\"}[$__rate_interval])) * 100",
+          "legendFormat": "{{name}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Памет (working set)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum by (name) (container_memory_working_set_bytes{name=~\"biblioteka-(${container:pipe})\"})",
+          "legendFormat": "{{name}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Мрежа — вход/изход (bytes/s)",
+      "type": "timeseries",
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "Bps" }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum by (name) (rate(container_network_receive_bytes_total{name=~\"biblioteka-(${container:pipe})\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} — вход",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{name=~\"biblioteka-(${container:pipe})\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} — изход",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Секунди от последно видян контейнер (cAdvisor)",
+      "description": "Расте, ако контейнерът спре да отговаря или е спрян — при нормална работа стои близо до 0.",
+      "type": "stat",
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "orientation": "horizontal",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 60 },
+              { "color": "red", "value": 300 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "time() - container_last_seen{name=~\"biblioteka-(${container:pipe})\"}",
+          "legendFormat": "{{name}}",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Грешки/предупреждения — общо (24ч)",
+      "description": "Използва Loki-ното вградено detected_level (автоматично разпознава \"error\"/\"warn\"/\"fail\" и т.н. без нужда от структурирано логване в кода).",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=~\"biblioteka-(${container:pipe})\"} | detected_level=~\"error|critical\" [24h]))",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Грешки във времето, по контейнер",
+      "type": "timeseries",
+      "datasource": "Loki",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 20 },
+      "targets": [
+        {
+          "expr": "sum by (container) (count_over_time({container=~\"biblioteka-(${container:pipe})\"} | detected_level=~\"error|critical\" [5m]))",
+          "legendFormat": "{{container}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Грешки/предупреждения — детайли",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 28 },
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=~\"biblioteka-(${container:pipe})\"} | detected_level=~\"error|warn|critical\"",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "biblioteka-web — HTTP статус кодове",
+      "description": "Извлечен на място от суровия nginx access лог (regexp в самата заявка) — не изисква промяна в promtail или в кода.",
+      "type": "timeseries",
+      "datasource": "Loki",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 38 },
+      "targets": [
+        {
+          "expr": "sum by (status) (count_over_time({container=\"biblioteka-web\"} | regexp `HTTP/[0-9.]+\" (?P<status>[0-9]{3})` [$__interval]))",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Успешни бекъпи на базата (24ч)",
+      "description": "biblioteka-db-backup логва \"backup: done\" при всеки успешен бекъп — дебоунсва промени, така че 0 при липса на активност в библиотеката е нормално, не аларма.",
+      "type": "stat",
+      "datasource": "Loki",
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 46 },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"biblioteka-db-backup\"} |= \"backup: done\" [24h]))",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "biblioteka-db-backup — сурови логове",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 46 },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=\"biblioteka-db-backup\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "biblioteka-db — грешки/предупреждения (Postgres)",
+      "description": "Postgres не се засича винаги коректно от detected_level, затова тук е текстов филтър по ключови думи вместо detected_level.",
+      "type": "logs",
+      "datasource": "Loki",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 54 },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{container=\"biblioteka-db\"} |~ \"(?i)error|warning|fatal|panic\"",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

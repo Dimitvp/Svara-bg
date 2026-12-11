@@ -1,0 +1,7 @@
+:host {
+  display: block;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+// The scene's own CSS sizes its <svg> to 100% × 100% and covers (preserveAspectRatio slice).

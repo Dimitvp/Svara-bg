@@ -1,0 +1,48 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  # Prometheus 3.x defaults to negotiating UTF-8/OpenMetrics scrape protocols, under which our
+  # OTel Prometheus exporter (still beta) serves metric names with literal dots preserved
+  # (aspnetcore.authentication.duration_seconds) instead of the classic underscore-sanitized
+  # names (aspnetcore_authentication_duration_seconds) that virtually every community dashboard
+  # — and PromQL's bare metric-name syntax — assumes. Confirmed live: a plain `curl` of /metrics
+  # (no Accept-header negotiation) returns underscore names; Prometheus's own scrape stored dotted
+  # ones under the exact same endpoint. Pinning to legacy validation forces the classic format.
+  metric_name_validation_scheme: legacy
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: svara-identity
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:5001"]
+        labels: { service: identity }
+
+  - job_name: svara-game
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:5002"]
+        labels: { service: game }
+
+  - job_name: svara-stats
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:5003"]
+        labels: { service: stats }
+
+  - job_name: svara-chat
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:5004"]
+        labels: { service: chat }
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["127.0.0.1:8080"]
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["127.0.0.1:9100"]

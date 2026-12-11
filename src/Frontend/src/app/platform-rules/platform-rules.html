@@ -1,0 +1,198 @@
+<div class="rules-page">
+
+  <!-- ── Top bar ────────────────────────────────────────────────────────── -->
+  <app-navbar></app-navbar>
+
+  <div class="rules-body">
+
+    <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+    <section class="rules-hero">
+      <h1 class="rules-hero__title">Правила на платформата</h1>
+      <p class="rules-hero__sub">
+        Свара.bg е безплатна игрална платформа за забавление.
+        Тук ще намериш всичко, което трябва да знаеш за виртуалните стотинки,
+        начина им на зареждане и условията за ползване на услугата.
+      </p>
+      <nav class="toc">
+        <a [routerLink]="['/platform-rules']" fragment="chips">Виртуални стотинки</a>
+        <a [routerLink]="['/platform-rules']" fragment="replenishment">Зареждане на баланс</a>
+        <a [routerLink]="['/platform-rules']" fragment="conduct">Поведение</a>
+        <a [routerLink]="['/platform-rules']" fragment="accounts">Акаунти</a>
+        <a [routerLink]="['/platform-rules']" fragment="disclaimer">Отказ от отговорност</a>
+      </nav>
+    </section>
+
+    <!-- ── 1. Virtual chips ──────────────────────────────────────────────── -->
+    <section class="rules-section" id="chips">
+      <h2 class="rules-section__title">
+        <span class="sec-num">1</span> Виртуални стотинки
+      </h2>
+      <p>
+        Всички чипове в Свара.bg са <strong>изцяло виртуални</strong> и нямат
+        парична стойност. Те не могат да бъдат закупени, продадени, прехвърлени
+        или осребрени срещу реални пари или стоки.
+      </p>
+      <ul class="plain-list">
+        <li>Новите акаунти получават <strong>1 000 стотинки</strong> при регистрация.</li>
+        <li>Гост профилите (пробна игра без регистрация) също получават <strong>1 000 стотинки</strong>, но нямат дневно възстановяване и ежедневен бонус — регистрирай се, за да ги отключиш.</li>
+        <li>Максималният баланс за дневното възстановяване е <strong>3 000 стотинки</strong>; ежедневният бонус може да качи баланса до <strong>5 000 стотинки</strong>.</li>
+        <li>Стотинките се изразходват единствено чрез игра на масите на платформата.</li>
+      </ul>
+      <div class="callout callout--info">
+        <strong>Важно:</strong> Свара.bg е платформа за забавление. Никога не предлагаме залагане с реални пари.
+      </div>
+    </section>
+
+    <!-- ── 2. Balance replenishment ─────────────────────────────────────── -->
+    <section class="rules-section" id="replenishment">
+      <h2 class="rules-section__title">
+        <span class="sec-num">2</span> Автоматично зареждане на баланс
+      </h2>
+      <p>
+        За да могат всички играчи да продължат да се забавляват дори след загуба,
+        платформата предлага <strong>автоматично зареждане</strong> на виртуалния баланс
+        по два начина.
+      </p>
+
+      <!-- Daily recovery -->
+      <h3 class="rules-subsection">Дневно възстановяване</h3>
+      <div class="replenishment-card">
+        <div class="replenishment-card__icon">☀️</div>
+        <div class="replenishment-card__body">
+          <p>Ако балансът ти падне <strong>под 50 стотинки</strong>, системата автоматично
+            го допълва до <strong>200 стотинки</strong> веднъж на 20 часа.</p>
+          <ul class="plain-list">
+            <li>Баланс = 0 → получаваш <strong>200 ст.</strong> (пълно дневно възстановяване)</li>
+            <li>0 &lt; Баланс &lt; 50 → получаваш разликата до <strong>200 ст.</strong></li>
+            <li>Баланс ≥ 50 → <strong>без дневно зареждане</strong></li>
+          </ul>
+          <div class="callout">Cooldown периодът е <strong>20 часа</strong> — дневното зареждане не може да се получи повече от веднъж на 20 часа.</div>
+        </div>
+      </div>
+
+      <!-- Daily streak bonus -->
+      <h3 class="rules-subsection">Ежедневен бонус за поредни дни</h3>
+      <div class="replenishment-card">
+        <div class="replenishment-card__icon">🔥</div>
+        <div class="replenishment-card__body">
+          <p>За всеки ден, в който <strong>изиграеш поне една ръка</strong>, получаваш бонус
+             стотинки по стълбица от 7 дни. Бонусът не се дава автоматично при влизане —
+             трябва първо да изиграеш ръка.</p>
+          <div class="bonus-table">
+            <div class="bonus-row bonus-row--header">
+              <span>Ден от бонуса</span>
+              <span>Бонус</span>
+            </div>
+            <div class="bonus-row"><span>Ден 1</span><span class="pts">+100 ст.</span></div>
+            <div class="bonus-row"><span>Ден 2</span><span class="pts">+150 ст.</span></div>
+            <div class="bonus-row"><span>Ден 3</span><span class="pts">+200 ст.</span></div>
+            <div class="bonus-row"><span>Ден 4</span><span class="pts">+300 ст.</span></div>
+            <div class="bonus-row"><span>Ден 5</span><span class="pts">+400 ст.</span></div>
+            <div class="bonus-row"><span>Ден 6</span><span class="pts">+500 ст.</span></div>
+            <div class="bonus-row bonus-row--active"><span>Ден 7 ⚡</span><span class="pts">+750 ст.</span></div>
+          </div>
+          <ul class="plain-list">
+            <li>Изиграл си вчера → днешният бонус продължава стълбицата с 1 ден нагоре.</li>
+            <li>След ден 7 стълбицата започва отначало от ден 1.</li>
+            <li>Пропуснал си ден → връщаш се на <strong>ден 1</strong>, не на нула — получаваш бонус веднага щом изиграеш следваща ръка.</li>
+          </ul>
+          <div class="callout callout--gold">
+            <strong>Таван:</strong> Ежедневният бонус може да качи баланса до <strong>5 000 стотинки</strong>.
+            Ако бонусът би надхвърлил тавана, получаваш само разликата до него — но стълбицата
+            продължава напред, дори ако разликата е 0.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 3. Conduct ────────────────────────────────────────────────────── -->
+    <section class="rules-section" id="conduct">
+      <h2 class="rules-section__title">
+        <span class="sec-num">3</span> Правила за поведение
+      </h2>
+      <p>
+        Свара.bg е приятелска общност. Очакваме от всеки играч да спазва следните правила:
+      </p>
+      <ul class="conduct-list">
+        <li>
+          <span class="conduct-icon conduct-icon--ok">✓</span>
+          <div>
+            <strong>Уважително отношение</strong> — отнасяй се към останалите играчи с уважение.
+            Агресивен или обиден език не е позволен.
+          </div>
+        </li>
+        <li>
+          <span class="conduct-icon conduct-icon--ok">✓</span>
+          <div>
+            <strong>Честна игра</strong> — забранено е използването на ботове, скриптове или
+            каквито и да е инструменти, даващи несправедливо предимство. Единствените ботове
+            са тези на платформата, отбелязани със знак „БОТ“ (<a [routerLink]="['/bots']">повече за тях</a>).
+          </div>
+        </li>
+        <li>
+          <span class="conduct-icon conduct-icon--ok">✓</span>
+          <div>
+            <strong>Един акаунт на играч</strong> — не се разрешава създаването на множество
+            акаунти за злоупотреба с бонусната система.
+          </div>
+        </li>
+        <li>
+          <span class="conduct-icon conduct-icon--no">✗</span>
+          <div>
+            <strong>Забранено е</strong> умишленото напускане на масата по време на рунд
+            с цел избягване на загуба. Системата разпределя казана към останалите играчи
+            автоматично при напускане.
+          </div>
+        </li>
+      </ul>
+      <div class="callout callout--info">
+        Нарушенията могат да доведат до временно или постоянно блокиране на акаунта.
+      </div>
+    </section>
+
+    <!-- ── 4. Accounts ───────────────────────────────────────────────────── -->
+    <section class="rules-section" id="accounts">
+      <h2 class="rules-section__title">
+        <span class="sec-num">4</span> Акаунти и лични данни
+      </h2>
+      <ul class="plain-list">
+        <li>Регистрацията изисква валиден имейл адрес и парола от минимум 10 символа.</li>
+        <li>Потребителското ти име е видимо за другите играчи на масата.</li>
+        <li>Можеш да смениш потребителското си име — историята на имената се пази в системата.</li>
+        <li>При желание за изтриване на акаунта се свържи с нас на посочения имейл.</li>
+        <li>Не споделяме лични данни с трети страни освен когато се изисква от закона.</li>
+      </ul>
+    </section>
+
+    <!-- ── 5. Disclaimer ─────────────────────────────────────────────────── -->
+    <section class="rules-section rules-section--highlight" id="disclaimer">
+      <h2 class="rules-section__title">
+        <span class="sec-num">5</span> Отказ от отговорност
+      </h2>
+      <div class="callout callout--gold">
+        <p>
+          <strong>Свара.bg е изцяло платформа за забавление.</strong>
+          Всички залози, чипове и транзакции са виртуални и нямат никаква реална парична стойност.
+        </p>
+        <p>
+          Платформата не предлага хазарт с реални пари и не е лицензирана като хазартен оператор.
+          Използването на сайта от лица под 18 години не е препоръчително.
+        </p>
+        <p>
+          Платформата се предоставя „такава каквато е" без гаранции за непрекъсната достъпност.
+          Запазваме правото да актуализираме правилата по всяко време.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── CTA ────────────────────────────────────────────────────────────── -->
+    <div class="rules-cta">
+      <p>Запознат с правилата? Влез в игра!</p>
+      <a class="btn-play btn-play--lg" routerLink="/lobby">Играй безплатно</a>
+    </div>
+
+  </div><!-- /rules-body -->
+
+  <app-footer></app-footer>
+</div>
+

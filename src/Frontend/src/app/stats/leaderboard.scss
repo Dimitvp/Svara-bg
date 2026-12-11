@@ -1,0 +1,158 @@
+// ── Page shell ────────────────────────────────────────────────────────────────
+
+.lb-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--svara-sukno);
+  color: var(--svara-mastilo);
+  font-family: var(--font-body);
+}
+
+.lb-content {
+  padding: 2rem 1rem 4rem;
+
+  @media (max-width: 540px) {
+    padding: 1.25rem 0.75rem 3rem;
+  }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.lb-header {
+  max-width: 780px;
+  margin: 0 auto 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.lb-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--svara-lampa);
+  margin: 0;
+}
+
+// ── Period tabs ───────────────────────────────────────────────────────────────
+
+.lb-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.lb-tab {
+  font-family: var(--font-tight);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.45rem 1.1rem;
+  border-radius: 99px;
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 20%, transparent);
+  background: transparent;
+  color: color-mix(in oklch, var(--svara-mastilo) 65%, transparent);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+  &:hover { background: color-mix(in oklch, var(--svara-mastilo) 10%, transparent); color: var(--svara-mastilo); }
+
+  &--active {
+    background: color-mix(in oklch, var(--svara-lampa) 18%, transparent);
+    border-color: var(--svara-lampa);
+    color: var(--svara-lampa);
+  }
+}
+
+// ── State messages ────────────────────────────────────────────────────────────
+
+.lb-state {
+  max-width: 780px;
+  margin: 4rem auto;
+  text-align: center;
+  font-size: 1rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+
+  &--error { color: #ff7a7a; }
+  &--loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+.lb-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid color-mix(in oklch, var(--svara-lampa) 25%, transparent);
+  border-top-color: var(--svara-lampa);
+  border-radius: 50%;
+  animation: lb-spin 0.8s linear infinite;
+}
+
+@keyframes lb-spin { to { transform: rotate(360deg); } }
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+
+.lb-table-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklch, var(--svara-mastilo) 10%, transparent);
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  thead {
+    background: color-mix(in oklch, var(--svara-sukno) 80%, transparent);
+  }
+
+  th {
+    font-family: var(--font-tight);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+    padding: 0.65rem 1rem;
+    text-align: left;
+  }
+}
+
+// ── Columns ───────────────────────────────────────────────────────────────────
+
+.lb-col--rank { width: 3.5rem; text-align: center; }
+.lb-col--name { min-width: 160px; }
+.lb-col--num  { text-align: right !important; padding-right: 1.25rem; white-space: nowrap; }
+
+// ── Rows ──────────────────────────────────────────────────────────────────────
+
+.lb-row {
+  border-top: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+  cursor: pointer;
+  transition: background 0.1s;
+
+  td { padding: 0.7rem 1rem; }
+
+  &:hover { background: color-mix(in oklch, var(--svara-mastilo) 6%, transparent); }
+
+  &--gold   td:first-child .lb-rank { color: #ffd700; font-weight: 900; }
+  &--silver td:first-child .lb-rank { color: #c0c8d8; font-weight: 800; }
+  &--bronze td:first-child .lb-rank { color: #cd7f32; font-weight: 700; }
+}
+
+.lb-rank {
+  font-family: var(--font-tight);
+  font-size: 0.9rem;
+  display: block;
+  text-align: center;
+}
+
+// ── Chip change colour ────────────────────────────────────────────────────────
+
+.lb-num--pos { color: #8acd4a; }
+.lb-num--neg { color: #ff7a7a; }

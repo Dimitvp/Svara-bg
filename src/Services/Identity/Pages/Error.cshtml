@@ -1,0 +1,23 @@
+@page "/error/{code:int?}"
+@model Svara.Identity.Pages.ErrorModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@Model.FriendlyTitle — Свара.bg</title>
+  <partial name="_BrandStyles" />
+</head>
+<body>
+  <div class="card">
+    <div class="mark" aria-hidden="true"><span class="rank">7</span><span class="suit">♣</span></div>
+    <h1>@Model.FriendlyTitle</h1>
+    <p class="sub">@Model.FriendlyBody</p>
+    <a class="btn" href="@Model.FrontendUrl">Обратно към Свара.bg</a>
+    <p class="card-footer">Грешка @Model.HttpStatusCode</p>
+  </div>
+</body>
+</html>

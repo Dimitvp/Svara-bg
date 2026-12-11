@@ -1,0 +1,105 @@
+<div class="gchat__body">
+  <header class="gchat__header">
+    <span class="gchat__title">Глобален чат</span>
+    @if (newMessagesWhileScrolled() > 0) {
+      <button class="gchat__new-msg-btn" (click)="scrollToBottom()">
+        ↓ {{ newMessagesWhileScrolled() }} нови
+      </button>
+    }
+    <button class="gchat__close" (click)="closeRequested.emit()" aria-label="Затвори">✕</button>
+  </header>
+
+  <div class="gchat__messages" #msgList (scroll)="onScroll($event)">
+    @for (msg of messages(); track msg.messageId) {
+      <div class="gchat-msg" [class.gchat-msg--own]="msg.senderId === auth.playerId()">
+        <div class="gchat-msg__time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</div>
+        <div class="gchat-msg__row">
+          <span
+            class="gchat-msg__name"
+            [class.gchat-msg__name--clickable]="msg.senderId !== auth.playerId()"
+            (click)="openCard(msg, $event)"
+          >{{ msg.senderName }}</span>
+          <span class="gchat-msg__text">{{ msg.content }}</span>
+          @if (msg.senderId !== auth.playerId()) {
+            <button class="gchat-msg__report" (click)="openReport(msg)" title="Докладвай">⚑</button>
+          }
+        </div>
+      </div>
+    }
+    @if (messages().length === 0) {
+      <p class="gchat__empty">Все още няма съобщения. Бъди първи!</p>
+    }
+  </div>
+
+  @if (auth.isGuest()) {
+    <div class="gchat__guest-notice">
+      Гостите могат само да четат чата. <a routerLink="/register">Регистрирай се</a>, за да пишеш.
+    </div>
+  } @else {
+    <div class="gchat__input-area">
+      <form class="gchat__input-row" (submit)="$event.preventDefault(); send()">
+        <div class="emoji-toggle-wrapper" #emojiWrapper>
+          <button
+            type="button"
+            class="emoji-toggle-btn"
+            [class.active]="showEmojiPicker()"
+            (click)="toggleEmojiPicker($event)"
+            title="Емотиконки">
+            😊
+          </button>
+          @if (showEmojiPicker()) {
+            <app-emoji-picker
+              class="emoji-picker-popup"
+              [style.left.px]="pickerLeft()"
+              [style.bottom.px]="pickerBottom()"
+              (emojiSelected)="onEmojiSelected($event)" />
+          }
+        </div>
+        <textarea
+          #draftInput
+          class="gchat__input"
+          [value]="draft()"
+          (input)="setDraft($any($event.target).value)"
+          (keydown)="onKeydown($event)"
+          placeholder="Съобщение…"
+          autocomplete="off"
+          maxlength="500"
+          rows="1"
+          [disabled]="isSending()"
+        ></textarea>
+        <button type="submit" class="gchat__send" [disabled]="isSending() || !draft().trim()">➤</button>
+      </form>
+      <div class="char-counter"
+        [class.warning]="draft().length > 450"
+        [class.danger]="draft().length > 480">
+        {{ draft().length }}/500
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Report dialog -->
+@if (reportTarget()) {
+  <div class="gchat-report-overlay" (click)="cancelReport()">
+    <div class="gchat-report-dialog" (click)="$event.stopPropagation()">
+      <p class="gchat-report-dialog__title">Докладвай съобщение</p>
+      <p class="gchat-report-dialog__msg">"{{ reportTarget()!.content }}"</p>
+      <textarea
+        class="gchat-report-dialog__reason"
+        [value]="reportReason()"
+        (input)="setReportReason($any($event.target).value)"
+        placeholder="Опиши причината…"
+        maxlength="500"
+        rows="3"
+      ></textarea>
+      <div class="gchat-report-dialog__actions">
+        <button class="gchat-report-btn gchat-report-btn--cancel" (click)="cancelReport()">Отказ</button>
+        <button
+          class="gchat-report-btn gchat-report-btn--submit"
+          [disabled]="!reportReason().trim() || isReporting()"
+          (click)="submitReport()"
+        >{{ isReporting() ? 'Изпращане…' : 'Докладвай' }}</button>
+      </div>
+    </div>
+  </div>
+}

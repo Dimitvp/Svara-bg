@@ -1,0 +1,45 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Admin/">
+    <Project Path="src/Services/Admin/Svara.Admin.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Game/">
+    <Project Path="src/Services/Game/Svara.Game.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Identity/">
+    <Project Path="src/Services/Identity/Svara.Identity.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Bots/">
+    <Project Path="src/Services/Bots/Svara.Bots.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Chat/">
+    <Project Path="src/Services/Chat/Svara.Chat.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Stats/">
+    <Project Path="src/Services/Stats/Svara.Stats.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Svara.Shared.csproj" />
+    <Project Path="src/Shared/Infrastructure/Svara.Shared.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Admin.Tests/">
+    <Project Path="tests/Admin.Tests/Svara.Admin.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Game.Tests/">
+    <Project Path="tests/Game.Tests/Svara.Game.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Bots.Tests/">
+    <Project Path="tests/Bots.Tests/Svara.Bots.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Chat.Tests/">
+    <Project Path="tests/Chat.Tests/Svara.Chat.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Identity.Tests/">
+    <Project Path="tests/Identity.Tests/Svara.Identity.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Stats.Tests/">
+    <Project Path="tests/Stats.Tests/Svara.Stats.Tests.csproj" />
+  </Folder>
+</Solution>

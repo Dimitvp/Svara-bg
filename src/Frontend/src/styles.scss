@@ -1,0 +1,259 @@
+/* ── Google Fonts — Oswald (display) · Inter (body) · JetBrains Mono (numbers)
+   All with Cyrillic + Cyrillic-ext + Latin subsets (Bulgarian product)
+────────────────────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap&subset=cyrillic,cyrillic-ext,latin');
+
+/* ── Design tokens — Панелка edition ────────────────────────────────────────
+   Aesthetic: wet-asphalt · sodium-streetlight · concrete-cold · midnight-blue
+────────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  /* ── Brand colors ─────────────────────────────────────────────────────── */
+  --svara-chechak:  #60a5fa;   /* electric blue — joker glow, focus, active   */
+  --blue-primary:   #2563eb;   /* primary button, active borders               */
+  --blue-hover:     #3b82f6;   /* primary button hover                         */
+  --svara-fon:      #07080f;   /* deep black — page background, wet asphalt    */
+  --svara-masa:     #07080f;   /* table — deepest level, alias for fon         */
+  --svara-sukno:    #11141e;   /* felt surface — slightly elevated over masa   */
+  --svara-karta:    #0d1117;   /* dark navy — card/panel surfaces                   */
+  --svara-lampa:    #f59e0b;   /* amber gold — the one sodium streetlamp       */
+  --svara-mastilo:  #f8fafc;   /* near white — primary text                    */
+  --svara-opasnost: #dc2626;   /* red — fold / danger / destructive only       */
+
+  /* Concrete-grey neutrals (fon → mastilo scale) */
+  --concrete-1:  #0a0c14;
+  --concrete-2:  #11141e;
+  --concrete-3:  #1a1f2e;
+  --concrete-4:  #2a3142;
+  --concrete-5:  #4a5168;
+  --smoke:       #94a3b8;   /* secondary text */
+  --smoke-dim:   #64748b;   /* hint / caption */
+
+  /* ── Semantic aliases ─────────────────────────────────────────────────── */
+  --color-bg:      var(--svara-fon);
+  --color-surface: var(--svara-karta);
+  --color-text:    var(--svara-mastilo);
+  --color-accent:  var(--svara-lampa);
+  --color-glow:    var(--svara-chechak);
+  --color-danger:  var(--svara-opasnost);
+
+  /* Text hierarchy */
+  --text-1: var(--svara-mastilo);
+  --text-2: var(--smoke);
+  --text-3: var(--smoke-dim);
+  --text-4: color-mix(in oklch, var(--smoke-dim) 70%, transparent);
+  --text-5: var(--concrete-5);
+
+  /* Borders */
+  --border:        color-mix(in oklch, var(--svara-mastilo)  8%, transparent);
+  --border-strong: color-mix(in oklch, var(--svara-mastilo) 16%, transparent);
+  --border-blue:   color-mix(in oklch, var(--svara-chechak) 35%, transparent);
+  --border-amber:  color-mix(in oklch, var(--svara-lampa)   40%, transparent);
+  --input-bg:      var(--concrete-1);
+
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Legacy aliases — keeps existing components working during migration */
+  --font-serif: var(--font-display);
+  --font-tight: var(--font-display);
+
+  /* ── Spacing ──────────────────────────────────────────────────────────── */
+  --space-xs:  0.25rem;
+  --space-sm:  0.5rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4.5rem;
+
+  /* ── Radii — panelka is brutalist, tight corners ─────────────────────── */
+  --radius-sm:   2px;
+  --radius-md:   4px;
+  --radius-lg:   6px;
+  --radius-xl:   10px;
+  --radius-pill: 999px;
+
+  /* ── Shadows + glows ──────────────────────────────────────────────────── */
+  --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-card:  0 14px 40px rgba(0, 0, 0, 0.55), 0 2px 0 rgba(255, 255, 255, 0.02) inset;
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.75);
+
+  /* Cold electric — Чечак, focus rings, active seat, call button */
+  --glow-blue:    0 0 24px rgba(59, 130, 246, 0.40), 0 0 8px rgba(96, 165, 250, 0.50);
+  --glow-blue-sm: 0 0 20px rgba(59, 130, 246, 0.30);
+
+  /* Warm sodium — primary CTA hover, raise button, streetlamp pool */
+  --glow-amber:    0 0 28px color-mix(in oklch, var(--svara-lampa) 50%, transparent),
+                   0 0 10px color-mix(in oklch, var(--svara-lampa) 75%, transparent);
+  --glow-amber-sm: 0 0 12px color-mix(in oklch, var(--svara-lampa) 45%, transparent);
+}
+
+/* ── Base reset ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+a {
+  color: var(--svara-chechak);
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button, a, [role="button"] { touch-action: manipulation; }
+
+/* ── Playing-card chip icons (.c7 / .c7-group) ───────────────────────────── */
+.c7-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.c7 {
+  display: inline-flex;
+  align-items: center;
+  background: var(--concrete-3);
+  color: var(--svara-mastilo);
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  border: 1px solid var(--concrete-4);
+  white-space: nowrap;
+  user-select: none;
+
+  &--red  { color: var(--svara-opasnost); }
+  &--gold { color: var(--svara-chechak); border-color: var(--border-blue); }
+}
+
+/* ── Focus — electric blue ───────────────────────────────────────────────── */
+:focus-visible {
+  outline: 1px solid var(--svara-chechak);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--svara-chechak) 25%, transparent);
+}
+
+/* ── Custom scrollbars ───────────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: var(--concrete-4); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--concrete-5); }
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+// The квартал scenes are left out: they handle reduced motion themselves (keep the calm motion,
+// stop the jumpy bits) and the player can override it from the menu.
+@media (prefers-reduced-motion: reduce) {
+  :not(app-scene-background *), ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Discover panel — body-level players overlay ─────────────────────────── */
+.svara-players-overlay {
+  background: linear-gradient(135deg, #1e2540 0%, #141929 100%);
+  border: 1px solid rgba(124, 158, 245, 0.45);
+  border-radius: 8px;
+  padding: 8px 0;
+  min-width: 180px;
+  width: max-content;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75),
+              0 0 0 1px rgba(124, 158, 245, 0.15);
+  pointer-events: auto;
+
+  &__header {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(124, 158, 245, 0.7);
+    padding: 0 12px 6px;
+    border-bottom: 1px solid rgba(124, 158, 245, 0.15);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 16px;
+  }
+
+  &__name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8eaf6;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  &__friend {
+    font-size: 12px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  // Same teal as the "БОТ" badge on the table seat (table-renderer.ts BOT_BADGE_COLOR).
+  &__bot {
+    flex-shrink: 0;
+    padding: 1px 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #042f2e;
+    background: #2dd4bf;
+    border-radius: 3px;
+  }
+
+  &__invite {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    background: #c0294a;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+
+    &:hover:not(:disabled) { opacity: 0.8; }
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+}

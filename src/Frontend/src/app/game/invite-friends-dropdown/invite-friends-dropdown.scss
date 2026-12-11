@@ -1,0 +1,179 @@
+// ── Host wrapper ──────────────────────────────────────────────────────────────
+
+.ifd {
+  position: relative;
+  display: inline-flex;
+}
+
+// ── Trigger button ────────────────────────────────────────────────────────────
+
+.ifd__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+
+  // Mirror hud-btn + hud-btn--ghost from game-table.scss (those are component-scoped)
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-2);
+  transition: background 0.15s, filter 0.15s;
+
+  &:hover:not(:disabled) { background: var(--concrete-2); color: var(--svara-mastilo); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:active:not(:disabled) { transform: translateY(1px); }
+}
+
+.ifd__trigger-icon {
+  flex-shrink: 0;
+}
+
+.ifd__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--svara-lampa);
+  color: var(--svara-fon);
+  font-family: var(--font-tight);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+// ── Dropdown panel ────────────────────────────────────────────────────────────
+
+.ifd__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  background: var(--svara-karta);
+  border: 1px solid color-mix(in oklch, var(--svara-lampa) 40%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  z-index: 300;
+  overflow: hidden;
+}
+
+// ── Panel header ──────────────────────────────────────────────────────────────
+
+.ifd__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+}
+
+.ifd__header-title {
+  font-family: var(--font-tight);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklch, var(--svara-mastilo) 65%, transparent);
+  text-transform: uppercase;
+}
+
+.ifd__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: color-mix(in oklch, var(--svara-mastilo) 45%, transparent);
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.1rem 0.25rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.12s;
+
+  &:hover { color: var(--svara-mastilo); }
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+
+.ifd__empty {
+  padding: 0.85rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 45%, transparent);
+  text-align: center;
+}
+
+// ── Friend list ───────────────────────────────────────────────────────────────
+
+.ifd__list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ifd__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+
+  &:hover { background: color-mix(in oklch, var(--svara-mastilo) 4%, transparent); }
+}
+
+// ── Online dot ────────────────────────────────────────────────────────────────
+
+.ifd__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+// ── Friend name ───────────────────────────────────────────────────────────────
+
+.ifd__name {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--svara-mastilo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ── Invite button ─────────────────────────────────────────────────────────────
+
+.ifd__invite-btn {
+  flex-shrink: 0;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-tight);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--svara-lampa);
+  color: var(--svara-fon);
+  transition: filter 0.12s;
+
+  &:hover:not(:disabled) { filter: brightness(1.15); }
+
+  &:disabled { cursor: not-allowed; }
+
+  &--sent {
+    background: color-mix(in oklch, var(--svara-mastilo) 12%, transparent);
+    color: color-mix(in oklch, var(--svara-mastilo) 45%, transparent);
+    border: 1px solid color-mix(in oklch, var(--svara-mastilo) 12%, transparent);
+  }
+}

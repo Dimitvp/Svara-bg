@@ -1,0 +1,193 @@
+// ── Card ──────────────────────────────────────────────────────────────────────
+
+.tim {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 10000;
+  width: 300px;
+  background: #1a2535;
+  border: 1px solid var(--svara-chechak, #2563eb);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-modal, 0 24px 60px rgba(0, 0, 0, 0.75));
+  padding: 16px;
+  overflow: hidden;
+  animation: tim-slide-in 0.25s ease-out both;
+}
+
+@keyframes tim-slide-in {
+  from { transform: translateX(120%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.tim__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.tim__title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--svara-mastilo);
+}
+
+.tim__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: color-mix(in oklch, var(--svara-mastilo) 45%, transparent);
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.12s;
+
+  &:hover { color: var(--svara-mastilo); }
+}
+
+// ── Body text ─────────────────────────────────────────────────────────────────
+
+.tim__body {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 80%, transparent);
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+
+// ── Table info card ───────────────────────────────────────────────────────────
+
+.tim__table-card {
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tim__tc-name {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--svara-mastilo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tim__tc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tim__tc-label {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--smoke-dim);
+  text-transform: uppercase;
+}
+
+.tim__tc-value {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--svara-lampa);
+}
+
+.tim__rule-chip {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-blue);
+  color: var(--svara-chechak);
+  line-height: 1.3;
+}
+
+.tim__tc-players {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 55%, transparent);
+}
+
+// ── Action buttons ────────────────────────────────────────────────────────────
+
+.tim__actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tim__btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: filter 0.12s;
+
+  &:hover { filter: brightness(1.12); }
+  &:active { transform: scale(0.97); }
+
+  &--accept {
+    background: #16a34a;
+    color: #fff;
+  }
+
+  &--decline {
+    background: transparent;
+    color: color-mix(in oklch, var(--svara-mastilo) 65%, transparent);
+    border: 1px solid color-mix(in oklch, var(--svara-mastilo) 20%, transparent);
+    &:hover { background: color-mix(in oklch, var(--svara-mastilo) 8%, transparent); filter: none; }
+  }
+}
+
+// ── Countdown text ────────────────────────────────────────────────────────────
+
+.tim__countdown {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--svara-mastilo) 40%, transparent);
+  text-align: right;
+  margin-bottom: 8px;
+}
+
+// ── Progress bar ──────────────────────────────────────────────────────────────
+
+.tim__progress-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: color-mix(in oklch, var(--svara-mastilo) 8%, transparent);
+}
+
+.tim__progress-bar {
+  height: 100%;
+  background: var(--svara-lampa);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.9s linear;
+
+  &--urgent { background: #f97316; }
+}
