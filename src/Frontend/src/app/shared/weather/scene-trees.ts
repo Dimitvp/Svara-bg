@@ -54,11 +54,21 @@ export class SceneTrees {
   private readonly slots: LeafSlot[] = [];
   private readonly animations: Animation[] = [];
   private readonly timers: ReturnType<typeof setTimeout>[] = [];
+  /** Pauses a tree's sway while it is off screen (a phone held upright sees neither tree). */
+  private readonly visibility: IntersectionObserver | null;
+  private readonly sways = new Map<Element, Animation>();
   private flying = 0;
 
   constructor(svg: SVGSVGElement, spots: TreeSpot[], private readonly season: Season, options: TreesOptions) {
     this.layer = svgElement('g', { class: 'scene-trees', 'pointer-events': 'none' });
     this.leaves = svgElement('g', { class: 'scene-leaves', 'pointer-events': 'none' });
+    this.visibility = options.moving && typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(entries => entries.forEach(entry => {
+        const sway = this.sways.get(entry.target);
+        if (entry.isIntersecting) sway?.play();
+        else sway?.pause();
+      }))
+      : null;
     for (const spot of spots) this.layer.appendChild(this.tree(spot, options.moving));
 
     // Trees in front of the buildings, behind the people; flying leaves in front of the people.
@@ -72,6 +82,7 @@ export class SceneTrees {
   }
 
   remove(): void {
+    this.visibility?.disconnect();
     this.timers.forEach(clearTimeout);
     this.animations.forEach(animation => animation.cancel());
     this.layer.remove();
@@ -128,7 +139,9 @@ export class SceneTrees {
       ...limbs.filter(limb => limb.depth === 3 || limb.depth === 4)
         .map(limb => ({ tip: [limb.points[4], limb.points[5]] as [number, number], leaves: limb.depth === 4 ? 6 : 4, spread: 30 })),
     ];
-    const crown = svgElement('g', {});
+    // All the leaves of one colour and shade in one path: a full crown is over a thousand leaves,
+    // and the browser repaints every one of them on each frame of the sway.
+    const crown = new Map<string, string[]>();
     for (const { tip, leaves, spread } of anchors) {
       const [tx, ty] = at(tip[0], tip[1]);
       for (let i = 0; i < leaves; i++) {
@@ -138,19 +151,29 @@ export class SceneTrees {
         };
         if (slot.keep >= this.season.foliage) continue;
         this.slots.push(slot);
-        crown.appendChild(leaf(slot.x, slot.y, slot.angle, LEAF_FILL[leafColour(this.season.palette, slot.colour)], slot.shade));
+        const key = `${LEAF_FILL[leafColour(this.season.palette, slot.colour)]} ${(Math.round(slot.shade * 10) / 10).toFixed(1)}`;
+        let shapes = crown.get(key);
+        if (!shapes) crown.set(key, shapes = []);
+        shapes.push(leafShape(slot.x, slot.y, slot.angle));
       }
     }
 
-    const tree = svgElement('g', {}, ...wood, crown);
+    const leafPaths = [...crown].map(([key, shapes]) => {
+      const [fill, opacity] = key.split(' ');
+      return svgElement('path', { d: shapes.join(''), fill, opacity });
+    });
+    const tree = svgElement('g', {}, ...wood, ...leafPaths);
     if (moving) {
       // A slow sway from the base, each tree on its own rhythm.
       tree.style.transformBox = 'view-box';
       tree.style.transformOrigin = `${spot.x}px ${spot.baseY}px`;
-      this.animations.push(tree.animate(
+      const sway = tree.animate(
         [{ transform: 'rotate(-0.7deg)' }, { transform: 'rotate(0.7deg)' }],
         { duration: 5200 + random() * 2000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' },
-      ));
+      );
+      this.animations.push(sway);
+      this.sways.set(tree, sway);
+      this.visibility?.observe(tree);
     }
     return tree;
   }
@@ -221,7 +244,7 @@ export class SceneTrees {
   private fly(x: number, y: number, frames: Keyframe[], duration: number): void {
     if (document.hidden || this.flying >= MAX_FLYING_LEAVES) return;
     const fill = LEAF_FILL[leafColour(this.season.palette, Math.random())];
-    const flyer = svgElement('g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, leaf(0, 0, 0, fill, 1));
+    const flyer = svgElement('g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, svgElement('path', { d: leafShape(0, 0, 0), fill }));
     const inner = flyer.firstElementChild as SVGElement;
     this.leaves.appendChild(flyer);
     this.flying++;
@@ -248,10 +271,9 @@ export class SceneTrees {
   }
 }
 
-/** A small leaf: a pointed oval. */
-function leaf(x: number, y: number, angle: number, fill: string, shade: number): SVGElement {
-  return svgElement('path', {
-    d: 'M-5 0Q0 -3.3 5 0Q0 3.3 -5 0Z', fill, opacity: shade.toFixed(2),
-    transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(0)})`,
-  });
+/** A small leaf, a pointed oval, centred on (x, y) and turned by `angle` degrees, in scene coordinates. */
+function leafShape(x: number, y: number, angle: number): string {
+  const radians = angle * Math.PI / 180, cos = Math.cos(radians), sin = Math.sin(radians);
+  const at = (px: number, py: number) => `${(x + px * cos - py * sin).toFixed(1)} ${(y + px * sin + py * cos).toFixed(1)}`;
+  return `M${at(-5, 0)}Q${at(0, -3.3)} ${at(5, 0)}Q${at(0, 3.3)} ${at(-5, 0)}Z`;
 }
