@@ -42,7 +42,7 @@ public sealed class Seat
     public int UnansweredStartVotes { get; private set; }
 
     /// <summary>Unanswered start-round votes in a row after which the seat counts as abandoned.</summary>
-    public const int MaxUnansweredStartVotes = 3;
+    public const int MaxUnansweredStartVotes = 2;
 
     /// <summary>Nobody has answered this seat's last <see cref="MaxUnansweredStartVotes"/> start-round votes.</summary>
     public bool IsAbandoned => UnansweredStartVotes >= MaxUnansweredStartVotes;
