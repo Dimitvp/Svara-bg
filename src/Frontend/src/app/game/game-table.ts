@@ -43,6 +43,10 @@ import { PortraitSeatLayout } from './layout/portrait-seat-layout';
 const ELLIPSE_LAYOUT  = new EllipseSeatLayout();
 const PORTRAIT_LAYOUT = new PortraitSeatLayout();
 
+// Seconds past the vote's 0s: when to ask the server again, and when to stop waiting for it.
+const START_VOTE_RETRY_AFTER_SECONDS   = 2;
+const START_VOTE_GIVE_UP_AFTER_SECONDS = 5;
+
 @Component({
   selector: 'app-game-table',
   imports:  [DecimalPipe, NgTemplateOutlet, FormsModule, BettingHudComponent, TableChatPanelComponent, RoundHistoryComponent, TableDiscoverPanelComponent, SeatStatsPanelComponent, InviteFriendsDropdownComponent, KibikApprovalPopupComponent, EntryModeModalComponent, TableRulesSummaryComponent, MobileSheetComponent, ShownHandsComponent, SceneBackgroundComponent, SoundToggleComponent],
@@ -414,9 +418,7 @@ export class GameTableComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.showAdminPanel()) this.syncAdminForm(state);
         if (this.startVoteRequest() &&
             state.phase !== 'None' && state.phase !== 'Complete' && state.phase !== 'Waiting') {
-          this._clearStartVoteTimer();
-          this.startVoteRequest.set(null);
-          this.startVoteStatus.set(null);
+          this._closeStartVote();
         }
         if (this.svarkaJoinWindow() !== null && state.phase !== 'Svarka') {
           this._clearSvarkaJoinTimer();
@@ -471,9 +473,7 @@ export class GameTableComponent implements OnInit, AfterViewInit, OnDestroy {
       this.hub.startRoundCancelled$.subscribe(dto => {
         if (dto.tableId && dto.tableId !== this.tableId) return;
         if (this.isObserving) return;
-        this._clearStartVoteTimer();
-        this.startVoteRequest.set(null);
-        this.startVoteStatus.set(null);
+        this._closeStartVote();
         this.startVoteCancelled.set(dto.voterName ? `${dto.voterName} отказа началото на кръга` : (dto.reason ?? 'Кръгът не започна: не достатъчно играчи казаха Да.'));
         setTimeout(() => this.startVoteCancelled.set(null), 3500);
       }),
@@ -886,17 +886,38 @@ export class GameTableComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private _startVoteTimer(): void {
+    let overdueSeconds = 0;
     this._startVoteTimerHandle = setInterval(() => {
       const next = this.startVoteCountdown() - 1;
       this.startVoteCountdown.set(Math.max(0, next));
-      if (next <= 0 && !this._startVoteFinalized && !this.isObserving && this.startVoteRequest()) {
+      if (next > 0 || this.isObserving || !this.startVoteRequest()) return;
+
+      if (!this._startVoteFinalized) {
         // Any connected client may call this once the timeout elapses — the server
         // only acts on the first call and ignores the rest, so this is safe even if
         // several clients' local timers fire within the same second.
         this._startVoteFinalized = true;
         this.hub.finalizeStartRound(this.tableId).catch(() => {});
+        return;
+      }
+
+      // The local clock can run a second ahead of the server's, which then ignores that
+      // first call: ask once more. If the outcome still never arrives (a lost message),
+      // close the popup anyway and reload the table, so the player is never stuck at 0s.
+      overdueSeconds++;
+      if (overdueSeconds === START_VOTE_RETRY_AFTER_SECONDS) {
+        this.hub.finalizeStartRound(this.tableId).catch(() => {});
+      } else if (overdueSeconds >= START_VOTE_GIVE_UP_AFTER_SECONDS) {
+        this._closeStartVote();
+        this.hub.requestTableState(this.tableId).catch(() => {});
       }
     }, 1000);
+  }
+
+  private _closeStartVote(): void {
+    this._clearStartVoteTimer();
+    this.startVoteRequest.set(null);
+    this.startVoteStatus.set(null);
   }
 
   private _clearStartVoteTimer(): void {

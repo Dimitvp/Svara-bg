@@ -23,26 +23,36 @@ public sealed class StartVoteService(
         var snapshot = tables.TakeStartVote(table.Id, voteId);
         if (snapshot is null) return; // already closed by a concurrent caller
 
-        await RemoveAbandonedSeatsAsync(table, snapshot);
-
-        var sittingOut = snapshot.Askable
-            .Where(p => !snapshot.Votes.TryGetValue(p, out var v) || !v)
-            .ToHashSet();
-
+        // The vote is closed from here on: every path below must tell the table, or the
+        // clients keep the popup open at 0s with nothing left on the server to close it.
         try
         {
+            await RemoveAbandonedSeatsAsync(table, snapshot);
+
+            var sittingOut = snapshot.Askable
+                .Where(p => !snapshot.Votes.TryGetValue(p, out var v) || !v)
+                .ToHashSet();
+
             await roundStarter.StartAsync(table, sittingOut);
         }
         catch (InvalidOperationException ex)
         {
-            await hubContext.Clients.Group(table.Id.Value.ToString()).SendAsync("StartRoundCancelled", new
-            {
-                tableId   = table.Id.Value.ToString(),
-                voterName = (string?)null,
-                reason    = ex.Message,
-            });
+            await SendCancelledAsync(table, ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Closing start-round vote {VoteId} at table {TableId} failed", voteId, table.Id.Value);
+            await SendCancelledAsync(table, "Кръгът не започна. Опитай отново.");
         }
     }
+
+    private Task SendCancelledAsync(Table table, string reason)
+        => hubContext.Clients.Group(table.Id.Value.ToString()).SendAsync("StartRoundCancelled", new
+        {
+            tableId   = table.Id.Value.ToString(),
+            voterName = (string?)null,
+            reason,
+        });
 
     public async Task PlayerLeftAsync(Table table, PlayerId playerId)
     {
