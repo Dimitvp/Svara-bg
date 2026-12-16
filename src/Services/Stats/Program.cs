@@ -6,6 +6,7 @@ using OpenTelemetry.Trace;
 using Serilog;
 using Svara.Shared.Infrastructure.ErrorHandling;
 using Svara.Shared.Infrastructure.Logging;
+using Svara.Shared.Infrastructure.Security;
 using Svara.Stats.Application.Consumers;
 using Svara.Stats.Application.Endpoints;
 using Svara.Stats.Infrastructure.Data;
@@ -88,6 +89,7 @@ if (app.Environment.IsDevelopment())
 app.UseSvaraRequestLogging();
 app.UseSvaraExceptionHandling();
 
+app.UseSecurityHeaders();
 app.UseHttpsRedirection();
 app.UseCors("SvaraSpa");
 app.UseAuthentication();

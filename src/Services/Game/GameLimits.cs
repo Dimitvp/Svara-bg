@@ -70,6 +70,12 @@ internal static class GameLimits
     /// <summary>How often a start retries paying out seats a crashed process left, until all are paid.</summary>
     public static readonly TimeSpan OrphanedEscrowRetryInterval = TimeSpan.FromSeconds(30);
 
+    /// <summary>Longest table name a creator may choose. Mirrors the lobby form's maxlength.</summary>
+    public const int TableNameMaxLength = 40;
+
+    /// <summary>Longest table password a creator may choose. Mirrors the lobby form's maxlength.</summary>
+    public const int TablePasswordMaxLength = 64;
+
     /// <summary>Per-connection SignalR invocation budget within <see cref="RateLimitWindowSeconds"/>.</summary>
     public const int HubInvocationsPerWindow = 20;
 

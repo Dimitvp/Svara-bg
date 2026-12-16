@@ -10,7 +10,6 @@ using Svara.Game.Infrastructure;
 using Svara.Game.Application.Services;
 using Svara.Game.Domain.Services;
 using Svara.Game.Hubs;
-using Svara.Game.Hubs.Filters;
 using Svara.Game.Infrastructure.Messaging;
 using Svara.Game.Infrastructure.Redis;
 using Svara.Game.Infrastructure.TestHooks;
@@ -18,6 +17,7 @@ using Svara.Shared.Domain.Services;
 using Svara.Shared.Domain.ValueObjects;
 using Svara.Shared.Infrastructure.ErrorHandling;
 using Svara.Shared.Infrastructure.Logging;
+using Svara.Shared.Infrastructure.RateLimiting;
 using Svara.Shared.Infrastructure.Security;
 using System.Text.Json.Serialization;
 
@@ -67,6 +67,9 @@ builder.Services.AddCors(options => options.AddPolicy("SvaraSpa", policy =>
           .AllowCredentials()));
 
 // SEC-03: per-connection rate limiting; LOG-01: structured activity/exception logging
+builder.Services.AddSingleton(new HubRateLimitOptions(
+    Svara.Game.GameLimits.HubInvocationsPerWindow,
+    TimeSpan.FromSeconds(Svara.Game.GameLimits.RateLimitWindowSeconds)));
 builder.Services.AddSingleton<HubRateLimitFilter>();
 builder.Services.AddSingleton<HubActivityLoggingFilter>();
 

@@ -146,11 +146,16 @@ public sealed class GameHub : Hub
         var name = string.IsNullOrWhiteSpace(request.Name)
             ? ""
             : request.Name.Trim();
+        // Every lobby visitor receives the name, so its length is capped like the form's.
+        if (name.Length > GameLimits.TableNameMaxLength)
+            throw new HubException($"Името на масата не може да надвишава {GameLimits.TableNameMaxLength} знака.");
 
         // A blank password means "public" — normalise it to null so table.Password stays null.
         var password = string.IsNullOrWhiteSpace(request.Password)
             ? null
             : request.Password.Trim();
+        if (password?.Length > GameLimits.TablePasswordMaxLength)
+            throw new HubException($"Паролата не може да надвишава {GameLimits.TablePasswordMaxLength} знака.");
 
         var table = _tables.CreateTable(rules, creatorId, creatorName, name, password);
 

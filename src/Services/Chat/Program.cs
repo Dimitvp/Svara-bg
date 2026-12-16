@@ -6,6 +6,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Serilog;
 using StackExchange.Redis;
+using Svara.Chat;
 using Svara.Chat.Application.Endpoints;
 using Svara.Chat.Application.Repositories;
 using Svara.Chat.Application.Services;
@@ -15,6 +16,7 @@ using Svara.Chat.Infrastructure.Repositories;
 using Svara.Chat.Infrastructure.Services;
 using Svara.Shared.Infrastructure.ErrorHandling;
 using Svara.Shared.Infrastructure.Logging;
+using Svara.Shared.Infrastructure.RateLimiting;
 using Svara.Shared.Infrastructure.Security;
 using System.Text.Json.Serialization;
 
@@ -75,6 +77,11 @@ builder.Services.AddCors(options => options.AddPolicy("SvaraSpa", policy =>
           .AllowCredentials()));
 
 builder.Services.AddSingleton<HubActivityLoggingFilter>();
+// Per-connection flood guard: generous for a person typing, but caps a script spamming global chat,
+// direct messages (each one a database write) or friend notifications.
+builder.Services.AddSingleton(new HubRateLimitOptions(
+    ChatLimits.HubInvocationsPerWindow, ChatLimits.RateLimitWindow));
+builder.Services.AddSingleton<HubRateLimitFilter>();
 
 builder.Services.AddSignalR()
     .AddJsonProtocol(options =>
@@ -82,6 +89,7 @@ builder.Services.AddSignalR()
     .AddHubOptions<ChatHub>(options =>
     {
         options.AddFilter<HubActivityLoggingFilter>();
+        options.AddFilter<HubRateLimitFilter>();
     });
 
 builder.Services.AddHttpClient("stats", client =>
@@ -156,6 +164,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseSvaraRequestLogging();
 app.UseSvaraExceptionHandling();
+app.UseSecurityHeaders();
 app.UseHttpsRedirection();
 app.UseCors("SvaraSpa");
 app.UseAuthentication();

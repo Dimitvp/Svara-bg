@@ -42,6 +42,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
     public async Task<IReadOnlyList<FriendDto>> GetFriendsAsync(string userId, CancellationToken ct = default)
     {
         var friendships = await _db.Friendships
+            .AsNoTracking()
             .Where(f =>
                 f.Status == FriendshipStatus.Accepted &&
                 (f.RequesterId == userId || f.AddresseeId == userId))

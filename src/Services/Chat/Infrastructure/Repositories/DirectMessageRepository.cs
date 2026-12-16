@@ -24,6 +24,7 @@ public sealed class DirectMessageRepository : IDirectMessageRepository
         int limit, CancellationToken ct = default)
     {
         var query = _db.DirectMessages
+            .AsNoTracking()
             .Where(m => !m.IsDeleted &&
                 ((m.FromUserId == userA && m.ToUserId == userB) ||
                  (m.FromUserId == userB && m.ToUserId == userA)));
@@ -47,9 +48,12 @@ public sealed class DirectMessageRepository : IDirectMessageRepository
     public async Task<IReadOnlyList<ConversationSummary>> GetConversationsAsync(
         string userId, CancellationToken ct = default)
     {
+        // Read-only: no change tracking, and only the columns the summary needs.
         var messages = await _db.DirectMessages
+            .AsNoTracking()
             .Where(m => (m.FromUserId == userId || m.ToUserId == userId) && !m.IsDeleted)
             .OrderByDescending(m => m.SentAt)
+            .Select(m => new ConversationMessage(m.FromUserId, m.ToUserId, m.FromUserName, m.Content, m.SentAt, m.IsRead))
             .ToListAsync(ct);
 
         return messages
@@ -98,4 +102,7 @@ public sealed class DirectMessageRepository : IDirectMessageRepository
         => await _db.DirectMessages
             .CountAsync(m => m.ToUserId == userId && m.FromUserId == fromUserId
                           && !m.IsRead && !m.IsDeleted, ct);
+
+    private sealed record ConversationMessage(
+        string FromUserId, string ToUserId, string FromUserName, string Content, DateTimeOffset SentAt, bool IsRead);
 }
