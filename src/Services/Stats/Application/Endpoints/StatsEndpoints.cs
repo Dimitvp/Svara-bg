@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Svara.Stats.Application.Leaderboard;
 using Svara.Stats.Application.Queries;
 using Svara.Stats.Infrastructure.Data;
 
@@ -28,6 +29,7 @@ internal static class StatsEndpoints
 
     private static async Task<IResult> GetLeaderboard(
         StatsDbContext db,
+        LeaderboardCutoffs cutoffs,
         [FromQuery] string period = "alltime",
         [FromQuery] int limit     = 50,
         CancellationToken ct      = default)
@@ -50,8 +52,8 @@ internal static class StatsEndpoints
         }
 
         var cutoff = period == "daily"
-            ? DateTimeOffset.UtcNow.Date
-            : DateTimeOffset.UtcNow.AddDays(-7);
+            ? cutoffs.StartOfToday()
+            : cutoffs.StartOfWeek();
 
         // Aggregate chip totals from RoundParticipant joined to RoundRecord for the period.
         // Grouping by both PlayerId and DisplayName avoids a second lookup (1:1 relationship).

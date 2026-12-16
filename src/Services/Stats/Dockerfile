@@ -15,8 +15,10 @@ RUN dotnet publish src/Services/Stats/Svara.Stats.csproj \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-# curl is used by the Docker/compose HEALTHCHECK to hit /health — not present in the base image.
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+# curl is used by the Docker/compose HEALTHCHECK to hit /health.
+# tzdata is required for TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia") — the daily
+# leaderboard's day boundary — neither is present in the base image.
+RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/publish .
 EXPOSE 8080
