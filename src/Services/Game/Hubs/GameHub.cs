@@ -196,8 +196,7 @@ public sealed class GameHub : Hub
             throw new HubException("Забранен си от тази маса.");
 
         // Password check
-        if (table.Password is not null &&
-            !string.Equals(table.Password, password, StringComparison.Ordinal))
+        if (!table.AcceptsPassword(password))
             throw new HubException("Грешна парола за маса.");
 
         // SEC-08 / E1: minimum buy-in (5× ante) is enforced by Table.Join itself — see below.
@@ -868,7 +867,7 @@ public sealed class GameHub : Hub
             throw new HubException("Вече си на тази маса като играч.");
 
         // Password check for private tables
-        if (table.Password is not null && !string.Equals(table.Password, password, StringComparison.Ordinal))
+        if (!table.AcceptsPassword(password))
             throw new HubException("Грешна парола за маса.");
 
         // If already observing (e.g. reconnect), just add to group and send state

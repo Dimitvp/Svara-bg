@@ -48,38 +48,43 @@ public sealed class DirectMessageRepository : IDirectMessageRepository
     public async Task<IReadOnlyList<ConversationSummary>> GetConversationsAsync(
         string userId, CancellationToken ct = default)
     {
-        // Read-only: no change tracking, and only the columns the summary needs.
-        var messages = await _db.DirectMessages
+        // One row per conversation, aggregated by the database: only each conversation's latest
+        // message and counts travel back, not the user's whole message history.
+        var rows = await _db.DirectMessages
             .AsNoTracking()
             .Where(m => (m.FromUserId == userId || m.ToUserId == userId) && !m.IsDeleted)
-            .OrderByDescending(m => m.SentAt)
-            .Select(m => new ConversationMessage(m.FromUserId, m.ToUserId, m.FromUserName, m.Content, m.SentAt, m.IsRead))
+            .GroupBy(m => m.FromUserId == userId ? m.ToUserId : m.FromUserId)
+            .Select(g => new
+            {
+                OtherUserId = g.Key,
+                Latest = g
+                    .OrderByDescending(m => m.SentAt)
+                    .Select(m => new { m.Content, m.SentAt })
+                    .First(),
+                OtherUserName = g
+                    .Where(m => m.FromUserId == g.Key)
+                    .OrderByDescending(m => m.SentAt)
+                    .Select(m => m.FromUserName)
+                    .FirstOrDefault(),
+                UnreadCount = g.Count(m => m.ToUserId == userId && !m.IsRead),
+            })
             .ToListAsync(ct);
 
-        return messages
-            .GroupBy(m => m.FromUserId == userId ? m.ToUserId : m.FromUserId)
-            .Select(g =>
+        return rows
+            .Select(r => new ConversationSummary
             {
-                var latest      = g.First();
-                var otherUserId = g.Key;
-                var otherName   = g
-                    .Where(m => m.FromUserId == otherUserId)
-                    .Select(m => m.FromUserName)
-                    .FirstOrDefault() ?? "";
-
-                var content = latest.Content;
-                return new ConversationSummary
-                {
-                    OtherUserId   = otherUserId,
-                    OtherUserName = otherName,
-                    LastMessage   = content.Length > 80 ? content[..80] : content,
-                    LastMessageAt = latest.SentAt,
-                    UnreadCount   = g.Count(m => m.ToUserId == userId && !m.IsRead),
-                };
+                OtherUserId   = r.OtherUserId,
+                OtherUserName = r.OtherUserName ?? "",
+                LastMessage   = Preview(r.Latest.Content),
+                LastMessageAt = r.Latest.SentAt,
+                UnreadCount   = r.UnreadCount,
             })
             .OrderByDescending(s => s.LastMessageAt)
             .ToList();
     }
+
+    private static string Preview(string content)
+        => content.Length > ConversationPreviewLength ? content[..ConversationPreviewLength] : content;
 
     public async Task MarkReadAsync(string fromUserId, string toUserId, CancellationToken ct = default)
     {
@@ -103,6 +108,5 @@ public sealed class DirectMessageRepository : IDirectMessageRepository
             .CountAsync(m => m.ToUserId == userId && m.FromUserId == fromUserId
                           && !m.IsRead && !m.IsDeleted, ct);
 
-    private sealed record ConversationMessage(
-        string FromUserId, string ToUserId, string FromUserName, string Content, DateTimeOffset SentAt, bool IsRead);
+    private const int ConversationPreviewLength = 80;
 }

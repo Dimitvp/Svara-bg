@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Svara.Game.Domain.Entities;
 using Svara.Game.Domain.Enums;
 using Svara.Game.Domain.Services;
@@ -22,6 +24,18 @@ public sealed class Table
     public TableRules Rules { get; private set; }
     public Round? CurrentRound { get; private set; }
     public string? Password { get; }
+
+    /// <summary>
+    /// True when the table is public, or <paramref name="candidate"/> is its password. Compared in
+    /// constant time, so response timing reveals nothing about how much of a guess was right.
+    /// </summary>
+    public bool AcceptsPassword(string? candidate)
+    {
+        if (Password is null) return true;
+        if (candidate is null) return false;
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(Password), Encoding.UTF8.GetBytes(candidate));
+    }
     public bool IsHouseTable { get; }
     public string Name { get; }
     public int HandsPlayed { get; private set; }
