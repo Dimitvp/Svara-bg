@@ -334,4 +334,58 @@ public sealed class ChatHubTests : IClassFixture<TestWebApplicationFactory>, IAs
 
         tracker.GetConnectionId(userId).Should().BeNull("disconnected, should be unregistered");
     }
+
+    // ── Flood guard ───────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task HubInvocations_BurstingPastTheBudget_AreRejected()
+    {
+        await using var spammer = BuildConnection(Guid.NewGuid().ToString());
+        await spammer.StartAsync();
+
+        await spammer.InvokeAsync("LeaveGlobal"); // the first call of a fresh connection is always allowed
+
+        var burst = async () =>
+        {
+            for (var i = 0; i < 50; i++)
+                await spammer.InvokeAsync("LeaveGlobal");
+        };
+
+        await burst.Should().ThrowAsync<HubException>()
+            .WithMessage($"*{Svara.Shared.Infrastructure.RateLimiting.HubRateLimitFilter.RejectionMessage}*");
+    }
+
+    // ── Friend table notifications ────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("NotifyFriendCreatedTable")]
+    [InlineData("NotifyFriendJoinedTable")]
+    public async Task NotifyFriendTable_TableIdNotAGuid_IsRejected(string method)
+    {
+        var act = () => _connection.InvokeAsync(method, "<script>", "Маса", Array.Empty<string>());
+
+        await act.Should().ThrowAsync<HubException>().WithMessage("*Невалидно ID на маса*");
+    }
+
+    [Theory]
+    [InlineData("NotifyFriendCreatedTable")]
+    [InlineData("NotifyFriendJoinedTable")]
+    public async Task NotifyFriendTable_TableNameLongerThanGameAllows_IsRejected(string method)
+    {
+        var act = () => _connection.InvokeAsync(
+            method, Guid.NewGuid().ToString(), new string('я', 41), Array.Empty<string>());
+
+        await act.Should().ThrowAsync<HubException>().WithMessage("*40 знака*");
+    }
+
+    [Theory]
+    [InlineData("NotifyFriendCreatedTable")]
+    [InlineData("NotifyFriendJoinedTable")]
+    public async Task NotifyFriendTable_ValidTable_IsAccepted(string method)
+    {
+        var act = () => _connection.InvokeAsync(
+            method, Guid.NewGuid().ToString(), new string('я', 40), Array.Empty<string>());
+
+        await act.Should().NotThrowAsync();
+    }
 }
