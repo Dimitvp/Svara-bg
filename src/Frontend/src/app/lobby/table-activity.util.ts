@@ -11,6 +11,11 @@ export function tableActivity(table: Pick<TableSummary, 'seatsOccupied' | 'phase
   return IDLE_PHASES.has(table.phase) ? 'occupied' : 'playing';
 }
 
+/** The same tables with the empty ones last: a new player should meet a live table first. */
+export function emptyTablesLast<T extends Pick<TableSummary, 'seatsOccupied'>>(tables: readonly T[]): T[] {
+  return [...tables].sort((a, b) => Number(a.seatsOccupied === 0) - Number(b.seatsOccupied === 0));
+}
+
 const PHASE_LABELS: Readonly<Record<string, string>> = {
   Waiting:   'Чака играчи',
   Ante:      'Вход',

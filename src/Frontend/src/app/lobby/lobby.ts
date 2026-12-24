@@ -20,7 +20,7 @@ import { InstallAppBannerComponent } from '../shared/components/install-app-bann
 import { SceneBackgroundComponent } from '../shared/components/scene-background/scene-background';
 import { TableSummary, CreateTableRequest, ThreeSevensVariant, CardRevealPolicy, DiscoverTableEntry } from '../shared/models/table.model';
 import { friendlyHubError } from '../shared/utils/error.util';
-import { phaseLabel, tableActivity } from './table-activity.util';
+import { emptyTablesLast, phaseLabel, tableActivity } from './table-activity.util';
 import { TablePlayersComponent } from './table-players/table-players';
 import { environment } from '../../environments/environment';
 
@@ -97,7 +97,7 @@ export class LobbyComponent implements OnInit, OnDestroy {
 
   readonly tableGroups = computed((): { type: 'mine'|'friends'|'house'|'private'|'public'; label: string; tables: TableSummary[] }[] => {
     const myId      = this.auth.playerId();
-    const all       = this.tables();
+    const all       = emptyTablesLast(this.tables());
     const friendIds = this.friendIds();
     const mine    = all.filter(t => t.adminId === myId);
     const friendT = all.filter(t => t.adminId !== myId && friendIds.has(t.creatorId));

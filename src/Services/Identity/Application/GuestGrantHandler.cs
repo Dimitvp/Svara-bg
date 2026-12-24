@@ -26,12 +26,18 @@ public sealed class GuestGrantHandler : IOpenIddictServerHandler<OpenIddictServe
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ApplicationDbContext _db;
     private readonly IWebHostEnvironment _env;
+    private readonly ILogger<GuestGrantHandler> _logger;
 
-    public GuestGrantHandler(UserManager<ApplicationUser> userManager, ApplicationDbContext db, IWebHostEnvironment env)
+    public GuestGrantHandler(
+        UserManager<ApplicationUser> userManager,
+        ApplicationDbContext db,
+        IWebHostEnvironment env,
+        ILogger<GuestGrantHandler> logger)
     {
         _userManager = userManager;
         _db          = db;
         _env         = env;
+        _logger      = logger;
     }
 
     public async ValueTask HandleAsync(OpenIddictServerEvents.HandleTokenRequestContext context)
@@ -51,6 +57,9 @@ public sealed class GuestGrantHandler : IOpenIddictServerHandler<OpenIddictServe
         _db.UserProfiles.Add(new UserProfile { UserId = user.Id, AvatarUrl = avatarUrl, Chips = GuestStartingChips });
         await _db.SaveChangesAsync();
 
+        // First step of the player funnel (Grafana dashboard "Играчи: от гост до регистрация").
+        _logger.LogInformation("Guest session started {UserId}", user.Id);
+
         var identity = new ClaimsIdentity("guest", Claims.Name, Claims.Role);
         identity.SetClaim(Claims.Subject, user.Id)
                 // UserManager.GetUserAsync(User) — used by UserInfoController and elsewhere —
@@ -65,6 +74,9 @@ public sealed class GuestGrantHandler : IOpenIddictServerHandler<OpenIddictServe
         var principal = new ClaimsPrincipal(identity);
         principal.SetScopes(context.Request.GetScopes());
         principal.SetResources("game-api", "stats-api", "chat-api");
+        // A guest has no password: this token is the only way back to their account, so it lives
+        // as long as the account does. Every refresh carries the lifetime over and renews it.
+        principal.SetRefreshTokenLifetime(GuestAccountCleaner.InactivityWindow);
 
         foreach (var claim in principal.Claims)
             claim.SetDestinations(Destinations.AccessToken, Destinations.IdentityToken);

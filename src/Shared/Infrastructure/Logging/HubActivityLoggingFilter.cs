@@ -11,6 +11,7 @@ namespace Svara.Shared.Infrastructure.Logging;
 /// gameplay/chat actions happen over hub methods rather than REST endpoints and would otherwise
 /// be invisible in the "who did what, when" activity trail. Unhandled exceptions (HubException
 /// excluded — those are expected, user-facing errors) are logged at Error with the same context.
+/// IsBot lets dashboards count people only: the house bots make almost all of the calls.
 /// </summary>
 public sealed class HubActivityLoggingFilter : IHubFilter
 {
@@ -29,10 +30,11 @@ public sealed class HubActivityLoggingFilter : IHubFilter
         {
             var result = await next(invocationContext);
             _logger.LogInformation(
-                "Hub {Method} — connection {ConnectionId}, user {UserId}, {Elapsed:0.0} ms",
+                "Hub {Method} — connection {ConnectionId}, user {UserId} (bot: {IsBot}), {Elapsed:0.0} ms",
                 invocationContext.HubMethodName,
                 invocationContext.Context.ConnectionId,
                 userId,
+                invocationContext.Context.User.IsBot(),
                 stopwatch.Elapsed.TotalMilliseconds);
             return result;
         }

@@ -9,6 +9,8 @@ export interface TableSummary {
   adminName:           string;
   seatsOccupied:       number;
   seatsTotal:          number;
+  /** House bots among the seated; the rest are people. */
+  botsSeated:          number;
   anteAmount:          number;
   maxBuyIn:            number | null;
   hasPassword:         boolean;

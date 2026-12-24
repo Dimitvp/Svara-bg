@@ -1,0 +1,360 @@
+{
+  "uid": "svara-players",
+  "title": "Svara.bg — Играчи: от гост до регистрация",
+  "tags": [
+    "svara",
+    "players"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Как да се чете",
+      "type": "text",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Пътят на играча за избрания период, **само хора** (ботовете не се броят): гост → сяда → играе → остава → регистрира се. Най-големият спад между две съседни числа е мястото, където губим хора. Гостът се брои като нов човек след изтриването на стария му акаунт. Хората, които още седят на маса, се появяват, щом станат. Логовете се пазят 30 дни. Посетителите на сайта са в Umami."
+      }
+    },
+    {
+      "id": 2,
+      "title": "1. Започнали като гост",
+      "type": "stat",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"svara-identity\"} |= \"Guest session started\" [$__range])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "2. Седнали на маса",
+      "type": "stat",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "count(count by (player) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" [$__range]))) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "3. Изиграли поне 1 ръка",
+      "type": "stat",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "count(sum by (player) (sum_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" | unwrap hands [$__range])) > 0) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "4. Изиграли над 5 ръце",
+      "type": "stat",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "count(sum by (player) (sum_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" | unwrap hands [$__range])) > 5) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "5. Регистрирани",
+      "type": "stat",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"svara-identity\"} |~ \"Registration succeeded|Guest account .* upgraded\" | json | Properties_SourceContext=\"Audit\" [$__range])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Сядания на празна маса",
+      "type": "stat",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" | bots=\"0\" | people=\"0\" [$__range])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Сядания по маса",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "sum by (tbl) (count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" [$__range]))",
+          "legendFormat": "{{tbl}}",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 9,
+      "title": "Изиграни ръце по маса",
+      "type": "bargauge",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "sum by (tbl) (sum_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" | unwrap hands [$__range]))",
+          "legendFormat": "{{tbl}}",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "queryType": "instant"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 10,
+      "title": "По дни: нови гости, сядания, регистрации",
+      "type": "timeseries",
+      "datasource": "Loki",
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"svara-identity\"} |= \"Guest session started\" [1d]))",
+          "legendFormat": "Нови гости",
+          "refId": "A",
+          "queryType": "range"
+        },
+        {
+          "expr": "sum(count_over_time({container=\"svara-game\"} |= \"Seat session ended\" | json player=\"Properties.PlayerId\", hands=\"Properties.HandsPlayed\", bots=\"Properties.BotsAtJoin\", people=\"Properties.PeopleAtJoin\", tbl=\"Properties.TableName\" [1d]))",
+          "legendFormat": "Сядания",
+          "refId": "B",
+          "queryType": "range"
+        },
+        {
+          "expr": "sum(count_over_time({container=\"svara-identity\"} |~ \"Registration succeeded|Guest account .* upgraded\" | json | Properties_SourceContext=\"Audit\" [1d]))",
+          "legendFormat": "Регистрации",
+          "refId": "C",
+          "queryType": "range"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "interval": "1d",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60
+          }
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

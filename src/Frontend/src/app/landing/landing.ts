@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
+import { RouterLink } from '@angular/router';
+import { QuickPlayService } from '../services/quick-play.service';
 import { ToastService } from '../shared/services/toast.service';
 
 @Component({
@@ -10,9 +10,8 @@ import { ToastService } from '../shared/services/toast.service';
   styleUrl: './landing.scss',
 })
 export class LandingComponent {
-  private readonly auth   = inject(AuthService);
-  private readonly router = inject(Router);
-  private readonly toast  = inject(ToastService);
+  private readonly quickPlay = inject(QuickPlayService);
+  private readonly toast     = inject(ToastService);
 
   readonly startingGuestSession = signal(false);
 
@@ -20,8 +19,7 @@ export class LandingComponent {
     if (this.startingGuestSession()) return;
     this.startingGuestSession.set(true);
     try {
-      await this.auth.startGuestSession();
-      await this.router.navigateByUrl('/lobby');
+      await this.quickPlay.start();
     } catch {
       this.toast.error('Грешка при стартиране на играта. Опитай отново.');
     } finally {
