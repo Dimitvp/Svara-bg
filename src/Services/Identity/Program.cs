@@ -165,6 +165,8 @@ builder.Services.AddOpenIddict()
         options.AllowCustomFlow(GuestGrantHandler.GrantType);
         options.AddEventHandler<OpenIddictServerEvents.HandleTokenRequestContext>(eb =>
             eb.UseScopedHandler<GuestGrantHandler>());
+        options.AddEventHandler<OpenIddictServerEvents.HandleTokenRequestContext>(eb =>
+            eb.UseScopedHandler<GuestActivityHandler>());
 
         options.UseAspNetCore()
                .EnableAuthorizationEndpointPassthrough()
@@ -223,6 +225,7 @@ builder.Services.AddScoped<IStreakService, StreakService>();
 builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
 builder.Services.AddScoped<PasswordGrantHandler>();
 builder.Services.AddScoped<GuestGrantHandler>();
+builder.Services.AddScoped<GuestActivityHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Bot protection for account creation: honeypot, form timing, per-IP cap, Cloudflare Turnstile.

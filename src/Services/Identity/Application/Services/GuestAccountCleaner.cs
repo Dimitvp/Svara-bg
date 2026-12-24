@@ -18,11 +18,10 @@ public sealed class GuestAccountCleaner(
     ILogger<GuestAccountCleaner> logger)
 {
     /// <summary>
-    /// LastLoginAt is set once at guest-session creation and never refreshed on token refresh, so
-    /// this measures "time since the guest session started", not true last activity — acceptable,
-    /// since guest sessions are meant to be short, and a seated guest is always kept.
+    /// How long a guest who stopped coming keeps their account and chips. Counted from their last
+    /// visit: <see cref="GuestActivityHandler"/> renews LastLoginAt with every token refresh.
     /// </summary>
-    public static readonly TimeSpan InactivityWindow = TimeSpan.FromHours(24);
+    public static readonly TimeSpan InactivityWindow = TimeSpan.FromDays(30);
 
     /// <summary>
     /// Returns how many guests were removed. Throws, removing nobody, if the seated players cannot

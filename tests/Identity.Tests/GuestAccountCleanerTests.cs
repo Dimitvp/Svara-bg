@@ -53,7 +53,7 @@ public sealed class GuestAccountCleanerTests : IDisposable
     [Fact]
     public async Task Removes_A_Stale_Guest_Who_Is_Not_Seated()
     {
-        var stale = await GuestAsync(TimeSpan.FromHours(30));
+        var stale = await GuestAsync(TimeSpan.FromDays(31));
 
         (await Cleaner().RemoveStaleGuestsAsync(default)).Should().Be(1);
 
@@ -63,8 +63,8 @@ public sealed class GuestAccountCleanerTests : IDisposable
     [Fact]
     public async Task Keeps_A_Stale_Guest_Who_Is_Seated_At_A_Table()
     {
-        var seatedGuest = await GuestAsync(TimeSpan.FromHours(30));
-        var otherStale  = await GuestAsync(TimeSpan.FromHours(30));
+        var seatedGuest = await GuestAsync(TimeSpan.FromDays(31));
+        var otherStale  = await GuestAsync(TimeSpan.FromDays(31));
         SeatedAre(seatedGuest);
 
         (await Cleaner().RemoveStaleGuestsAsync(default)).Should().Be(1);
@@ -74,9 +74,9 @@ public sealed class GuestAccountCleanerTests : IDisposable
     }
 
     [Fact]
-    public async Task Keeps_A_Guest_Whose_Session_Is_Recent()
+    public async Task Keeps_A_Guest_Who_Visited_In_The_Last_30_Days()
     {
-        var fresh = await GuestAsync(TimeSpan.FromHours(2));
+        var fresh = await GuestAsync(TimeSpan.FromDays(29));
 
         (await Cleaner().RemoveStaleGuestsAsync(default)).Should().Be(0);
 
@@ -86,7 +86,7 @@ public sealed class GuestAccountCleanerTests : IDisposable
     [Fact]
     public async Task Removes_Nobody_When_The_Seated_Players_Cannot_Be_Known()
     {
-        var stale = await GuestAsync(TimeSpan.FromHours(30));
+        var stale = await GuestAsync(TimeSpan.FromDays(31));
         _seated.GetSeatedPlayerIdsAsync(Arg.Any<CancellationToken>())
             .Returns<Task<IReadOnlySet<string>>>(_ => throw new InvalidOperationException("Redis down"));
 

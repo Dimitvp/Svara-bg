@@ -74,6 +74,9 @@ public sealed class GuestGrantHandler : IOpenIddictServerHandler<OpenIddictServe
         var principal = new ClaimsPrincipal(identity);
         principal.SetScopes(context.Request.GetScopes());
         principal.SetResources("game-api", "stats-api", "chat-api");
+        // A guest has no password: this token is the only way back to their account, so it lives
+        // as long as the account does. Every refresh carries the lifetime over and renews it.
+        principal.SetRefreshTokenLifetime(GuestAccountCleaner.InactivityWindow);
 
         foreach (var claim in principal.Claims)
             claim.SetDestinations(Destinations.AccessToken, Destinations.IdentityToken);

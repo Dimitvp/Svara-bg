@@ -1,4 +1,4 @@
-import { phaseLabel, tableActivity } from './table-activity.util';
+import { emptyTablesLast, phaseLabel, tableActivity } from './table-activity.util';
 
 describe('tableActivity', () => {
   it('is empty when nobody is seated, whatever the phase', () => {
@@ -15,6 +15,19 @@ describe('tableActivity', () => {
     'is playing during %s',
     phase => expect(tableActivity({ seatsOccupied: 2, phase })).toBe('playing'),
   );
+});
+
+describe('emptyTablesLast', () => {
+  it('moves empty tables to the end and keeps the order otherwise', () => {
+    const tables = [
+      { name: 'празна 1', seatsOccupied: 0 },
+      { name: 'жива 1',   seatsOccupied: 1 },
+      { name: 'празна 2', seatsOccupied: 0 },
+      { name: 'жива 2',   seatsOccupied: 3 },
+    ];
+
+    expect(emptyTablesLast(tables).map(t => t.name)).toEqual(['жива 1', 'жива 2', 'празна 1', 'празна 2']);
+  });
 });
 
 describe('phaseLabel', () => {
