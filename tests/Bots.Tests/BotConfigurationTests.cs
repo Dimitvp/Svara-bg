@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Configuration;
 using Svara.Bots.Game;
+using Svara.Shared.Domain.Enums;
 
 namespace Svara.Bots.Tests;
 
@@ -46,6 +48,52 @@ public sealed class BotConfigurationTests
     [Fact]
     public void A_Complete_Configuration_Is_Valid()
         => Validate(TestSupport.Options().Value).Should().BeEmpty();
+
+    [Fact]
+    public void Rules_Game_Would_Refuse_Are_Caught_At_Startup()
+    {
+        var options = TestSupport.Options(o => o.Tables.Add(new BotTableOptions
+        {
+            Name     = "Кварталната",
+            Accounts = ["BaiPetko"],
+            Create   = new CreatedTableOptions { ThreeSevensVariant = ThreeSevensVariant.Standard, TwoSevensEnabled = true },
+        })).Value;
+
+        Validate(options).Should().ContainSingle(e => e.ErrorMessage!.Contains("'Кварталната' can't be created"));
+    }
+
+    // ── the shipped configuration ────────────────────────────────────────────
+
+    private static BotOptions ShippedOptions()
+    {
+        var options = TestSupport.Options(o => o.Tables.Clear()).Value;
+        SettingsOf("Bots").GetSection(BotOptions.SectionName).Bind(options);
+        options.Enabled = true;
+        return options;
+    }
+
+    private static IConfiguration SettingsOf(string service)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "Svara.slnx"))) root = root.Parent!;
+        return new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(root.FullName, "src", "Services", service, "appsettings.json")).Build();
+    }
+
+    [Fact]
+    public void The_Shipped_Configuration_Is_Valid_With_Five_Bots_At_Every_Table()
+    {
+        var options = ShippedOptions();
+
+        Validate(options).Should().BeEmpty();
+        options.Tables.Should().OnlyContain(t => t.Accounts.Count == 5);
+        options.Tables.Count(t => t.Create is not null).Should().Be(3);
+    }
+
+    [Fact]
+    public void Identity_Seeds_Every_Bot_That_Plays()
+        => SettingsOf("Identity").GetSection("Bots:Accounts").Get<string[]>()
+            .Should().BeEquivalentTo(ShippedOptions().AllAccounts);
 
     [Fact]
     public void The_Table_Is_The_House_Table_With_That_Exact_Name()

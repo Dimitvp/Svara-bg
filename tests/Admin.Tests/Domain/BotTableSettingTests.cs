@@ -32,6 +32,29 @@ public sealed class BotTableSettingTests
         table.MaxBots.Should().Be(2);
     }
 
+    [Fact]
+    public void A_Larger_Capacity_Allows_The_New_Bots_Where_All_Were_Allowed()
+    {
+        var table = BotTableSetting.FirstSeen("Стандарт", 3);
+
+        table.Report(capacity: 5, 0, 0, Now);
+
+        table.MaxBots.Should().Be(5);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void A_Larger_Capacity_Keeps_A_Limit_An_Admin_Lowered(int limit)
+    {
+        var table = BotTableSetting.FirstSeen("Стандарт", 3);
+        table.SetLimit(limit, Guid.NewGuid(), Now);
+
+        table.Report(capacity: 5, 0, 0, Now);
+
+        table.MaxBots.Should().Be(limit);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(2)]

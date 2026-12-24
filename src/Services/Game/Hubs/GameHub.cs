@@ -969,7 +969,7 @@ public sealed class GameHub : Hub
     }
 
     /// <summary>Кибик requests to join as a player.
-    /// House/official tables: auto-approved (first-come, first-served).
+    /// House/official tables and tables run by a bot: auto-approved (first-come, first-served).
     /// Private tables: admin must approve.</summary>
     public async Task RequestJoinAsPlayer(string tableId, decimal chips, string? avatarUrl, int? offsetX, int? offsetY, int? zoom)
     {
@@ -983,8 +983,8 @@ public sealed class GameHub : Hub
         if (chips <= 0 || chips > GameLimits.MaxChipsPerBuyIn)
             throw new HubException("Стотинките трябва да са между 0.01 и 1 000 000.");
 
-        // House (official) tables have no human admin — auto-approve on the spot.
-        if (table.IsHouseTable)
+        // House (official) tables and tables run by a bot have no human admin — auto-approve on the spot.
+        if (table.IsHouseTable || table.IsRunByBot)
         {
             await AutoJoinKibikAsync(tableId, table, playerId, displayName, chips, avatarUrl, offsetX, offsetY, zoom);
             return;

@@ -1,12 +1,31 @@
 using System.ComponentModel.DataAnnotations;
 
+using Svara.Shared.Domain.Enums;
+using Svara.Shared.Domain.ValueObjects;
+
 namespace Svara.Bots;
 
-/// <summary>One house table the bots keep alive, and the bot accounts that play there.</summary>
+/// <summary>The rules of a table the bots create themselves, like any player can from the lobby.</summary>
+public sealed class CreatedTableOptions
+{
+    public ThreeSevensVariant ThreeSevensVariant { get; set; } = ThreeSevensVariant.SevensBeat;
+    public bool TwoSevensEnabled { get; set; }
+
+    public int MaxBlindCircles { get; set; } = 2;
+    public decimal AnteAmount { get; set; } = 10m;
+}
+
+/// <summary>One table the bots keep alive, and the bot accounts that play there.</summary>
 public sealed class BotTableOptions
 {
-    /// <summary>The house table's name: table ids change on every Game start.</summary>
+    /// <summary>The table's name: table ids change on every Game start.</summary>
     public string? Name { get; set; }
+
+    /// <summary>
+    /// Null for a house table, which Game creates. When set, the first of <see cref="Accounts"/>
+    /// creates the table with these rules whenever it is missing.
+    /// </summary>
+    public CreatedTableOptions? Create { get; set; }
 
     /// <summary>The bots of this table, in the order they make room for people (the last leaves first).</summary>
     public List<string> Accounts { get; set; } = [];
@@ -47,7 +66,7 @@ public sealed class BotOptions : IValidatableObject
 
     public bool AdminSyncEnabled => !string.IsNullOrWhiteSpace(AdminUrl) && !string.IsNullOrWhiteSpace(AdminInternalKey);
 
-    /// <summary>The house tables the bots keep alive.</summary>
+    /// <summary>The tables the bots keep alive: house tables, and ones they create themselves.</summary>
     public List<BotTableOptions> Tables { get; set; } = [];
 
     /// <summary>Buy-in as a multiple of the table's ante.</summary>
@@ -89,8 +108,26 @@ public sealed class BotOptions : IValidatableObject
         if (Tables.Any(t => string.IsNullOrWhiteSpace(t.Name) || t.Accounts.Count == 0))
             yield return new ValidationResult("Every Bots:Tables entry needs a Name and at least one account.", [nameof(Tables)]);
 
+        foreach (var error in Tables.Where(t => t.Create is not null).Select(RulesError).OfType<string>())
+            yield return new ValidationResult(error, [nameof(Tables)]);
+
         var accounts = AllAccounts.ToList();
         if (accounts.Count != accounts.Distinct(StringComparer.OrdinalIgnoreCase).Count())
             yield return new ValidationResult("A bot account can play at one table only.", [nameof(Tables)]);
+    }
+
+    // Game would refuse the same rules when the bot tries to create the table; better to know at startup.
+    private static string? RulesError(BotTableOptions table)
+    {
+        var rules = table.Create!;
+        try
+        {
+            TableRules.Create(rules.ThreeSevensVariant, rules.TwoSevensEnabled, rules.MaxBlindCircles, rules.AnteAmount);
+            return null;
+        }
+        catch (ArgumentException ex)
+        {
+            return $"Bots:Tables '{table.Name}' can't be created: {ex.Message}";
+        }
     }
 }

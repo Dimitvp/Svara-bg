@@ -7,8 +7,8 @@ using Svara.Bots.Play;
 namespace Svara.Bots;
 
 /// <summary>
-/// One bot account at its house table. While its <see cref="TableRoster"/> wants it seated it signs
-/// in, tops its account up, finds the table by name and joins; it sits down again whenever it loses
+/// One bot account at its table. While its <see cref="TableRoster"/> wants it seated it signs in,
+/// tops its account up, finds the table by name (or creates it, if it is the owner) and joins; it sits down again whenever it loses
 /// the seat (Game restart, table gone, connection lost for good), and gets up between hands when
 /// people need the room. On shutdown it leaves the table, so its chips go back.
 /// The playing itself is <see cref="BotTableAgent"/>'s.
@@ -81,14 +81,14 @@ internal sealed class BotSession(
     private async Task<(string Reason, bool ByChoice)> SitUntilUnseatedAsync(CancellationToken ct)
     {
         var token = await authenticator.GetTokenAsync(account, ct);
-        var table = await lobby.FindHouseTableAsync(roster.TableName, token.AccessToken, ct)
-            ?? throw new InvalidOperationException($"House table '{roster.TableName}' not found.");
-
         await refill.RefillAsync(account, token.PlayerId, ct);
 
         var unseated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         var byChoice = false;
         await using var connection = BuildConnection();
+        await connection.StartAsync(ct);
+        var table = await FindOrCreateTableAsync(connection, token.AccessToken, ct);
+
         using var agent = new BotTableAgent(
             account, token.PlayerId.ToString(), new HubTableActions(connection, table.TableId), strategy,
             time, Random.Shared,
@@ -101,7 +101,6 @@ internal sealed class BotSession(
         roster.Changed += OnRosterChanged;
         try
         {
-            await connection.StartAsync(ct);
             var buyIn = table.AnteAmount * _options.BuyInAntes;
             await connection.InvokeAsync("JoinTable", table.TableId, buyIn, null, null, null, null, ct);
             logger.LogInformation("Bot {Account} sat at {Table} ({TableId}) with {BuyIn} chips.",
@@ -126,6 +125,24 @@ internal sealed class BotSession(
         }
     }
 
+    private async Task<TableSummary> FindOrCreateTableAsync(HubConnection connection, string accessToken, CancellationToken ct)
+    {
+        if (await FindTableAsync() is { } existing) return existing;
+
+        if (roster.Create is { } rules && account == roster.Owner)
+        {
+            await connection.InvokeAsync("CreateTable", new CreateTableCommand(
+                roster.TableName, rules.ThreeSevensVariant.ToString(), rules.TwoSevensEnabled,
+                rules.MaxBlindCircles, rules.AnteAmount), ct);
+            logger.LogInformation("Bot {Account} created {Table}.", account, roster.TableName);
+            if (await FindTableAsync() is { } created) return created;
+        }
+
+        throw new InvalidOperationException($"Table '{roster.TableName}' not found.");
+
+        async Task<TableSummary?> FindTableAsync() => roster.FindTable(await lobby.GetTablesAsync(accessToken, ct));
+    }
+
     private HubConnection BuildConnection() =>
         new HubConnectionBuilder()
             .WithUrl(new Uri(new Uri(_options.GameUrl!), "/gamehub"), http =>
@@ -139,15 +156,22 @@ internal sealed class BotSession(
         HubConnection connection, string tableId, string playerId, BotTableAgent agent,
         TaskCompletionSource<string> unseated)
     {
+        var seated = false;
         connection.On<TableStateView>("TableUpdated", state =>
         {
             if (state.TableId != tableId) return;
+
+            // The table's creator hears about it before it has sat down: only a seat it had can be lost.
+            var hasSeat = state.Seats.Any(s => s.PlayerId == playerId);
+            if (!hasSeat && !seated) return;
+            seated = true;
+
             if (agent.State?.Phase != state.Phase)
                 logger.LogDebug("Bot {Account}: table phase {Phase}, pot {Pot}.", account, state.Phase, state.Pot);
             agent.OnTableUpdated(state);
 
             // Kicked, or removed after a disconnect grace period ran out.
-            if (state.Seats.All(s => s.PlayerId != playerId))
+            if (!hasSeat)
                 unseated.TrySetResult("no longer seated at the table");
         });
 

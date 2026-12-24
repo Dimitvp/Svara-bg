@@ -116,4 +116,34 @@ public sealed class GameHubBotTests : IClassFixture<TestWebApplicationFactory>, 
 
         publisher.Published.Should().BeEmpty();
     }
+
+    // A table a bot created and runs: nobody would ever answer the watcher's request.
+    [Fact]
+    public async Task A_Watcher_Sits_Down_Without_Approval_At_A_Table_A_Bot_Runs()
+    {
+        var botId   = Guid.NewGuid();
+        var bot     = Connection(botId, isBot: true);
+        var created = new TaskCompletionSource<string>();
+        _players.Add(bot);
+        bot.On<TableStateDto>("TableUpdated", s => created.TrySetResult(s.TableId));
+        await bot.StartAsync();
+        await bot.InvokeAsync("CreateTable", new CreateTableRequest(
+            ThreeSevensVariant.SevensBeat, TwoSevensEnabled: true, MaxBlindCircles: 2, AnteAmount: 10m));
+        var tableId = await created.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await bot.InvokeAsync("JoinTable", tableId, 500m, null, null, null, null);
+
+        var watcherId = Guid.NewGuid();
+        var watcher   = Connection(watcherId, isBot: false);
+        var seated    = new TaskCompletionSource();
+        _players.Add(watcher);
+        watcher.On<TableStateDto>("TableUpdated", s =>
+        {
+            if (s.Seats.Any(seat => seat.PlayerId == watcherId.ToString())) seated.TrySetResult();
+        });
+        await watcher.StartAsync();
+        await watcher.InvokeAsync("WatchTable", tableId);
+        await watcher.InvokeAsync("RequestJoinAsPlayer", tableId, 300m, null, null, null, null);
+
+        await seated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    }
 }

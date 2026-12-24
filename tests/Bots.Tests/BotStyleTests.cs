@@ -23,11 +23,13 @@ public sealed class BotStyleTests
         CanRaise: chips >= call + 0.01m, MinRaise: call + 0.01m, MaxRaise: chips, CanDeclareLight: false);
 
     [Fact]
-    public void Every_Table_Gets_A_Mix_And_The_Cautious_Bot_Makes_Room_First()
+    public void Every_Table_Gets_A_Mix_Of_Styles()
     {
         BotStyle.ForSeat(0).Should().Be(BotStyle.Balanced);
         BotStyle.ForSeat(1).Should().Be(BotStyle.Aggressive);
-        BotStyle.ForSeat(2).Should().Be(BotStyle.Cautious); // the last listed leaves first (TableRoster)
+        BotStyle.ForSeat(2).Should().Be(BotStyle.Cautious);
+        BotStyle.ForSeat(3).Should().Be(BotStyle.Balanced);
+        BotStyle.ForSeat(4).Should().Be(BotStyle.Aggressive);
     }
 
     // A♥ 9♥ + 8♠ is a two-card flush of 20 points, facing a call of 30% of the stack.
