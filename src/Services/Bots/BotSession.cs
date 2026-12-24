@@ -81,7 +81,7 @@ internal sealed class BotSession(
     private async Task<(string Reason, bool ByChoice)> SitUntilUnseatedAsync(CancellationToken ct)
     {
         var token = await authenticator.GetTokenAsync(account, ct);
-        await refill.RefillAsync(account, token.PlayerId, ct);
+        var refilled = await refill.RefillAsync(account, token.PlayerId, ct);
 
         var unseated = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         var byChoice = false;
@@ -102,7 +102,7 @@ internal sealed class BotSession(
         try
         {
             var buyIn = table.AnteAmount * _options.BuyInAntes;
-            await connection.InvokeAsync("JoinTable", table.TableId, buyIn, null, null, null, null, ct);
+            await connection.InvokeAsync("JoinTable", table.TableId, buyIn, refilled?.AvatarUrl, null, null, null, ct);
             logger.LogInformation("Bot {Account} sat at {Table} ({TableId}) with {BuyIn} chips.",
                 account, table.Name, table.TableId, buyIn);
 

@@ -72,13 +72,15 @@ public sealed class BotConfigurationTests
         return options;
     }
 
-    private static IConfiguration SettingsOf(string service)
+    private static string ServiceDirectory(string service)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, "Svara.slnx"))) root = root.Parent!;
-        return new ConfigurationBuilder()
-            .AddJsonFile(Path.Combine(root.FullName, "src", "Services", service, "appsettings.json")).Build();
+        return Path.Combine(root.FullName, "src", "Services", service);
     }
+
+    private static IConfiguration SettingsOf(string service) => new ConfigurationBuilder()
+        .AddJsonFile(Path.Combine(ServiceDirectory(service), "appsettings.json")).Build();
 
     [Fact]
     public void The_Shipped_Configuration_Is_Valid_With_Five_Bots_At_Every_Table()
@@ -94,6 +96,17 @@ public sealed class BotConfigurationTests
     public void Identity_Seeds_Every_Bot_That_Plays()
         => SettingsOf("Identity").GetSection("Bots:Accounts").Get<string[]>()
             .Should().BeEquivalentTo(ShippedOptions().AllAccounts);
+
+    [Fact]
+    public void Every_Bot_Has_An_Avatar_Of_Its_Own_That_Exists()
+    {
+        var avatars  = SettingsOf("Identity").GetSection("Bots:Avatars").Get<Dictionary<string, string>>()!;
+        var existing = Directory.EnumerateFiles(Path.Combine(ServiceDirectory("Identity"), "wwwroot", "avatars-defaults"))
+            .Select(Path.GetFileName);
+
+        avatars.Keys.Should().BeEquivalentTo(ShippedOptions().AllAccounts);
+        avatars.Values.Should().OnlyHaveUniqueItems().And.BeSubsetOf(existing);
+    }
 
     [Fact]
     public void The_Table_Is_The_House_Table_With_That_Exact_Name()

@@ -267,10 +267,13 @@ public sealed class InternalControllerChipsTests : IDisposable
     public async Task RefillBot_TopsABotUpToTheTarget()
     {
         var bot = await CreateUserAsync(1_500m, isBot: true);
+        bot.AvatarUrl = "/avatars/defaults/avatar-m-4.jpg";
+        await _db.SaveChangesAsync();
 
         var result = await CreateController().RefillBot(Guid.Parse(bot.UserId), new RefillBotBody(100_000m), default);
 
-        result.Should().BeOfType<OkObjectResult>();
+        result.Should().BeOfType<OkObjectResult>().Which.Value
+            .Should().Be(new RefilledBot(100_000m, "/avatars/defaults/avatar-m-4.jpg"));
         await _db.Entry(bot).ReloadAsync();
         bot.Chips.Should().Be(100_000m);
     }

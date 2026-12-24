@@ -101,7 +101,8 @@ public sealed class InternalController : ControllerBase
     }
 
     /// <summary>
-    /// Tops a house bot's balance up to <see cref="RefillBotBody.TargetChips"/> (never lowers it).
+    /// Tops a house bot's balance up to <see cref="RefillBotBody.TargetChips"/> (never lowers it),
+    /// and returns the balance with the avatar the bot shows at the table.
     /// Bots only — any other account is 404, so this can't mint chips for a player. A single
     /// conditional UPDATE, so it can't overwrite a concurrent buy-in debit with a stale balance.
     /// </summary>
@@ -126,17 +127,20 @@ public sealed class InternalController : ControllerBase
             .Where(p => p.UserId == id && p.Chips < body.TargetChips)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Chips, body.TargetChips), ct);
 
-        var chips = await _db.UserProfiles
+        var account = await _db.UserProfiles
             .Where(p => p.UserId == id)
-            .Select(p => (decimal?)p.Chips)
+            .Select(p => new RefilledBot(p.Chips, p.AvatarUrl))
             .SingleOrDefaultAsync(ct);
 
-        return chips is null ? NotFound() : Ok(new { chips });
+        return account is null ? NotFound() : Ok(account);
     }
 
     private const decimal MaxBotRefill = 1_000_000m;
 }
 
 public sealed record RefillBotBody(decimal TargetChips);
+
+/// <summary>A bot's account as it sits down: its balance, and the avatar to show at the table.</summary>
+public sealed record RefilledBot(decimal Chips, string? AvatarUrl);
 public sealed record AdjustChipsBody(decimal Delta);
 public sealed record DebitChipsBody(decimal Amount, string Reason);
