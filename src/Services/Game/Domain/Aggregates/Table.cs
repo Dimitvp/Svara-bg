@@ -24,6 +24,9 @@ public sealed class Table
     public string? Password { get; }
     public bool IsHouseTable { get; }
     public string Name { get; }
+
+    /// <summary>True while the table's admin is a seated bot: nobody is there to answer requests for approval.</summary>
+    public bool IsRunByBot { get { lock (_lock) { return _seats.Any(s => s.PlayerId == AdminId && s.IsBot); } } }
     public int HandsPlayed { get; private set; }
     public decimal? LastPotWon { get; private set; }
     public decimal? BiggestPotToday { get; private set; }

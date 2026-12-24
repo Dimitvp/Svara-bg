@@ -3,7 +3,7 @@ using Svara.Admin.Domain.Exceptions;
 namespace Svara.Admin.Domain.Entities;
 
 /// <summary>
-/// One house table the bots (Svara.Bots) keep alive, as the admin panel sees and controls it.
+/// One table the bots (Svara.Bots) keep alive, as the admin panel sees and controls it.
 /// Svara.Bots reports the table every few seconds (how many bots it has for it, who sits there);
 /// admins set <see cref="MaxBots"/>, the most bots allowed there — 0 turns the table's bots off.
 /// </summary>
@@ -30,11 +30,15 @@ public sealed class BotTableSetting
     public static BotTableSetting FirstSeen(string tableName, int capacity) =>
         new() { TableName = tableName, Capacity = Math.Max(0, capacity), MaxBots = Math.Max(0, capacity) };
 
-    /// <summary>Svara.Bots' latest view of the table. A smaller capacity lowers the limit with it.</summary>
+    /// <summary>
+    /// Svara.Bots' latest view of the table. A smaller capacity lowers the limit with it; a larger
+    /// one raises it only where all bots were allowed, so a limit an admin lowered stays.
+    /// </summary>
     public void Report(int capacity, int humansSeated, int botsSeated, DateTimeOffset now)
     {
+        var allAllowed = MaxBots == Capacity && Capacity > 0;
         Capacity     = Math.Max(0, capacity);
-        MaxBots      = Math.Min(MaxBots, Capacity);
+        MaxBots      = allAllowed ? Capacity : Math.Min(MaxBots, Capacity);
         HumansSeated = Math.Max(0, humansSeated);
         BotsSeated   = Math.Max(0, botsSeated);
         LastReportAt = now;

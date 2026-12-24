@@ -11,11 +11,20 @@ internal sealed record TableSummary(
     int     SeatsOccupied,
     int     SeatsTotal,
     string  Phase,
-    int     BotsSeated = 0)
+    int     BotsSeated = 0,
+    string  CreatorName = "")
 {
     /// <summary>People seated at the table (disconnected ones in their grace period included).</summary>
     public int HumansSeated => SeatsOccupied - BotsSeated;
 }
+
+/// <summary>What GameHub.CreateTable takes; the fields left out keep Game's defaults (9 seats, public, open to watchers).</summary>
+internal sealed record CreateTableCommand(
+    string  Name,
+    string  ThreeSevensVariant,
+    bool    TwoSevensEnabled,
+    int     MaxBlindCircles,
+    decimal AnteAmount);
 
 internal sealed record SeatView(
     string  PlayerId,

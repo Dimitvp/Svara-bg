@@ -2,8 +2,8 @@ namespace Svara.Bots.Play;
 
 /// <summary>
 /// A bot's character: how strong a hand it wants before it plays, how often it raises and bluffs,
-/// how readily it blinds and buys into a Svarka. Three bots at a table with three different styles
-/// make a livelier table than three copies of one.
+/// how readily it blinds and buys into a Svarka. Bots with different styles make a livelier table
+/// than copies of one.
 /// </summary>
 /// <param name="StrongAt">Points from which a hand is played for a raise.</param>
 /// <param name="GoodAt">Points from which a hand calls anything (and goes Светло when short).</param>
@@ -51,8 +51,8 @@ internal sealed record BotStyle(
         BluffRaise: 0.25, WeakCall: 0.5, Blind: 0.55, SvarkaJoin: 0.9, RaiseSize: 1.5m);
 
     /// <summary>
-    /// The style of a table's bot by its place in the table's list: a mix at every table. The list's
-    /// last bot is the first to make room for people, so the cautious one goes first.
+    /// The style of a table's bot by its place in the table's list: a mix at every table, and still
+    /// a mix as the list's last bots make room for people.
     /// </summary>
     public static BotStyle ForSeat(int index) => (index % 3) switch
     {

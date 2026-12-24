@@ -6,7 +6,7 @@ using Svara.Bots.Game;
 namespace Svara.Bots;
 
 /// <summary>
-/// Looks at the bots' house tables every few seconds and tells each <see cref="TableRoster"/> how many
+/// Looks at the bots' tables every few seconds and tells each <see cref="TableRoster"/> how many
 /// people sit there, which decides how many of its bots should. One cheap <c>GET /tables</c> covers
 /// every table. When the admin panel is configured, it also reports the tables there and applies
 /// the per-table limits admins set (the last known ones stay in force while Admin is unreachable).
@@ -68,7 +68,7 @@ internal sealed class RosterCoordinator(
         var list = tables.ToList();
         return rosters.Select(roster =>
         {
-            var table = GameLobbyClient.PickHouseTable(list, roster.TableName);
+            var table = roster.FindTable(list);
             return new BotTableReport(roster.TableName, roster.Accounts.Count,
                 table?.HumansSeated ?? 0, table?.BotsSeated ?? 0);
         }).ToList();
@@ -90,8 +90,11 @@ internal sealed class RosterCoordinator(
         var list = tables.ToList();
         foreach (var roster in rosters)
         {
-            // A table that isn't there (Game still starting) changes nothing.
-            if (GameLobbyClient.PickHouseTable(list, roster.TableName) is not { } table) continue;
+            if (roster.FindTable(list) is not { } table)
+            {
+                roster.SetMissing();
+                continue;
+            }
 
             var before = roster.Desired;
             roster.SetHumans(table.HumansSeated);
