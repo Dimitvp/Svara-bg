@@ -6,7 +6,7 @@ import { AuthService } from '../../../auth/auth.service';
 import { ChatHubService } from '../../../services/chat-hub.service';
 import { FriendsService } from '../../../services/friends.service';
 import { StreakService } from '../../../services/streak.service';
-import { avatarPositionStyle } from '../../../../app/profile/profile';
+import { avatarPositionStyle } from '../../utils/avatar.util';
 import { CompleteRegistrationModalComponent } from '../complete-registration-modal/complete-registration-modal';
 import { StreakBarComponent } from '../streak-bar/streak-bar';
 import { SoundToggleComponent } from '../sound-toggle/sound-toggle';

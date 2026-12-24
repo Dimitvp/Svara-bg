@@ -126,6 +126,10 @@
                   }
                 </div>
 
+                @if (table.players.length > 0) {
+                  <app-table-players [players]="table.players" [myId]="auth.playerId()" />
+                }
+
                 <!-- Join row -->
                 <div class="table-card__join">
                   @if (table.hasPassword) {

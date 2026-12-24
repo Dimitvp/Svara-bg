@@ -5,7 +5,7 @@ const table = (overrides: Partial<TableSummary>): TableSummary => ({
   tableId: 't', name: '', creatorId: '', creatorName: '', adminId: '', adminName: '',
   seatsOccupied: 3, seatsTotal: 9, botsSeated: 3, anteAmount: 10, maxBuyIn: null,
   hasPassword: false, isHouseTable: true, threeSevensVariant: 'SevensBeat', twoSevensEnabled: false,
-  phase: 'NormalBet', allowKibik: true,
+  phase: 'NormalBet', allowKibik: true, players: [],
   ...overrides,
 });
 

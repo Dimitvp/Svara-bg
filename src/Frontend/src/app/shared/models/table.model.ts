@@ -19,6 +19,19 @@ export interface TableSummary {
   twoSevensEnabled:    boolean;
   phase:               string;
   allowKibik:          boolean;
+  players:             TableSummaryPlayer[];
+}
+
+/** Someone seated at a lobby table; `chips` is what they have in front of them right now. */
+export interface TableSummaryPlayer {
+  playerId:      string;
+  displayName:   string;
+  isBot:         boolean;
+  chips:         number;
+  avatarUrl:     string | null;
+  avatarOffsetX: number | null;
+  avatarOffsetY: number | null;
+  avatarZoom:    number | null;
 }
 
 export type CardRevealPolicy = 'AutoReveal' | 'TimedChoiceReveal';
