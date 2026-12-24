@@ -9,7 +9,7 @@
   "editable": true,
   "graphTooltip": 0,
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5m",
   "time": {
     "from": "now-7d",
@@ -39,7 +39,7 @@
     },
     {
       "id": 2,
-      "title": "1. Започнали като гост",
+      "title": "1. Гости",
       "type": "stat",
       "datasource": "Loki",
       "targets": [
@@ -72,11 +72,12 @@
           "decimals": 0
         },
         "overrides": []
-      }
+      },
+      "description": "1. Започнали като гост"
     },
     {
       "id": 3,
-      "title": "2. Седнали на маса",
+      "title": "2. Седнали",
       "type": "stat",
       "datasource": "Loki",
       "targets": [
@@ -109,11 +110,12 @@
           "decimals": 0
         },
         "overrides": []
-      }
+      },
+      "description": "2. Седнали на маса"
     },
     {
       "id": 4,
-      "title": "3. Изиграли поне 1 ръка",
+      "title": "3. 1+ ръка",
       "type": "stat",
       "datasource": "Loki",
       "targets": [
@@ -146,11 +148,12 @@
           "decimals": 0
         },
         "overrides": []
-      }
+      },
+      "description": "3. Изиграли поне 1 ръка"
     },
     {
       "id": 5,
-      "title": "4. Изиграли над 5 ръце",
+      "title": "4. Над 5 ръце",
       "type": "stat",
       "datasource": "Loki",
       "targets": [
@@ -183,11 +186,12 @@
           "decimals": 0
         },
         "overrides": []
-      }
+      },
+      "description": "4. Изиграли над 5 ръце"
     },
     {
       "id": 6,
-      "title": "5. Регистрирани",
+      "title": "5. С профил",
       "type": "stat",
       "datasource": "Loki",
       "targets": [
@@ -220,11 +224,12 @@
           "decimals": 0
         },
         "overrides": []
-      }
+      },
+      "description": "5. Регистрирани"
     },
     {
       "id": 7,
-      "title": "Сядания на празна маса",
+      "title": "На празна маса",
       "type": "stat",
       "datasource": "Loki",
       "targets": [
@@ -257,7 +262,8 @@
           "decimals": 0
         },
         "overrides": []
-      }
+      },
+      "description": "Сядания на празна маса"
     },
     {
       "id": 8,
@@ -283,7 +289,24 @@
       "options": {
         "orientation": "horizontal",
         "displayMode": "gradient",
-        "showUnfilled": true
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
       }
     },
     {
@@ -310,7 +333,24 @@
       "options": {
         "orientation": "horizontal",
         "displayMode": "gradient",
-        "showUnfilled": true
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
       }
     },
     {

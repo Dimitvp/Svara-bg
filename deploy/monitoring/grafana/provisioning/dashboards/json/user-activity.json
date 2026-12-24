@@ -6,7 +6,7 @@
   "editable": true,
   "graphTooltip": 0,
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "refresh": "1m",
   "time": { "from": "now-24h", "to": "now" },
   "annotations": { "list": [] },
@@ -48,10 +48,11 @@
       "type": "bargauge",
       "datasource": "Loki",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
-      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "reduceOptions": { "values": true, "calcs": ["lastNotNull"], "fields": "" } },
+      "fieldConfig": { "defaults": { "min": 0, "color": { "mode": "fixed", "fixedColor": "blue" } }, "overrides": [] },
       "targets": [
         {
-          "expr": "topk(10, sum by (Properties_Route) (count_over_time({container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=\"Serilog.AspNetCore.RequestLoggingMiddleware\" | Properties_IsBot!=\"true\" | Properties_Route!=\"\" [24h])))",
+          "expr": "topk(10, sum by (Properties_Route) (count_over_time({container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=\"Serilog.AspNetCore.RequestLoggingMiddleware\" | Properties_IsBot!=\"true\" | Properties_Route!=\"\" | Properties_Route!~\"/(health|metrics)\" [24h])))",
           "legendFormat": "{{Properties_Route}}",
           "refId": "A",
           "instant": true
@@ -64,7 +65,8 @@
       "type": "bargauge",
       "datasource": "Loki",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
-      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "reduceOptions": { "values": true, "calcs": ["lastNotNull"], "fields": "" } },
+      "fieldConfig": { "defaults": { "min": 0, "color": { "mode": "fixed", "fixedColor": "blue" } }, "overrides": [] },
       "targets": [
         {
           "expr": "topk(10, sum by (Properties_UserId) (count_over_time({container=~\"svara-(${service:pipe})\"} | json | Properties_SourceContext=~\"(Serilog.AspNetCore.RequestLoggingMiddleware|.*HubActivityLoggingFilter)\" | Properties_IsBot!=\"true\" | Properties_UserId!=\"\" | Properties_UserId!=\"anonymous\" [24h])))",
