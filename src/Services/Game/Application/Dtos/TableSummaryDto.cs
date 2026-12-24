@@ -20,11 +20,14 @@ public sealed record TableSummaryDto(
     string   Phase,
     bool     AllowKibik,
     // House bots among the seated (Svara.Bots makes room for people by this count: humans = SeatsOccupied - BotsSeated).
-    int      BotsSeated)
+    int      BotsSeated,
+    IReadOnlyList<TableSummaryPlayerDto> Players)
 {
     public static TableSummaryDto From(Table table)
     {
-        var adminSeat = table.Seats.FirstOrDefault(s => s.PlayerId == table.AdminId);
+        // One snapshot, so the counts always match the listed players.
+        var seats     = table.Seats;
+        var adminSeat = seats.FirstOrDefault(s => s.PlayerId == table.AdminId);
         var adminName = adminSeat?.DisplayName ?? table.CreatorName;
         return new(
             table.Id.Value.ToString(),
@@ -33,7 +36,7 @@ public sealed record TableSummaryDto(
             table.CreatorName,
             table.AdminId.Value.ToString(),
             adminName,
-            table.Seats.Count,
+            seats.Count,
             table.Rules.MaxPlayers,
             table.Rules.AnteAmount,
             table.Rules.MaxBuyIn,
@@ -43,6 +46,7 @@ public sealed record TableSummaryDto(
             table.Rules.TwoSevensEnabled,
             table.CurrentRound?.Phase.ToString() ?? "Waiting",
             table.Rules.AllowKibik,
-            table.Seats.Count(s => s.IsBot));
+            seats.Count(s => s.IsBot),
+            seats.Select(TableSummaryPlayerDto.From).ToList());
     }
 }

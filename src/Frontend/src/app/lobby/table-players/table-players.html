@@ -1,0 +1,23 @@
+<ul class="tp" aria-label="Играчи на масата">
+  @for (player of players(); track player.playerId) {
+    <li class="tp__player" [class.tp__player--me]="player.playerId === myId()">
+      <span class="tp__avatar-wrap">
+        <span class="tp__avatar">
+          @if (avatarOf(player); as url) {
+            <img class="tp__avatar-img" [src]="url" [style]="avatarStyle(player)" alt=""
+                 referrerpolicy="no-referrer" (error)="onAvatarError(url)" />
+          } @else {
+            <span aria-hidden="true">{{ initials(player) }}</span>
+          }
+        </span>
+        @if (player.isBot) {
+          <span class="tp__bot">Бот</span>
+        }
+      </span>
+      <span class="tp__info">
+        <span class="tp__name" [title]="player.displayName">{{ player.displayName }}</span>
+        <span class="tp__chips">{{ player.chips | number:'1.0-0' }} <span class="tp__unit">ст.</span></span>
+      </span>
+    </li>
+  }
+</ul>
