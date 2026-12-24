@@ -67,6 +67,26 @@ public sealed class BotAccountSeederTests : IDisposable
     }
 
     [Fact]
+    public async Task A_Bot_Wears_Its_Configured_Avatar_Even_When_The_Account_Existed_Before()
+    {
+        var defaults = Path.Combine(_env.ContentRootPath, "wwwroot/avatars-defaults");
+        Directory.CreateDirectory(defaults);
+        try
+        {
+            foreach (var file in new[] { "avatar-m-4.jpg", "avatar-m-9.jpg" })
+                await File.WriteAllBytesAsync(Path.Combine(defaults, file), []);
+            var options = Configured("Pesho");
+            foreach (var file in new[] { "avatar-m-4.jpg", "avatar-m-9.jpg" })
+            {
+                options.Avatars = new() { ["Pesho"] = file };
+                await SeedAsync(options);
+                (await _db.UserProfiles.SingleAsync()).AvatarUrl.Should().Be($"/avatars/defaults/{file}");
+            }
+        }
+        finally { Directory.Delete(_env.ContentRootPath, recursive: true); }
+    }
+
+    [Fact]
     public async Task Running_Again_Changes_Nothing_And_Keeps_The_Balance()
     {
         await SeedAsync(Configured("Pesho"));

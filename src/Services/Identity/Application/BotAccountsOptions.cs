@@ -22,6 +22,12 @@ public sealed class BotAccountsOptions
     /// <summary>Usernames of the bot accounts (ASCII, like every Identity username).</summary>
     public List<string> Accounts { get; set; } = [];
 
+    /// <summary>
+    /// The bundled default avatar (a file name in wwwroot/avatars-defaults) of each bot, by username,
+    /// so the picture suits the name. A bot without one gets an avatar picked by its id.
+    /// </summary>
+    public Dictionary<string, string> Avatars { get; set; } = [];
+
     public bool IsConfigured =>
         !string.IsNullOrWhiteSpace(ClientSecret) && !string.IsNullOrWhiteSpace(Password) && Accounts.Count > 0;
 }
