@@ -26,12 +26,18 @@ public sealed class GuestGrantHandler : IOpenIddictServerHandler<OpenIddictServe
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ApplicationDbContext _db;
     private readonly IWebHostEnvironment _env;
+    private readonly ILogger<GuestGrantHandler> _logger;
 
-    public GuestGrantHandler(UserManager<ApplicationUser> userManager, ApplicationDbContext db, IWebHostEnvironment env)
+    public GuestGrantHandler(
+        UserManager<ApplicationUser> userManager,
+        ApplicationDbContext db,
+        IWebHostEnvironment env,
+        ILogger<GuestGrantHandler> logger)
     {
         _userManager = userManager;
         _db          = db;
         _env         = env;
+        _logger      = logger;
     }
 
     public async ValueTask HandleAsync(OpenIddictServerEvents.HandleTokenRequestContext context)
@@ -50,6 +56,9 @@ public sealed class GuestGrantHandler : IOpenIddictServerHandler<OpenIddictServe
         var avatarUrl = DefaultAvatarPicker.Pick(user.Id, defaultsDirectory);
         _db.UserProfiles.Add(new UserProfile { UserId = user.Id, AvatarUrl = avatarUrl, Chips = GuestStartingChips });
         await _db.SaveChangesAsync();
+
+        // First step of the player funnel (Grafana dashboard "Играчи: от гост до регистрация").
+        _logger.LogInformation("Guest session started {UserId}", user.Id);
 
         var identity = new ClaimsIdentity("guest", Claims.Name, Claims.Role);
         identity.SetClaim(Claims.Subject, user.Id)
