@@ -236,8 +236,9 @@
     --pulse-duration: 1.6s;
   }
 
+  // A full table fades back, but who plays there must stay readable.
   &--full {
-    opacity: 0.45;
+    > :not(app-table-players) { opacity: 0.45; }
     &:hover { border-color: var(--border); box-shadow: none; }
   }
 
