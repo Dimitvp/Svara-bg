@@ -21,6 +21,7 @@ import { SceneBackgroundComponent } from '../shared/components/scene-background/
 import { TableSummary, CreateTableRequest, ThreeSevensVariant, CardRevealPolicy, DiscoverTableEntry } from '../shared/models/table.model';
 import { friendlyHubError } from '../shared/utils/error.util';
 import { phaseLabel, tableActivity } from './table-activity.util';
+import { TablePlayersComponent } from './table-players/table-players';
 import { environment } from '../../environments/environment';
 
 function tablePasswordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -32,7 +33,7 @@ function tablePasswordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-lobby',
-  imports: [ReactiveFormsModule, FormsModule, NavbarComponent, FooterComponent, EntryModeModalComponent, CompleteRegistrationModalComponent, StreakBarComponent, InstallAppBannerComponent, SceneBackgroundComponent],
+  imports: [ReactiveFormsModule, FormsModule, NavbarComponent, FooterComponent, EntryModeModalComponent, CompleteRegistrationModalComponent, StreakBarComponent, InstallAppBannerComponent, SceneBackgroundComponent, TablePlayersComponent],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
 })
