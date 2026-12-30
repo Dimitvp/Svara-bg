@@ -46,7 +46,7 @@ export class ContactComponent implements OnInit {
     this.submitting.set(true);
 
     const { turnstileToken, website: honeypot } = guard.proof();
-    this.http.post(`${environment.identityUrl}/contact`, { ...this.form.getRawValue(), turnstileToken, honeypot })
+    this.http.post(`${environment.identityUrl}/users/contact`, { ...this.form.getRawValue(), turnstileToken, honeypot })
       .subscribe({
         next: () => {
           this.submitting.set(false);

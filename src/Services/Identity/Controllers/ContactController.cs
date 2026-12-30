@@ -8,7 +8,8 @@ using Svara.Identity.Models;
 namespace Svara.Identity.Controllers;
 
 [ApiController]
-[Route("contact")]
+// Under /users/, not /contact: that is the page itself, and a proxy cannot tell the two apart by path.
+[Route("users/contact")]
 [EnableRateLimiting("Contact")]
 public sealed class ContactController : ControllerBase
 {
