@@ -20,12 +20,6 @@
         <p class="contact-success">Съобщението е изпратено. Ще ти отговорим на посочения имейл.</p>
       } @else {
         <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form">
-          <!-- Honeypot: real visitors never see or fill this. Bots that fill every field do. -->
-          <div class="honeypot" aria-hidden="true">
-            <label for="honeypot">Не попълвай това поле</label>
-            <input id="honeypot" type="text" formControlName="honeypot" tabindex="-1" autocomplete="off" />
-          </div>
-
           <div class="field">
             <label for="name">Име</label>
             <input id="name" type="text" formControlName="name" autocomplete="name" [class.field__input--error]="fieldError('name')" />
@@ -50,7 +44,9 @@
             }
           </div>
 
-          <button class="btn-play btn-play--lg" type="submit" [disabled]="submitting()">
+          <app-registration-guard />
+
+          <button class="btn-play btn-play--lg" type="submit" [disabled]="submitting() || !guard()?.ready()">
             {{ submitting() ? 'Изпращане…' : 'Изпрати' }}
           </button>
         </form>

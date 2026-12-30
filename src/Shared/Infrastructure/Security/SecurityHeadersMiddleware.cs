@@ -10,12 +10,13 @@ public sealed class SecurityHeadersOptions
     public const string StrictApi =
         "default-src 'none'; frame-ancestors 'none'";
 
-    /// <summary>Browser UI services that serve Razor Pages / SPA (Identity).</summary>
+    /// <summary>Browser UI services that serve Razor Pages / SPA (Identity). challenges.cloudflare.com is the Turnstile widget.</summary>
     public const string BrowserUi =
         "default-src 'self'; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
-        "script-src 'self' 'unsafe-inline'; " +
+        "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; " +
+        "frame-src https://challenges.cloudflare.com; " +
         "img-src 'self' data:; " +
         "frame-ancestors 'none'";
 

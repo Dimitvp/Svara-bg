@@ -60,14 +60,6 @@
   gap: var(--space-sm);
 }
 
-.honeypot {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
 .field {
   display: flex;
   flex-direction: column;

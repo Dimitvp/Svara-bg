@@ -1,0 +1,9 @@
+@* Cloudflare Turnstile widget for a Razor form; renders nothing while Turnstile is off. *@
+@using Microsoft.Extensions.Options
+@using Svara.Identity.Application.Registration
+@inject IOptions<RegistrationProtectionOptions> Protection
+@if (Protection.Value.IsTurnstileEnabled)
+{
+  <div class="cf-turnstile" data-sitekey="@Protection.Value.TurnstileSiteKey" data-theme="dark" data-language="bg"></div>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+}

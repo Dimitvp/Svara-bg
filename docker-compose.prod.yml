@@ -25,7 +25,7 @@
 #                        BOTS_CLIENT_SECRET, BOTS_PASSWORD (optional: without both, house bots are off),
 #                        BOTS_ENABLED (optional, default false: the bots container idles),
 #                        ADMIN_INTERNAL_KEY (optional: bots sync with the admin panel's per-table limits),
-#                        TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY (optional: Cloudflare Turnstile on registration),
+#                        TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY (optional: Cloudflare Turnstile on every form that sends email),
 #                        UMAMI_APP_SECRET (any long random string, e.g. `openssl rand -hex 32`)
 #   certs/enc.pfx, certs/sig.pfx — OpenIddict encryption/signing certs, mounted
 #                        into `identity` at /certs (self-signed, generated once
@@ -210,7 +210,7 @@ services:
       Identity__InternalApiKey: ${IDENTITY_INTERNAL_KEY}
       Bots__ClientSecret: ${BOTS_CLIENT_SECRET:-}
       Bots__Password: ${BOTS_PASSWORD:-}
-      # Cloudflare Turnstile on registration (optional: without both keys the check is off).
+      # Cloudflare Turnstile on every form that sends email (optional: without both keys the check is off).
       RegistrationProtection__TurnstileSiteKey: ${TURNSTILE_SITE_KEY:-}
       RegistrationProtection__TurnstileSecretKey: ${TURNSTILE_SECRET_KEY:-}
       # Read-only use of Game's seat escrow: the guest cleanup skips guests sitting at a table.

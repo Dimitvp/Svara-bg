@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Svara.Identity.Pages.Account;
 
 namespace Svara.Identity.Tests;
 
@@ -77,5 +81,25 @@ public sealed class LoginConfirmationGateTests : IDisposable
 
         result.IsNotAllowed.Should().BeFalse();
         result.Succeeded.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Confirmation_Link_Is_Resent_Only_After_The_Human_Check(bool isHuman)
+    {
+        var user        = await CreateUserAsync("resend@svara.bg", "Correct-Horse-1!", confirmEmail: false);
+        var emailSender = new FakeEmailSender();
+        var model = new SignInModel(_signInManager, _userManager, emailSender, new FakeHumanVerifier(isHuman),
+            new ConfigurationBuilder().Build(), new LoggerFactory())
+        {
+            PageContext = new PageContext { HttpContext = new DefaultHttpContext() },
+        };
+        model.Input.Email = user.Email!;
+
+        await model.OnPostResendAsync(CancellationToken.None);
+
+        emailSender.SentTo.Should().Be(isHuman ? user.Email : null);
+        model.ShowResendConfirmation.Should().Be(!isHuman, "a person who failed the check can try again");
     }
 }

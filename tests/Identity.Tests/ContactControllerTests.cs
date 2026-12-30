@@ -8,10 +8,10 @@ namespace Svara.Identity.Tests;
 
 public sealed class ContactControllerTests
 {
-    private static (ContactController controller, FakeEmailSender emailSender) CreateController()
+    private static (ContactController controller, FakeEmailSender emailSender) CreateController(bool isHuman = true)
     {
         var emailSender = new FakeEmailSender();
-        var controller = new ContactController(emailSender, new LoggerFactory())
+        var controller = new ContactController(emailSender, new FakeHumanVerifier(isHuman), new LoggerFactory())
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
@@ -24,7 +24,7 @@ public sealed class ContactControllerTests
         var (controller, emailSender) = CreateController();
         var request = new ContactRequest("Иван Иванов", "ivan@example.com", "Здравейте, имам въпрос.");
 
-        var result = await controller.Submit(request);
+        var result = await controller.Submit(request, CancellationToken.None);
 
         result.Should().BeOfType<OkResult>();
         emailSender.SentTo.Should().Be("contact@svara.bg");
@@ -38,9 +38,21 @@ public sealed class ContactControllerTests
         var (controller, emailSender) = CreateController();
         var request = new ContactRequest("Bot", "bot@example.com", "spam", Honeypot: "filled-by-a-bot");
 
-        var result = await controller.Submit(request);
+        var result = await controller.Submit(request, CancellationToken.None);
 
         result.Should().BeOfType<OkResult>();
+        emailSender.SentTo.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Submit_That_Fails_The_Human_Check_Sends_Nothing()
+    {
+        var (controller, emailSender) = CreateController(isHuman: false);
+        var request = new ContactRequest("Bot", "bot@example.com", "spam", TurnstileToken: "forged");
+
+        var result = await controller.Submit(request, CancellationToken.None);
+
+        result.Should().BeOfType<BadRequestObjectResult>();
         emailSender.SentTo.Should().BeNull();
     }
 }

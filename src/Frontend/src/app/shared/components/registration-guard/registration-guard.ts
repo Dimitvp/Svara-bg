@@ -9,7 +9,7 @@ interface RegistrationForm {
   turnstileSiteKey: string | null;
 }
 
-/** Sent along with a registration so Identity can tell a person from a bot. */
+/** Sent along with a form so Identity can tell a person from a bot. */
 export interface RegistrationProof {
   formToken: string | null;
   turnstileToken: string | null;
@@ -17,7 +17,8 @@ export interface RegistrationProof {
 }
 
 /**
- * The bot checks of a registration form: a form token (when the form opened), a honeypot field
+ * The bot checks of a form that makes Identity send email (registration, contact): a form token
+ * (when the form opened), a honeypot field
  * people never see, and the Cloudflare Turnstile widget when Identity has it switched on.
  * The host form reads `proof()` on submit and calls `reset()` after a failed attempt, because
  * a Turnstile token is single-use.
