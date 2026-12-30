@@ -68,8 +68,7 @@ public sealed class RegistrationGuard
         }
 
         if (!await _humanVerifier.VerifyAsync(proof.TurnstileToken, ip, ct))
-            return new(StatusCodes.Status400BadRequest,
-                "Не успяхме да потвърдим, че не си робот. Опитай отново.", "turnstile");
+            return new(StatusCodes.Status400BadRequest, HumanCheck.FailedMessage, "turnstile");
 
         return null;
     }

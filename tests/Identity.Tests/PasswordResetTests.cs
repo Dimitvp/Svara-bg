@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Svara.Identity.Application.Registration;
 using Svara.Identity.Pages.Account;
 
 namespace Svara.Identity.Tests;
@@ -40,10 +41,11 @@ public sealed class PasswordResetTests : IDisposable
         return user;
     }
 
-    private static (ForgotPasswordModel model, FakeEmailSender emailSender) CreateForgotPasswordModel(UserManager<ApplicationUser> userManager)
+    private static (ForgotPasswordModel model, FakeEmailSender emailSender) CreateForgotPasswordModel(
+        UserManager<ApplicationUser> userManager, bool isHuman = true)
     {
         var emailSender = new FakeEmailSender();
-        var model = new ForgotPasswordModel(userManager, emailSender, new LoggerFactory())
+        var model = new ForgotPasswordModel(userManager, emailSender, new FakeHumanVerifier(isHuman), new LoggerFactory())
         {
             PageContext = new PageContext { HttpContext = new DefaultHttpContext() },
             Url         = new FakeUrlHelper(),
@@ -64,7 +66,7 @@ public sealed class PasswordResetTests : IDisposable
         var (model, emailSender) = CreateForgotPasswordModel(_userManager);
         model.Input.Email = user.Email!;
 
-        await model.OnPostAsync();
+        await model.OnPostAsync(CancellationToken.None);
 
         model.Submitted.Should().BeTrue();
         emailSender.SentTo.Should().Be(user.Email);
@@ -77,9 +79,23 @@ public sealed class PasswordResetTests : IDisposable
         var (model, emailSender) = CreateForgotPasswordModel(_userManager);
         model.Input.Email = "nobody@svara.bg";
 
-        await model.OnPostAsync();
+        await model.OnPostAsync(CancellationToken.None);
 
         model.Submitted.Should().BeTrue();
+        emailSender.SentTo.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ForgotPassword_That_Fails_The_Human_Check_Sends_Nothing()
+    {
+        var user = await CreateUserAsync("player5@svara.bg", "Correct-Horse-1!");
+        var (model, emailSender) = CreateForgotPasswordModel(_userManager, isHuman: false);
+        model.Input.Email = user.Email!;
+
+        await model.OnPostAsync(CancellationToken.None);
+
+        model.Submitted.Should().BeFalse();
+        model.ErrorMessage.Should().NotBeNullOrEmpty();
         emailSender.SentTo.Should().BeNull();
     }
 
@@ -154,6 +170,11 @@ internal sealed class FakeEmailSender : IEmailSender
     }
 
     internal sealed record SentEmail(string To, string Subject, string Body, string? ReplyTo);
+}
+
+internal sealed class FakeHumanVerifier(bool isHuman) : IHumanVerifier
+{
+    public Task<bool> VerifyAsync(string? token, string remoteIp, CancellationToken ct) => Task.FromResult(isHuman);
 }
 
 // Url.Page(...) is an extension method that ultimately calls IUrlHelper.RouteUrl.

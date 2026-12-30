@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
 using Svara.Identity.Application;
+using Svara.Identity.Application.Registration;
 using Svara.Identity.Data;
 
 namespace Svara.Identity.Pages.Account;
@@ -13,31 +14,46 @@ public sealed class ForgotPasswordModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailSender                 _emailSender;
+    private readonly IHumanVerifier               _humanVerifier;
     private readonly ILogger                      _audit;
 
     public ForgotPasswordModel(
         UserManager<ApplicationUser> userManager,
         IEmailSender                 emailSender,
+        IHumanVerifier               humanVerifier,
         ILoggerFactory                loggerFactory)
     {
-        _userManager = userManager;
-        _emailSender = emailSender;
-        _audit       = loggerFactory.CreateLogger("Audit");
+        _userManager   = userManager;
+        _emailSender   = emailSender;
+        _humanVerifier = humanVerifier;
+        _audit         = loggerFactory.CreateLogger("Audit");
     }
 
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
+    [BindProperty(Name = HumanCheck.FormFieldName)]
+    public string? TurnstileToken { get; set; }
+
     public bool Submitted { get; private set; }
+
+    public string? ErrorMessage { get; private set; }
 
     public void OnGet() { }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return Page();
 
-        var ip   = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        if (!await _humanVerifier.VerifyAsync(TurnstileToken, ip, ct))
+        {
+            _audit.LogInformation("Password reset blocked (turnstile) from {Ip}", ip);
+            ErrorMessage = HumanCheck.FailedMessage;
+            return Page();
+        }
+
         var user = await _userManager.FindByEmailAsync(Input.Email);
 
         // Never reveal whether the email exists. Same generic outcome either way.

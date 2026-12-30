@@ -1,7 +1,8 @@
 namespace Svara.Identity.Application.Registration;
 
 /// <summary>
-/// Bot protection for account creation (section "RegistrationProtection"). The Turnstile keys come
+/// Bot protection for account creation (section "RegistrationProtection"); the Turnstile keys also
+/// cover the other forms that send email (contact, forgot password, confirmation resend). They come
 /// from the environment (<c>RegistrationProtection__TurnstileSiteKey</c> / <c>__TurnstileSecretKey</c>);
 /// without the secret, the Turnstile check is off and the other checks still apply.
 /// </summary>

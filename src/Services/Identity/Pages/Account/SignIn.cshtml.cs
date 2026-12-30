@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
 using Svara.Identity.Application;
+using Svara.Identity.Application.Registration;
 using Svara.Identity.Data;
 
 namespace Svara.Identity.Pages.Account;
@@ -14,6 +15,7 @@ public sealed class SignInModel : PageModel
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser>   _userManager;
     private readonly IEmailSender                _emailSender;
+    private readonly IHumanVerifier              _humanVerifier;
     private readonly IConfiguration              _config;
     private readonly ILogger                     _audit;
 
@@ -21,12 +23,14 @@ public sealed class SignInModel : PageModel
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser>   userManager,
         IEmailSender                 emailSender,
+        IHumanVerifier              humanVerifier,
         IConfiguration              config,
         ILoggerFactory               loggerFactory)
     {
         _signInManager = signInManager;
         _userManager   = userManager;
         _emailSender   = emailSender;
+        _humanVerifier = humanVerifier;
         _config        = config;
         _audit         = loggerFactory.CreateLogger("Audit");
     }
@@ -36,6 +40,10 @@ public sealed class SignInModel : PageModel
 
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
+
+    // Only the resend form carries it: a plain sign-in sends no email.
+    [BindProperty(Name = HumanCheck.FormFieldName)]
+    public string? TurnstileToken { get; set; }
 
     public string? ErrorMessage { get; private set; }
     public string? InfoMessage  { get; private set; }
@@ -108,9 +116,17 @@ public sealed class SignInModel : PageModel
     // Re-sends the confirmation email for an account that exists but isn't confirmed
     // yet. Always reports the same generic outcome regardless of whether the email
     // matched an account, so this can't be used to enumerate registered addresses.
-    public async Task<IActionResult> OnPostResendAsync()
+    public async Task<IActionResult> OnPostResendAsync(CancellationToken ct)
     {
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        if (!await _humanVerifier.VerifyAsync(TurnstileToken, ip, ct))
+        {
+            _audit.LogInformation("Confirmation resend blocked (turnstile) from {Ip}", ip);
+            ErrorMessage           = HumanCheck.FailedMessage;
+            ShowResendConfirmation = true;
+            return Page();
+        }
 
         if (!string.IsNullOrWhiteSpace(Input.Email))
         {

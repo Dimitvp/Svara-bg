@@ -97,6 +97,7 @@
     {
       <form method="post" asp-page-handler="Resend">
         <input type="hidden" name="Input.Email" value="@Model.Input.Email" />
+        <partial name="_HumanCheck" />
         <button class="btn-ghost" type="submit">Изпрати линка отново</button>
       </form>
     }
