@@ -60,8 +60,8 @@ public sealed class UsersController : ControllerBase
     [DisableRateLimiting]
     public async Task<IActionResult> Search([FromQuery] string q, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(q) || q.Length < 2)
-            return BadRequest(new { error = "Минимум 2 символа." });
+        if (UserSearchTerm.Validate(q) is { } error)
+            return BadRequest(new { error });
 
         var callerId = User.FindFirstValue(ClaimTypes.NameIdentifier)
                     ?? User.FindFirstValue("sub");

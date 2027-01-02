@@ -88,6 +88,37 @@ public sealed class GameHubTests : IClassFixture<TestWebApplicationFactory>, IAs
     }
 
     [Fact]
+    public async Task CreateTable_NameLongerThan40_ThrowsHubException()
+    {
+        var request = DefaultRequest() with { Name = new string('я', 41) };
+
+        var act = () => _connection.InvokeAsync("CreateTable", request);
+
+        await act.Should().ThrowAsync<HubException>().WithMessage("*40 знака*");
+    }
+
+    [Fact]
+    public async Task CreateTable_NameOf40_IsAccepted()
+    {
+        var name = new string('я', 40);
+
+        await _connection.InvokeAsync("CreateTable", DefaultRequest() with { Name = name });
+
+        var state = await WaitForUpdateAsync();
+        state.Name.Should().Be(name);
+    }
+
+    [Fact]
+    public async Task CreateTable_PasswordLongerThan64_ThrowsHubException()
+    {
+        var request = DefaultRequest() with { Password = new string('p', 65) };
+
+        var act = () => _connection.InvokeAsync("CreateTable", request);
+
+        await act.Should().ThrowAsync<HubException>().WithMessage("*64 знака*");
+    }
+
+    [Fact]
     public async Task CreateTable_Guest_ThrowsHubException()
     {
         var guestConn = BuildGuestConnection(Guid.NewGuid());

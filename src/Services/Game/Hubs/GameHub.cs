@@ -146,11 +146,16 @@ public sealed class GameHub : Hub
         var name = string.IsNullOrWhiteSpace(request.Name)
             ? ""
             : request.Name.Trim();
+        // Every lobby visitor receives the name, so its length is capped like the form's.
+        if (name.Length > GameLimits.TableNameMaxLength)
+            throw new HubException($"Името на масата не може да надвишава {GameLimits.TableNameMaxLength} знака.");
 
         // A blank password means "public" — normalise it to null so table.Password stays null.
         var password = string.IsNullOrWhiteSpace(request.Password)
             ? null
             : request.Password.Trim();
+        if (password?.Length > GameLimits.TablePasswordMaxLength)
+            throw new HubException($"Паролата не може да надвишава {GameLimits.TablePasswordMaxLength} знака.");
 
         var table = _tables.CreateTable(rules, creatorId, creatorName, name, password);
 
@@ -191,8 +196,7 @@ public sealed class GameHub : Hub
             throw new HubException("Забранен си от тази маса.");
 
         // Password check
-        if (table.Password is not null &&
-            !string.Equals(table.Password, password, StringComparison.Ordinal))
+        if (!table.AcceptsPassword(password))
             throw new HubException("Грешна парола за маса.");
 
         // SEC-08 / E1: minimum buy-in (5× ante) is enforced by Table.Join itself — see below.
@@ -863,7 +867,7 @@ public sealed class GameHub : Hub
             throw new HubException("Вече си на тази маса като играч.");
 
         // Password check for private tables
-        if (table.Password is not null && !string.Equals(table.Password, password, StringComparison.Ordinal))
+        if (!table.AcceptsPassword(password))
             throw new HubException("Грешна парола за маса.");
 
         // If already observing (e.g. reconnect), just add to group and send state

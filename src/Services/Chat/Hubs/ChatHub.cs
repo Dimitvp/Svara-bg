@@ -388,6 +388,7 @@ public class ChatHub : Hub
 
     public async Task NotifyFriendCreatedTable(string tableId, string tableName, string[] excludePlayerIds)
     {
+        ValidateTableNotification(tableId, tableName);
         var callerId   = GetUserId();
         var callerName = GetDisplayName();
         var friends    = await _friendshipRepo.GetFriendsAsync(callerId);
@@ -410,6 +411,7 @@ public class ChatHub : Hub
 
     public async Task NotifyFriendJoinedTable(string tableId, string tableName, string[] excludePlayerIds)
     {
+        ValidateTableNotification(tableId, tableName);
         var callerId   = GetUserId();
         var callerName = GetDisplayName();
         var friends    = await _friendshipRepo.GetFriendsAsync(callerId);
@@ -472,6 +474,18 @@ public class ChatHub : Hub
             throw new HubException($"Съобщението не може да надвишава {maxLength} знака.");
         if (!allowNewlines && (content.Contains('\n') || content.Contains('\r')))
             throw new HubException("Съобщенията не могат да съдържат нови редове.");
+    }
+
+    /// <summary>
+    /// A friend notification is relayed to other players as-is, so it must name a real table id
+    /// and carry a table name no longer than Game allows — never an arbitrary payload.
+    /// </summary>
+    private static void ValidateTableNotification(string tableId, string tableName)
+    {
+        if (!Guid.TryParse(tableId, out _))
+            throw new HubException("Невалидно ID на маса.");
+        if (tableName is null || tableName.Length > ChatLimits.TableNameMaxLength)
+            throw new HubException($"Името на масата не може да надвишава {ChatLimits.TableNameMaxLength} знака.");
     }
 
     private string GetUserId()
