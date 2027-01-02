@@ -8,6 +8,7 @@ using Svara.Shared.Infrastructure.ErrorHandling;
 using Svara.Shared.Infrastructure.Logging;
 using Svara.Stats.Application.Consumers;
 using Svara.Stats.Application.Endpoints;
+using Svara.Stats.Application.Leaderboard;
 using Svara.Stats.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +23,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<StatsDbContext>(options =>
     options.UseNpgsql(connectionString));
 builder.Services.AddHostedService<MigrationHostedService>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<LeaderboardCutoffs>();
 
 // JWT authentication — validates tokens issued by the Identity service.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

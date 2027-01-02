@@ -1,6 +1,6 @@
-using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Svara.Stats.Application.Leaderboard;
 using Svara.Stats.Application.Queries;
 using Svara.Stats.Infrastructure.Data;
 
@@ -28,6 +28,7 @@ internal static class StatsEndpoints
 
     private static async Task<IResult> GetLeaderboard(
         StatsDbContext db,
+        LeaderboardCutoffs cutoffs,
         [FromQuery] string period = "alltime",
         [FromQuery] int limit     = 50,
         CancellationToken ct      = default)
@@ -50,8 +51,8 @@ internal static class StatsEndpoints
         }
 
         var cutoff = period == "daily"
-            ? DateTimeOffset.UtcNow.Date
-            : DateTimeOffset.UtcNow.AddDays(-7);
+            ? cutoffs.StartOfToday()
+            : cutoffs.StartOfWeek();
 
         // Aggregate chip totals from RoundParticipant joined to RoundRecord for the period.
         // Grouping by both PlayerId and DisplayName avoids a second lookup (1:1 relationship).
@@ -110,9 +111,11 @@ internal static class StatsEndpoints
 
         if (cursor is not null)
         {
-            if (!TryDecodeCursor(cursor, out var cursorAt, out var cursorId))
+            if (!HistoryCursor.TryDecode(cursor, out var after))
                 return Results.BadRequest("Invalid cursor.");
 
+            var cursorAt = after.OccurredAt;
+            var cursorId = after.RoundId;
             q = q.Where(rp =>
                 rp.Round.OccurredAt < cursorAt ||
                 (rp.Round.OccurredAt == cursorAt && rp.RoundId < cursorId));
@@ -129,7 +132,7 @@ internal static class StatsEndpoints
         if (hasMore) items.RemoveAt(items.Count - 1);
 
         var nextCursor = hasMore
-            ? EncodeCursor(items[^1].Round.OccurredAt, items[^1].RoundId)
+            ? new HistoryCursor(items[^1].Round.OccurredAt, items[^1].RoundId).Encode()
             : null;
 
         return Results.Ok(new RoundHistoryPage(
@@ -212,28 +215,5 @@ internal static class StatsEndpoints
         var count = await db.RoundParticipants
             .CountAsync(rp => rp.PlayerId == id && rp.Round.OccurredAt >= since, ct);
         return Results.Ok(count);
-    }
-
-    private static string EncodeCursor(DateTimeOffset at, Guid id) =>
-        Convert.ToBase64String(Encoding.UTF8.GetBytes($"{at.Ticks}_{id}"));
-
-    private static bool TryDecodeCursor(string cursor, out DateTimeOffset at, out Guid id)
-    {
-        at = default;
-        id = default;
-        try
-        {
-            var raw   = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
-            var parts = raw.Split('_', 2);
-            if (parts.Length != 2) return false;
-            if (!long.TryParse(parts[0], out var ticks)) return false;
-            if (!Guid.TryParse(parts[1], out id)) return false;
-            at = new DateTimeOffset(ticks, TimeSpan.Zero);
-            return true;
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
     }
 }
